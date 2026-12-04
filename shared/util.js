@@ -324,6 +324,20 @@
     Object.keys(r || {}).forEach(k => { o[k] = MT.encodeCell(r[k]); });
     return o;
   });
+  /* ── 안내 환율 기준일 (sales 홈 「안내 환율」 줄) ──
+     기준 = 출발월 두 달 전 1일의 하나은행 현찰 살 때 최초 고시(2026 · 2027 동일 · CLAUDE.md 「요금·환율」).
+     ym 은 'YYYY-MM'. 대시보드 commonMaster.monthlyRates 의 키(엔은 통화 없이 'YYYY-MM')와 같은 꼴. */
+  MT.ymShift = (ym, n) => {
+    const m = /^(\d{4})-(\d{2})$/.exec(String(ym || ''));
+    if (!m) return '';
+    const t = Number(m[1]) * 12 + (Number(m[2]) - 1) + Number(n || 0);
+    return Math.floor(t / 12) + '-' + String(t % 12 + 1).padStart(2, '0');
+  };
+  MT.fxBaseYm = depYm => MT.ymShift(depYm, -2);
+  /* 오늘(로컬 날짜 'YYYY-MM') 기준으로 기준일이 이미 지난 출발월 세 개 — 이번 달 · 다음 달 · 다다음 달.
+     다다음 달은 이번 달 1일 고시로 막 정해진 값이다. */
+  MT.fxShowMonths = todayYm => [0, 1, 2].map(n => MT.ymShift(todayYm, n));
+
   MT.decodeRows = rows => (rows || []).map(r => {
     const o = {};
     Object.keys(r || {}).forEach(k => { o[k] = MT.decodeCell(r[k]); });
