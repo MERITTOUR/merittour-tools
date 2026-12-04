@@ -56,27 +56,6 @@ html, body { font-family: var(--mt-sans); background: var(--mt-bg); color: var(-
 .notes-section li .date { display: inline-block; font-family: var(--mt-mono); font-size: 10px; color: var(--mt-text3); background: var(--mt-surface3); padding: 1px 6px; border-radius: 4px; margin-right: 6px; letter-spacing: 0.04em; }
 .notes-section li strong { color: var(--mt-text); font-weight: 600; }
 .notes-section code { font-family: var(--mt-mono); background: var(--mt-surface3); padding: 1px 5px; border-radius: 3px; font-size: 11px; }
-.fx-line { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 18px; margin: -8px 0 22px; font-size: 14px; color: var(--mt-text2); }
-.fx-line .fx-lbl { font-weight: 700; color: var(--mt-brand); }
-#fx-items { display: contents; }
-.fx-line .fx-it { white-space: nowrap; }
-.fx-line .fx-it b { color: var(--mt-text); font-weight: 700; font-family: var(--mt-mono); }
-.fx-line .fx-it.new b { color: var(--mt-accent); }
-.fx-line .fx-new { font-size: 10px; font-weight: 700; color: var(--mt-accent); margin-left: 3px; letter-spacing: .04em; }
-.fx-line .fx-miss { color: var(--mt-point); font-weight: 600; }
-.fx-line .fx-src { flex-basis: 100%; font-size: 11.5px; color: var(--mt-text3); }
-.fx-line a { color: var(--mt-accent); text-decoration: underline; cursor: pointer; }
-.fx-panel { background: var(--mt-surface); border: 1px solid var(--mt-border); border-radius: 10px; padding: 16px 18px; margin: -10px 0 24px; box-shadow: var(--mt-shadow); max-width: 640px; }
-.fx-panel h3 { font-size: 13px; color: var(--mt-brand); margin-bottom: 10px; }
-.fx-row { display: flex; align-items: center; gap: 10px; padding: 6px 0; border-top: 1px solid var(--mt-border); font-size: 13px; flex-wrap: wrap; }
-.fx-row:first-of-type { border-top: none; }
-.fx-row .fx-m { width: 130px; font-weight: 600; color: var(--mt-text); }
-.fx-row .fx-d { width: 150px; color: var(--mt-text3); font-size: 12px; }
-.fx-row input { width: 100px; padding: 5px 8px; border: 1px solid var(--mt-border2); border-radius: 6px; font-family: var(--mt-mono); font-size: 13px; text-align: right; }
-.fx-row button, .fx-panel .fx-close { padding: 5px 12px; border-radius: 6px; border: 1px solid var(--mt-accent); background: var(--mt-accent); color: #fff; font-size: 12px; cursor: pointer; font-family: var(--mt-sans); }
-.fx-panel .fx-close { background: transparent; color: var(--mt-text2); border-color: var(--mt-border); margin-top: 10px; }
-.fx-panel .fx-note { font-size: 11.5px; color: var(--mt-text3); margin-top: 8px; line-height: 1.6; }
-.fx-panel .fx-msg { font-size: 12px; margin-top: 6px; min-height: 1em; }
 .footer-tip { text-align: center; color: var(--mt-text3); font-size: 11px; margin-top: 48px; font-family: var(--mt-mono); letter-spacing: 0.06em; }
 </style>
 </head>
@@ -94,25 +73,6 @@ html, body { font-family: var(--mt-sans); background: var(--mt-bg); color: var(-
   </div>
 
 
-  <!-- 안내 환율(2026-12-04 · Min 「sales 홈페이지에 우리가 안내하는 환율을 홈화면 어딘가에 바로 나오게」 → 「하나은행 그대로 · 그 설계대로 · 홈화면에 그냥 글씨로」)
-       값의 단일 출처 = 대시보드 공통 마스터 commonMaster.monthlyRates(요금 검증이 쓰는 같은 표 · 키 'YYYY-MM' = 출발월 · 100엔당 원).
-       기준 = 출발월 두 달 전 1일 하나은행 현찰 살 때 최초 고시 — /2027/ 04 · spec FR-6.11 · CLAUDE.md 「요금·환율」과 같은 값이어야 한다.
-       은행에서 자동으로 받지 않는다 — 은행 페이지는 다른 사이트에서 읽을 수 없고, 「최초 회차」는 공개 API 로 받기 어렵다. 틀린 값이 저절로 뜨면 확정서가 틀린다. -->
-  <div class="fx-line" id="fx-line" hidden>
-    <span class="fx-lbl">안내 환율</span>
-    <span id="fx-items"></span>
-    <a id="fx-edit">입력 · 수정</a>
-    <span class="fx-src">100엔 기준 · 출발월 두 달 전 1일 하나은행 현찰 살 때 최초 고시 환율</span>
-  </div>
-  <div class="fx-panel" id="fx-panel" hidden>
-    <h3>안내 환율 입력 (100엔 = 원)</h3>
-    <div id="fx-rows"></div>
-    <div class="fx-msg" id="fx-msg"></div>
-    <div class="fx-note" id="fx-next"></div>
-    <div class="fx-note">매달 1일, 하나은행 「현찰 살 때」 첫 고시 환율을 다다음 달 출발 줄에 넣어 주세요. 저장하면 통합 업무 허브의 요금 검증에도 같은 값이 쓰입니다.</div>
-    <button type="button" class="fx-close" id="fx-close">닫기</button>
-  </div>
-
   <div class="section-title">영업 도구</div>
   <div class="tool-grid">
     <!-- 통합 업무 허브 카드 — 2026-10-11 잠시 닫음(Min 「sales 페이지에서 통합 업무 허브를 잠시 닫아줘」).
@@ -128,13 +88,6 @@ html, body { font-family: var(--mt-sans); background: var(--mt-bg); color: var(-
       </div>
     </a>
     -->
-    <a href="#fx" class="tool-card" id="fx-card">
-      <div class="tool-card-title">안내 환율</div>
-      <div class="tool-card-desc">출발월별 적용 환율 보기 · 입력 — 출발월 두 달 전 1일 하나은행 현찰 살 때 최초 고시. 매달 1일에 다다음 달 출발 환율을 넣습니다</div>
-      <div class="tool-card-meta">
-        <span class="badge team">영업</span>
-      </div>
-    </a>
     <a href="../tools/imgtoolkit/" class="tool-card" data-section="imgtoolkit">
       <div class="tool-card-title">이미지 툴킷</div>
       <div class="tool-card-desc">
@@ -285,97 +238,5 @@ html, body { font-family: var(--mt-sans); background: var(--mt-bg); color: var(-
      (이 주석에 script 태그를 글자 그대로 적지 않는다 — scripts/check-syntax.mjs 가 다음 닫는 태그까지를 스크립트로 읽는다)
      auth.js 의 CONFIG.ENABLED 도 false 라 이중으로 죽어 있었다.
      실제 로그인은 Supabase Auth(shared/access.js)와 로그인 문지기(shared/guard.js)가 한다. -->
-<script src="../shared/util.js"></script>
-<script src="../shared/supabase-config.js"></script>
-<script src="../shared/access.js"></script>
-<script src="../shared/store.js"></script>
-<script>
-(function () {
-  'use strict';
-  var MT = window.MT || {}, STORE = window.MT_STORE;
-  var line = document.getElementById('fx-line'), items = document.getElementById('fx-items');
-  var panel = document.getElementById('fx-panel'), rowsBox = document.getElementById('fx-rows');
-  var msg = document.getElementById('fx-msg');
-  var rates = {}, loaded = false, busy = false;
-
-  function todayYm() { var d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0'); }
-  function y(ym) { return Number(ym.slice(0, 4)); }
-  function m(ym) { return Number(ym.slice(5, 7)); }
-  function monthLabel(ym) { return (y(ym) !== y(todayYm()) ? y(ym) + '년 ' : '') + m(ym) + '월'; }
-  function baseLabel(ym) { var b = MT.fxBaseYm(ym); return y(b) + '년 ' + m(b) + '월 1일'; }
-  function fmt(v) { return Number(v).toLocaleString('ko-KR', { maximumFractionDigits: 2 }); }
-
-  function renderLine() {
-    var months = MT.fxShowMonths(todayYm());
-    items.innerHTML = months.map(function (ym, i) {
-      var v = rates[ym], isNew = i === months.length - 1;
-      return '<span class="fx-it' + (isNew ? ' new' : '') + '" title="' + baseLabel(ym) + ' 고시">' + monthLabel(ym) + ' 출발 '
-        + (v ? '<b>' + fmt(v) + '원</b>' : '<span class="fx-miss">미입력</span>')
-        + (isNew ? '<span class="fx-new">이번 달 고시</span>' : '') + '</span>';
-    }).join('');
-    line.hidden = false;
-  }
-  function renderPanel() {
-    var cur = todayYm(), list = [-2, -1, 0, 1, 2].map(function (n) { return MT.ymShift(cur, n); });
-    rowsBox.innerHTML = list.map(function (ym) {
-      var v = rates[ym];
-      return '<div class="fx-row"><span class="fx-m">' + y(ym) + '년 ' + m(ym) + '월 출발</span>'
-        + '<span class="fx-d">' + baseLabel(ym) + ' 고시</span>'
-        + '<input type="text" inputmode="decimal" data-ym="' + ym + '" value="' + (v ? v : '') + '" placeholder="예) 925.30">'
-        + '<span>원</span><button type="button" data-save="' + ym + '">저장</button></div>';
-    }).join('');
-    var nx = MT.ymShift(cur, 3);
-    document.getElementById('fx-next').textContent = y(nx) + '년 ' + m(nx) + '월 출발 환율은 ' + baseLabel(nx) + ' 고시로 정해집니다.';
-  }
-  function say(t, bad) { msg.textContent = t; msg.style.color = bad ? 'var(--mt-point)' : 'var(--mt-green)'; }
-
-  function load() {
-    if (!STORE || !STORE.loadMaster) return;
-    STORE.loadMaster().then(function (r) {
-      rates = (r && r.data && r.data.commonMaster && r.data.commonMaster.monthlyRates) || {};
-      loaded = true; renderLine(); if (!panel.hidden) renderPanel();
-    }).catch(function () { /* 마스터를 못 읽는 계정이면 줄을 감춘 채 둔다 */ });
-  }
-  function save(ym, raw) {
-    if (busy) return;
-    var v = MT.num(raw);
-    if (!(v > 0)) { say('환율을 숫자로 넣어 주세요. (예: 925.30)', true); return; }
-    if (v < 500 || v > 2000) { say('100엔 기준 금액인지 확인해 주세요. (보통 800 ~ 1,100원)', true); return; }
-    busy = true; say('저장 중…');
-    STORE.loadMaster().then(function (r) {
-      if (!r || !r.data || !Array.isArray(r.data.resortMaster) || !r.data.resortMaster.length) throw new Error('마스터가 아직 등록되지 않았습니다. 마스터에게 문의해 주세요.');
-      var data = r.data; data.commonMaster = data.commonMaster || {};
-      data.commonMaster.monthlyRates = data.commonMaster.monthlyRates || {};
-      var before = data.commonMaster.monthlyRates[ym];
-      data.commonMaster.monthlyRates[ym] = v;
-      var who = (window.MT_USER && window.MT_USER.get && window.MT_USER.get()) || '';
-      return STORE.saveMaster(data, r.version, who).then(function (s) {
-        rates = data.commonMaster.monthlyRates;
-        var b = before == null || before === '' ? '(없음)' : Number(before).toLocaleString() + '원';
-        if (STORE.logChanges) STORE.logChanges([{ scope: 'master', target: '공통', field: '환율 ' + ym + '·엔', before: b, after: Number(v).toLocaleString() + '원', refVersion: s && s.version }]).catch(function () {});
-      });
-    }).then(function () {
-      busy = false; say(monthLabel(ym) + ' 출발 환율을 저장했습니다.'); renderLine(); renderPanel();
-    }).catch(function (e) {
-      busy = false;
-      say(e && e.conflict ? '다른 분이 방금 저장했습니다. 다시 저장해 주세요.' : ((e && e.message) || '저장하지 못했습니다. 새로고침한 뒤 다시 저장해 주세요.'), true);
-      load();
-    });
-  }
-  function openPanel(e) { if (e) e.preventDefault(); panel.hidden = false; say(''); renderPanel(); panel.scrollIntoView({ block: 'nearest' }); }
-  document.getElementById('fx-edit').addEventListener('click', openPanel);
-  document.getElementById('fx-card').addEventListener('click', openPanel);
-  document.getElementById('fx-close').addEventListener('click', function () { panel.hidden = true; });
-  rowsBox.addEventListener('click', function (e) {
-    var ym = e.target && e.target.getAttribute('data-save'); if (!ym) return;
-    save(ym, rowsBox.querySelector('input[data-ym="' + ym + '"]').value);
-  });
-  rowsBox.addEventListener('keydown', function (e) {
-    if (e.key === 'Enter' && e.target.getAttribute('data-ym')) save(e.target.getAttribute('data-ym'), e.target.value);
-  });
-  window.addEventListener('mt-user-change', function () { if (!loaded) load(); });
-  if (window.MT_USER && window.MT_USER.user && window.MT_USER.user()) load();
-})();
-</script>
 </body>
 </html>
