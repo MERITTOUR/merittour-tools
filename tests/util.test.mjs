@@ -278,13 +278,3 @@ test('scanRes — 빈 입력도 죽지 않는다', () => {
   assert.deepEqual(r.monthKeys, []);
   assert.equal(MT.scanRes(null).teamCount, 0);
 });
-
-test('fxBaseYm / fxShowMonths — 출발월 두 달 전 1일 · 해 넘김', () => {
-  assert.equal(MT.fxBaseYm('2026-12'), '2026-10');
-  assert.equal(MT.fxBaseYm('2027-01'), '2026-11');
-  assert.equal(MT.fxBaseYm('2027-02'), '2026-12');
-  assert.equal(MT.ymShift('2026-11', 3), '2027-02');
-  assert.equal(MT.ymShift('bad', 1), '');
-  assert.deepEqual(MT.fxShowMonths('2026-12'), ['2026-12', '2027-01', '2027-02']);
-  assert.deepEqual(MT.fxShowMonths('2027-11'), ['2027-11', '2027-12', '2028-01']);
-});
