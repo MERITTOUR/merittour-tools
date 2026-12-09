@@ -55,6 +55,11 @@
   /* ── 상단 브랜드 바 ── */
   .brand{display:flex;align-items:center;gap:10px;padding:22px 0 0;color:var(--ink-soft)}
   .brand .logo{display:block;height:24px;width:auto;color:var(--ink)}
+  /* 안내 입구(/main/)로 돌아가기(2026-12-09 · /2027/ 과 같은 버튼) */
+  .to-main{margin-left:auto;display:inline-flex;align-items:center;gap:3px;padding:5px 12px 5px 8px;border:1px solid var(--line);border-radius:999px;
+    background:#fff;color:var(--ink-soft);font-size:13px;font-weight:700;letter-spacing:0;text-transform:none;text-decoration:none;white-space:nowrap}
+  @media (hover:hover){ .to-main:hover{border-color:var(--muted);color:var(--ink)} }
+  @media print{ .to-main{display:none} }
   footer .logo{display:block;height:26px;width:auto;margin:0 auto 10px;color:var(--ink-soft)}
 
   /* ── 히어로 ── */
@@ -253,6 +258,7 @@
 
   <div class="brand">
     <!--LOGO-->
+    <a class="to-main" href="/main/"><svg viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-0.14em"><path d="M15 5l-7 7 7 7"/></svg>처음으로</a>
   </div>
 
   <header class="hero">
