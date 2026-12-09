@@ -55,8 +55,11 @@
   /* ── 상단 브랜드 바 ── */
   .brand{display:flex;align-items:center;gap:10px;padding:22px 0 0;color:var(--ink-soft)}
   .brand .logo{display:block;height:24px;width:auto;color:var(--ink)}
-  /* 안내 입구(/main/)로 돌아가기(2026-12-09 · /2027/ 과 같은 버튼) */
-  .to-main{margin-left:auto;display:inline-flex;align-items:center;gap:3px;padding:5px 12px 5px 8px;border:1px solid var(--line);border-radius:999px;
+  /* 안내 입구(/about/)로 돌아가기(2026-12-09 · /2027/ 과 같은 버튼) */
+  .brand{flex-wrap:wrap;row-gap:10px}
+  .top-nav{margin-left:auto;display:flex;gap:6px}
+  .to-main.to-x{padding:5px 8px 5px 12px}
+  .to-main{display:inline-flex;align-items:center;gap:3px;padding:5px 12px 5px 8px;border:1px solid var(--line);border-radius:999px;
     background:#fff;color:var(--ink-soft);font-size:13px;font-weight:700;letter-spacing:0;text-transform:none;text-decoration:none;white-space:nowrap}
   @media (hover:hover){ .to-main:hover{border-color:var(--muted);color:var(--ink)} }
   @media print{ .to-main{display:none} }
@@ -226,6 +229,9 @@
     font-size:12.5px;font-weight:800;line-height:1.3;white-space:nowrap;text-decoration:none;color:var(--ink-soft)}
   .fab-switch [aria-current="page"]{background:var(--surface);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.16)}
   @media (hover:hover){ .fab-switch a:hover{color:var(--ink)} }
+  /* 떠 있는 「처음으로」(입구 /about/) — ↑ 와 한 줄(2026-12-09 밤 · Min 「처음으로 버튼 떠 있는 버튼 쪽에도」) */
+  .fab-row{display:flex;align-items:center;justify-content:space-between;gap:9px}
+  .fab-home{flex:1;gap:2px;padding:10px 12px}
   .fab-top{width:44px;height:44px;padding:0;font-size:16px;align-self:flex-end;
     opacity:0;visibility:hidden;transition:opacity .2s,visibility 0s .2s}
   .fab-top.on{opacity:1;visibility:visible;transition:opacity .2s}
@@ -233,12 +239,13 @@
   /* 폰(560px 이하)은 버튼 네 개를 화면 맨 아래 두 줄 막대로 — /2027/ 과 같은 모양(2026-11-21 · Min 「진행」 · 오른쪽에 쌓으면 본문 오른쪽 절반을 늘 가렸다).
      윗줄 카카오톡 상담 · 예약 홈페이지 / 아랫줄 2027 안내 ↔ 예약 방법 · ↑ · 막대 높이만큼 body 아래 여백 */
   @media (max-width:560px){
-    .fabs{left:0;right:0;bottom:0;display:grid;grid-template-columns:1fr 1fr 44px;grid-template-areas:"k s s" "w w t";
+    .fabs{left:0;right:0;bottom:0;display:grid;grid-template-columns:auto 1fr 1fr 44px;grid-template-areas:"k k s s" "h w w t";
       gap:6px;padding:8px 10px calc(8px + env(safe-area-inset-bottom,0px));background:var(--paper);
       border-top:1px solid var(--line);box-shadow:0 -4px 14px rgba(0,0,0,.08)}
     .fabs .fab{box-shadow:none;padding:10px 6px;font-size:13.5px;min-height:42px}
     .fab-kakao{grid-area:k} .fab-site{grid-area:s} .fab-switch{grid-area:w;box-shadow:none}
     .fab-top{grid-area:t;width:44px;height:42px;align-self:center}
+    .fab-row{display:contents} .fab-home{grid-area:h;flex:none;padding:10px 9px 10px 5px} .fab-switch a,.fab-switch span{padding:8px 6px}
     .fab-long{display:none}
     body{padding-bottom:calc(112px + env(safe-area-inset-bottom,0px))}
   }
@@ -258,7 +265,7 @@
 
   <div class="brand">
     <!--LOGO-->
-    <a class="to-main" href="/main/"><svg viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-0.14em"><path d="M15 5l-7 7 7 7"/></svg>처음으로</a>
+    <span class="top-nav"><a class="to-main" href="/about/"><svg viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-0.14em"><path d="M15 5l-7 7 7 7"/></svg>처음으로</a><a class="to-main to-x" href="/2027/">예약 안내<svg viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-0.14em"><path d="M9 5l7 7-7 7"/></svg></a></span>
   </div>
 
   <header class="hero">
@@ -315,7 +322,7 @@
     <a href="/2027/">2027 안내</a>
     <span aria-current="page">예약 방법</span>
   </nav>
-  <button class="fab fab-top" id="fabTop" type="button" aria-label="맨 위로"><svg viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-0.14em"><path d="M12 19V5M6 11l6-6 6 6"/></svg></button>
+  <div class="fab-row"><a class="fab fab-home" href="/about/"><svg viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-0.14em"><path d="M15 5l-7 7 7 7"/></svg>처음으로</a><button class="fab fab-top" id="fabTop" type="button" aria-label="맨 위로"><svg viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-0.14em"><path d="M12 19V5M6 11l6-6 6 6"/></svg></button></div>
 </div>
 
 <div class="zoom" id="zoom" role="dialog" aria-label="화면 크게 보기">
