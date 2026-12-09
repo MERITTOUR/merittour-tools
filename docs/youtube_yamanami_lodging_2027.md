@@ -52,7 +52,7 @@ Min 「2027 가이드에 야마나미 숙소별 사진과 영상도 유튜브로
 체재비 · 체류 일정 · 숙소별 혜택은 2027 예약 안내문의 구마모토 편을 확인해 주세요.
 
 ▶ 2027 시즌 예약 안내 https://merittour.github.io/2027/#r-kumamoto
-▶ 장기숙박 이용권 안내 https://merittour.github.io/about/#longstay
+▶ 장기숙박 이용권 안내 https://merittour.github.io/company/#longstay
 ▶ 상담 · 예약 ㈜메리트투어 02-365-9800 (평일 09:00~18:00) · 카카오톡 채널 「메리트투어」 https://pf.kakao.com/_dxhWus/chat
 ▶ 홈페이지 https://www.merittour.co.kr
 ※ 영상 속 장면은 촬영 시점 기준이며, 시설 · 운영 · 요금은 바뀔 수 있습니다. 최신 내용은 예약 안내문을 확인해 주세요.

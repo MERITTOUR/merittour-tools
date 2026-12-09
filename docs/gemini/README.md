@@ -53,7 +53,7 @@ Drive 의 프로젝트는 **소스(파일 · Gmail 대화)에 근거해 답하�
 | 파일 | 페이지 |
 |---|---|
 | `guide_2027.txt` | https://merittour.github.io/2027/ |
-| `about_company.txt` | https://merittour.github.io/about/ (계약서 전문 모달은 복사되지 않는다 — 열지 말 것) |
+| `about_company.txt` | https://merittour.github.io/company/ (계약서 전문 모달은 복사되지 않는다 — 열지 말 것) |
 | `yamanami_landing.txt` · `yamanami_dining.txt` | https://merittour.github.io/guide/yamanami/ · …/dining/ |
 | `fourteen_landing.txt` · `fourteen_dining.txt` | https://merittour.github.io/guide/14hills/ · …/dining/ |
 
