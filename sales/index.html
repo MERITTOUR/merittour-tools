@@ -35,6 +35,10 @@ html, body { font-family: var(--mt-sans); background: var(--mt-bg); color: var(-
 .tool-card.disabled { opacity: 0.5; cursor: not-allowed; }
 .tool-card.disabled:hover { border-left-color: transparent; background: var(--mt-surface); }
 .tool-card.disabled::after { content: '준비 중'; position: absolute; top: 12px; right: 12px; font-size: 10px; font-family: var(--mt-mono); color: var(--mt-text3); background: var(--mt-surface3); padding: 2px 7px; border-radius: 10px; letter-spacing: 0.04em; }
+/* 준비 중 표시 — 열려는 있지만 아직 담당자들이 쓰지 않을 카드(2026-12-09 · 통합 업무 허브). 표시만 하고 막지는 않는다. */
+.tool-card.wip { border-color: var(--mt-amber); border-left-color: var(--mt-amber); background: #FFFBEB; }
+.tool-card.wip:hover { border-left-color: var(--mt-amber); background: var(--mt-amber-dim); }
+.wip-tag { align-self: flex-start; font-size: 11.5px; font-weight: 700; color: var(--mt-amber-dark); background: var(--mt-amber-dim); border: 1px solid var(--mt-amber); border-radius: 6px; padding: 4px 9px; line-height: 1.4; }
 .tool-card-head { display: flex; align-items: center; gap: 10px; }
 .tool-card-title { font-size: 14.5px; font-weight: 600; color: var(--mt-brand); }
 .tool-card-desc { font-size: 12px; color: var(--mt-text2); flex: 1; }
@@ -76,7 +80,8 @@ html, body { font-family: var(--mt-sans); background: var(--mt-bg); color: var(-
   <div class="section-title">영업 도구</div>
   <div class="tool-grid">
     <!-- 통합 업무 허브 카드 — 2026-10-11 잠시 닫았다가 2026-12-09 다시 엶(⑦ 담당 상품 통계를 담당자들이 찾아 들어가야 해서). -->
-    <a href="../tools/dashboard/" class="tool-card" data-section="dashboard">
+    <a href="../tools/dashboard/" class="tool-card wip" data-section="dashboard">
+      <div class="wip-tag">⚠ 준비 중 · 아직 사용하지 마세요</div>
       <div class="tool-card-title">통합 업무 허브</div>
       <div class="tool-card-desc"><strong>엠클릭 파일 업로드부터</strong> 한 화면에서 — 예약·항공·보험·송영·숙소·골프·식사 점검, 출국 임박(D-30/7/1), 알리고 PNR 안내 양식, 요금 검증, <strong>호텔 블록 현황·출발가능일자·대기 전환 점검</strong>, <strong>담당 상품 통계·담당자 메모</strong>까지 한 화면에서</div>
       <div class="tool-card-meta">
