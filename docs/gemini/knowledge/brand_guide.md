@@ -74,6 +74,6 @@
 ## 8. 공식 링크
 
 - 2027 시즌 예약 안내 https://merittour.github.io/2027/ · 홈페이지 예약 방법 안내 https://merittour.github.io/2027/booking/
-- 회사 소개 · 회원권 · 장기숙박 https://merittour.github.io/about/ · 가입 서류 작성 안내 https://merittour.github.io/about/docs/
+- 회사 소개 · 회원권 · 장기숙박 https://merittour.github.io/company/ · 가입 서류 작성 안내 https://merittour.github.io/about/docs/
 - 리조트 안내 https://merittour.github.io/guide/ (야마나미 · 포틴힐즈 · 식사 안내)
 - 예약 홈페이지 https://www.merittour.co.kr · 카카오톡 채널 추가 https://pf.kakao.com/_dxhWus/friend

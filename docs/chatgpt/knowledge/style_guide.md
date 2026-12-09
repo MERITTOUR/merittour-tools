@@ -6,7 +6,7 @@
 
 - ㈜메리트투어 / MERITTOUR · 전화 02-365-9800 (평일 09:00~18:00) · 팩스 02-365-9801
 - 카카오톡 채널 상담 https://pf.kakao.com/_dxhWus/chat · 채널 추가(친구 추가) https://pf.kakao.com/_dxhWus/friend
-- 예약 홈페이지 https://www.merittour.co.kr · 2027 시즌 예약 안내문 https://merittour.github.io/2027/ · 홈페이지 예약 방법 안내 https://merittour.github.io/2027/booking/ · 회사 소개 https://merittour.github.io/about/
+- 예약 홈페이지 https://www.merittour.co.kr · 2027 시즌 예약 안내문 https://merittour.github.io/2027/ · 홈페이지 예약 방법 안내 https://merittour.github.io/2027/booking/ · 회사 소개 https://merittour.github.io/company/
 - 일본 현지 운영사: 株式会社 SaiZen(계약 상대) · 예약 시스템: 엠클릭(Mclick)
 - 입금 계좌는 글에 적지 않습니다 — 담당자가 문자·확정서로 안내합니다.
 
