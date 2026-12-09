@@ -415,6 +415,9 @@
 
 <!-- 예약 회차 팝업(1차 마감 · 2차·3차 일정 · 「꼭 확인」 상자) — /2027/ 과 같은 공용 스크립트(2026-10-13 · Min 「공용 팝업으로 진행」).
      이 페이지에서는 「꼭 확인」 상자가 #check(04 절)로 가며 팝업을 닫는다. 「오늘 하루 보지 않기」는 두 페이지가 함께 쓴다. -->
+<!-- 숙소별 요금 · 인원 조건 목록 — 단일 출처 /assets/prices-2027.js 에서 받아 그린다(/2027/ · /about/ · /reserve/ 와 같은 파일) -->
+<script src="/assets/prices-2027.js"></script>
+<script>window.MT_PRICES && MT_PRICES.fill();</script>
 <script defer src="/assets/round-pop.js"></script>
 <!-- 열어 둔 탭이 옛 안내문을 들고 있지 않게 — 돌아올 때 서버에 한 번 물어본다 -->
 <script defer src="/assets/fresh.js"></script>
