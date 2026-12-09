@@ -841,7 +841,7 @@ th.af-cost-cell{color:#7C3AED;background:rgba(124,58,237,.07)}
   <div class="nav-tab" id="nav-verify" onclick="gotoSection('verify')"><div class="nav-dot"></div> ④ 요금 관리</div>
   <div class="nav-tab" id="nav-booking" onclick="gotoSection('booking')"><div class="nav-dot"></div> ⑤ 예약 관리</div>
   <div class="nav-tab" id="nav-air" onclick="gotoSection('air')"><div class="nav-dot"></div> ⑥ 항공 정보</div>
-  <div class="nav-tab locked" id="nav-stats" onclick="gotoSection('stats')"><div class="nav-dot"></div> ⑦ 담당 상품 통계</div>
+  <div class="nav-tab" id="nav-stats" onclick="gotoSection('stats')"><div class="nav-dot"></div> ⑦ 담당 상품 통계</div>
   <div class="nav-sep" title="준비 중 — 추후 활성화"></div>
   <div class="nav-tab locked" id="nav-doc" onclick="gotoSection('doc')"><div class="nav-dot"></div> 확정서 생성 <span class="nav-soon">준비중</span></div>
   <div class="nav-tab locked" id="nav-settle" onclick="gotoSection('settle')"><div class="nav-dot"></div> 정산 <span class="nav-soon">준비중</span></div>
@@ -6583,7 +6583,8 @@ function renderStats(){
 
   const monthsWith=[...new Set(rows.filter(r=>r.y===statsYear).map(r=>r.m))].sort((a,b)=>a-b);
   document.getElementById('stats-sumline').innerHTML =
-    `${statsYear}년 자료가 있는 달: ${monthsWith.length?monthsWith.map(m=>m+'월').join(' · '):'없음'}`
+    (rows.length?'':'<b>아직 불러온 예약 자료가 없습니다 — 「자료 불러오기」에서 엠클릭 자료를 불러오면 숫자가 채워집니다. 담당 지정 · 메모는 지금도 쓸 수 있습니다.</b><br>')
+    + `${statsYear}년 자료가 있는 달: ${monthsWith.length?monthsWith.map(m=>m+'월').join(' · '):'없음'}`
     + (statsLoadErr?` · <span style="color:var(--red2,#DC2626)">담당 · 메모를 불러오지 못했습니다 (${statsEsc(statsLoadErr)})</span>`:'')
     + (statsAssign===null?' · 담당 · 메모를 불러오는 중…':'');
 
@@ -6740,6 +6741,7 @@ function gotoSection(name){
   document.getElementById('sec-'+name).classList.add('active');
   if(nav) nav.classList.add('active');
   secCurrent=name;
+  if(name==='stats') secDirty.add('stats');  // ⑦ 은 자료 없이도 열린다 — 들어올 때마다 다시 그린다(담당 · 메모는 서버에서)
   secRender(name);
   if(name==='settle' && typeof renderSettleAll==='function') renderSettleAll();
   window.scrollTo(0,0);
