@@ -330,6 +330,70 @@
     return o;
   });
 
+
+  /* ── 담당 상품 통계 (대시보드 「⑦ 담당 상품 통계」 · 2026-12-09) ─────────────
+     숫자는 저장하지 않고 등록된 엠클릭 자료(analyze() 의 teams · cancelledTeams)에서 그때그때 센다. */
+
+  // 상품의 숙소명(parseProduct 의 accom) → 리조트 마스터 key. 요금 관리의 resortUnitFor 와 같은 규칙:
+  // 이름이 같으면 그것, 아니면 숙소명 안에 들어 있는 가장 긴 이름. 못 찾으면 ''.
+  MT.statsResortKey = (accom, resorts) => {
+    const a = String(accom || '').trim();
+    if (!a) return '';
+    const list = resorts || [];
+    const exact = list.find(r => r && r.name === a);
+    if (exact) return exact.key;
+    let best = null;
+    list.forEach(r => { if (r && r.name && a.indexOf(r.name) >= 0 && (!best || r.name.length > best.name.length)) best = r; });
+    return best ? best.key : '';
+  };
+
+  // 팀 → 통계 행. 출발일(dep 'YYYY-MM-DD') 기준 연·월. 출발일이 없는 팀은 뺀다(어느 달인지 모른다).
+  MT.statsRows = (teams, cancelled, resorts) => {
+    const out = [];
+    const push = (t, isCancel) => {
+      const dep = String((t && t.dep) || '');
+      const m = dep.match(/^(\d{4})-(\d{2})/);
+      if (!m) return;
+      out.push({
+        key: MT.statsResortKey(t.accom, resorts) || '_other',
+        y: +m[1], m: +m[2], ym: m[1] + '-' + m[2],
+        pax: Number(t.pax) || 0, sales: Number(t.sales) || 0, due: Number(t.due) || 0,
+        origin: String(t.origin || '').trim() || '미상',
+        period: String(t.period || '').trim() || (t.nights ? t.nights + '박' : '미상'),
+        member: String(t.memberType || '').trim().replace(/^-$/, '') || '미상',
+        cancelled: !!isCancel
+      });
+    };
+    (teams || []).forEach(t => push(t, false));
+    (cancelled || []).forEach(t => push(t, true));
+    return out;
+  };
+
+  // 행 묶음 → 합계 · 월별(1~12) · 출발지/일정/회원권별 팀 수. 취소 팀은 cancel 로만 센다(팀·인원·금액에 넣지 않는다).
+  //   filter = { keys: [...] (없으면 전부), year: 2027 (없으면 전부) }
+  MT.statsSummarize = (rows, filter) => {
+    const f = filter || {};
+    const keys = f.keys && f.keys.length ? new Set(f.keys) : null;
+    const zero = () => ({ teams: 0, pax: 0, sales: 0, due: 0, cancel: 0 });
+    const sum = zero(), months = {}, origin = {}, period = {}, member = {};
+    for (let i = 1; i <= 12; i++) months[i] = zero();
+    (rows || []).forEach(r => {
+      if (keys && !keys.has(r.key)) return;
+      if (f.year && r.y !== f.year) return;
+      const mo = months[r.m];
+      if (r.cancelled) { sum.cancel++; mo.cancel++; return; }
+      sum.teams++; sum.pax += r.pax; sum.sales += r.sales; sum.due += r.due;
+      mo.teams++; mo.pax += r.pax; mo.sales += r.sales; mo.due += r.due;
+      origin[r.origin] = (origin[r.origin] || 0) + 1;
+      period[r.period] = (period[r.period] || 0) + 1;
+      member[r.member] = (member[r.member] || 0) + 1;
+    });
+    return { ...sum, months, origin, period, member };
+  };
+
+  // 자료에 있는 연도(최근 먼저)
+  MT.statsYears = rows => [...new Set((rows || []).map(r => r.y))].sort((a, b) => b - a);
+
 })(typeof window !== 'undefined' ? window
    : typeof globalThis !== 'undefined' ? globalThis : this);
 

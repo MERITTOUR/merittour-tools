@@ -776,6 +776,42 @@ tr:hover td{background:#EEF3FA}
 .af-cost-box .af-money-lab{color:#7C3AED}
 .af-cost-box .rm-input{border-color:rgba(124,58,237,.45);background:rgba(124,58,237,.05)}
 .af-divider{width:1px;align-self:stretch;background:var(--line);margin:0 2px}
+/* ⑦ 담당 상품 통계 (2026-12-09) */
+.st-lbl{font-size:12px;color:var(--text2);display:inline-flex;align-items:center;gap:6px}
+.st-lbl select{font:inherit;padding:4px 8px;border:1px solid var(--border2);border-radius:6px;background:var(--surface)}
+.st-sumline{font-size:12px;color:var(--text2);margin:-4px 0 10px}
+.st-ov tbody tr{cursor:pointer}
+.st-ov tbody tr:hover td{background:var(--accent-dim)}
+.st-ov tr.st-sel td{background:var(--accent-dim);font-weight:700}
+.st-ov tr.st-mine td:first-child::before{content:"★ ";color:#B45309}
+.st-ov tr.st-grp td{background:var(--surface2);font-size:11.5px;font-weight:700;color:var(--text2);cursor:default}
+.st-who{display:inline-block;margin:1px 4px 1px 0;padding:1px 8px;border-radius:10px;background:var(--surface2);border:1px solid var(--border);font-size:11px;color:var(--text2)}
+.st-who.me{background:var(--accent);border-color:var(--accent);color:#fff}
+.st-who .x{margin-left:4px;cursor:pointer;opacity:.7}
+.st-head{display:flex;align-items:baseline;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+.st-head h3{margin:0;font-size:17px;color:var(--navy)}
+.st-assign{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:12px;color:var(--text2)}
+.st-assign select{font:inherit;font-size:12px;padding:3px 6px;border:1px solid var(--border2);border-radius:6px}
+.st-grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin-top:14px}
+.st-break{border:1px solid var(--border);border-radius:10px;padding:10px 12px;background:var(--surface)}
+.st-break h4{margin:0 0 8px;font-size:12px;color:var(--text2)}
+.st-bar{display:grid;grid-template-columns:minmax(70px,auto) 1fr 36px;gap:8px;align-items:center;font-size:12px;margin:4px 0}
+.st-bar .b{height:8px;border-radius:4px;background:var(--accent-dim);overflow:hidden}
+.st-bar .b i{display:block;height:100%;background:var(--accent)}
+.st-bar .n{text-align:right;font-family:var(--mono);color:var(--text2)}
+.st-mon td.up{color:var(--green2)}
+.st-mon td.down{color:var(--red2,#DC2626)}
+.st-mon td.prev{color:var(--text3);font-size:11px}
+.st-notes{margin-top:16px}
+.st-notes h4{margin:0 0 8px;font-size:13px;color:var(--navy)}
+.st-note{border:1px solid var(--border);border-radius:9px;padding:9px 12px;margin-bottom:8px;background:var(--surface)}
+.st-note.pin{border-color:#D9A441;background:#FFFBF0}
+.st-note .meta{font-size:11px;color:var(--text3);display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:4px}
+.st-note .body{font-size:13px;white-space:pre-wrap;word-break:keep-all;overflow-wrap:break-word;color:var(--text)}
+.st-note .acts{margin-left:auto;display:flex;gap:6px}
+.st-note .acts button{font-size:11px;border:0;background:none;color:var(--accent);cursor:pointer;padding:0}
+.st-noteform textarea{width:100%;box-sizing:border-box;min-height:64px;font:inherit;font-size:13px;padding:8px 10px;border:1px solid var(--border2);border-radius:8px;resize:vertical}
+.st-noteform .row{display:flex;gap:10px;align-items:center;justify-content:space-between;margin-top:6px;font-size:12px;color:var(--text2)}
 td.af-cost-cell{background:rgba(124,58,237,.05)}
 th.af-cost-cell{color:#7C3AED;background:rgba(124,58,237,.07)}
 </style>
@@ -805,6 +841,7 @@ th.af-cost-cell{color:#7C3AED;background:rgba(124,58,237,.07)}
   <div class="nav-tab" id="nav-verify" onclick="gotoSection('verify')"><div class="nav-dot"></div> ④ 요금 관리</div>
   <div class="nav-tab" id="nav-booking" onclick="gotoSection('booking')"><div class="nav-dot"></div> ⑤ 예약 관리</div>
   <div class="nav-tab" id="nav-air" onclick="gotoSection('air')"><div class="nav-dot"></div> ⑥ 항공 정보</div>
+  <div class="nav-tab locked" id="nav-stats" onclick="gotoSection('stats')"><div class="nav-dot"></div> ⑦ 담당 상품 통계</div>
   <div class="nav-sep" title="준비 중 — 추후 활성화"></div>
   <div class="nav-tab locked" id="nav-doc" onclick="gotoSection('doc')"><div class="nav-dot"></div> 확정서 생성 <span class="nav-soon">준비중</span></div>
   <div class="nav-tab locked" id="nav-settle" onclick="gotoSection('settle')"><div class="nav-dot"></div> 정산 <span class="nav-soon">준비중</span></div>
@@ -1051,6 +1088,33 @@ th.af-cost-cell{color:#7C3AED;background:rgba(124,58,237,.07)}
       <b>점검 칩</b> · 입력 누락·최신화 누락 건을 잡기 위한 필터입니다. <b>PNR 미등록</b>(미발권), <b>사전좌석 Y</b>(좌석 요청 처리 필요), <b>출발·귀국편 누락</b>(편명 미입력), <b>항공사 불일치</b>(예약리스트의 항공 표기와 일행별예약 항공사가 어긋남 — 최신화 누락 의심).<br>
       <b>출발지 칩</b> · 인천·김해·대구 등 출발 공항별로 거를 수 있습니다(데이터에 있는 출발지로 자동 생성, 복수 선택 가능).
     </div>
+  </div>
+</div>
+
+<!-- ════════ ⑦ 담당 상품 통계 (2026-12-09) ════════ -->
+<div class="section" id="sec-stats">
+  <div class="card">
+    <div class="card-head">
+      <div><div class="card-title">⑦ 담당 상품 통계</div><div class="card-sub">등록된 엠클릭 자료로 숙소별 연간 · 월별 숫자를 봅니다 · 출발일 기준 · 담당자 메모</div></div>
+      <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+        <label class="st-lbl">연도 <select id="stats-year" onchange="statsSetYear(this.value)"></select></label>
+        <button class="btn-sm" onclick="statsReload()">담당 · 메모 새로고침</button>
+      </div>
+    </div>
+    <div id="stats-sumline" class="st-sumline"></div>
+    <div class="tbl-wrap">
+      <table id="stats-overview" class="st-ov">
+        <thead><tr><th>숙소</th><th>담당자</th><th class="num">팀</th><th class="num">인원</th><th class="num">판매금액</th><th class="num">미수금</th><th class="num">취소</th></tr></thead>
+        <tbody id="stats-ov-body"></tbody>
+      </table>
+    </div>
+  </div>
+  <div class="card" id="stats-detail"></div>
+  <div class="note" style="margin-top:1rem">
+    <b>숫자의 기준</b> · 대시보드에 올라와 있는 달의 엠클릭 예약리스트를 출발일 기준으로 셉니다(견적 · 대기 · 확정 · 정산). 취소 팀은 「취소」 칸에만 셉니다.
+    지난 달 자료를 「자료 불러오기 → ＋ 새 자료 올리기」로 올리면 그 달도 바로 더해지고, 전년 같은 달과 나란히 보입니다.
+    <b>담당자</b> · 숙소마다 「내 담당으로 표시」를 누르면 그 숙소가 맨 위에 옵니다. 다른 분을 담당으로 넣고 빼는 것은 관리자가 합니다.
+    <b>메모</b> · 현지 이슈 · 계약 조건 · 민원 · 특이사항을 남깁니다. 회원 성함 · 연락처는 적지 않습니다.
   </div>
 </div>
 
@@ -2520,7 +2584,7 @@ function analyze(){
   cancelledTeams.forEach((t,i)=>t.no=i+1);
 
   // 탭 해제
-  ['booking','insurance','air','transfer','accom','golf','dinner','verify','audit','doc','settle'].forEach(s=>
+  ['booking','insurance','air','transfer','accom','golf','dinner','verify','audit','doc','settle','stats'].forEach(s=>
     document.getElementById('nav-'+s).classList.remove('locked'));
 
   // 세션 배지
@@ -6483,6 +6547,162 @@ function loadPersist(){
    수천 건이 되는데, 안 보는 탭까지 그리면 갱신할 때마다 몇 초씩 멈춘다.
    (정산은 사람이 넣은 값에 따라 매번 달라져서 열 때마다 그대로 다시 그린다.)
 ════════════════════════════════════════════════════════════ */
+/* ════════════════════════════════════════════════════════════
+   ⑦ 담당 상품 통계 (2026-12-09 · Min 「각 담당자들이 본인의 담당 지역, 상품들의 연간 통계 …」)
+   - 숫자는 teams · cancelledTeams(analyze 결과)에서 그때그때 센다(MT.statsRows · statsSummarize). 저장하지 않는다.
+   - 담당자(mt_resort_assign) · 메모(mt_resort_note)만 서버에 둔다. 숙소 단위 = 리조트 마스터 key.
+   - 전부 보이되 내 담당이 맨 위(★). 본인은 스스로 넣고 빼고, 다른 사람은 owner·admin 이 넣고 뺀다.
+════════════════════════════════════════════════════════════ */
+let statsYear=null, statsKey=null, statsAssign=null, statsNotes=null, statsUsers=null, statsLoadErr='', statsEditId=null;
+function statsMe(){ try{ return (window.MT_AUTH && MT_AUTH.uid && MT_AUTH.uid()) || ''; }catch(e){ return ''; } }
+function statsIsAdmin(){ try{ const r=(window.MT_USER && MT_USER.role && MT_USER.role())||''; return r==='owner'||r==='admin'; }catch(e){ return false; } }
+function statsName(k){ if(k==='_other') return '기타 (숙소 미매칭)'; const r=resortMaster.find(x=>x.key===k); return r?r.name:k; }
+function statsEsc(s){ return MT.escHtml(s); }
+function statsLoad(){
+  if(typeof MT_STORE==='undefined' || !MT_STORE.loadAssign) return Promise.resolve();
+  statsLoadErr='';
+  const jobs=[MT_STORE.loadAssign().then(r=>{statsAssign=r;}), MT_STORE.loadNotes().then(r=>{statsNotes=r;})];
+  if(statsIsAdmin() && window.MT_AUTH && MT_AUTH.listUsers) jobs.push(MT_AUTH.listUsers().then(r=>{statsUsers=(r||[]).filter(u=>u.active);}).catch(()=>{}));
+  return Promise.all(jobs).catch(e=>{ statsLoadErr=(e&&e.message)||String(e); if(!statsAssign) statsAssign=[]; if(!statsNotes) statsNotes=[]; });
+}
+function statsReload(){ statsAssign=null; statsNotes=null; renderStats(); }
+function statsSetYear(v){ statsYear=Number(v)||null; renderStats(); }
+function statsPick(k){ statsKey=k; statsEditId=null; renderStats(); }
+function statsAssignees(k){ return (statsAssign||[]).filter(a=>a.resort_key===k); }
+function statsMineKeys(){ const me=statsMe(); return new Set((statsAssign||[]).filter(a=>a.user_id===me).map(a=>a.resort_key)); }
+
+function renderStats(){
+  if(statsAssign===null || statsNotes===null){
+    if(!renderStats._loading){ renderStats._loading=true; statsLoad().then(()=>{ renderStats._loading=false; if(secCurrent==='stats') renderStats(); }); }
+  }
+  const rows=MT.statsRows(teams, cancelledTeams, resortMaster);
+  const years=MT.statsYears(rows);
+  if(!statsYear || !years.includes(statsYear)) statsYear=years[0]||new Date().getFullYear();
+  const sel=document.getElementById('stats-year');
+  sel.innerHTML=(years.length?years:[statsYear]).map(y=>`<option value="${y}"${y===statsYear?' selected':''}>${y}년 출발</option>`).join('');
+
+  const monthsWith=[...new Set(rows.filter(r=>r.y===statsYear).map(r=>r.m))].sort((a,b)=>a-b);
+  document.getElementById('stats-sumline').innerHTML =
+    `${statsYear}년 자료가 있는 달: ${monthsWith.length?monthsWith.map(m=>m+'월').join(' · '):'없음'}`
+    + (statsLoadErr?` · <span style="color:var(--red2,#DC2626)">담당 · 메모를 불러오지 못했습니다 (${statsEsc(statsLoadErr)})</span>`:'')
+    + (statsAssign===null?' · 담당 · 메모를 불러오는 중…':'');
+
+  // 개요 표: 내 담당 → 나머지(리조트 마스터 순서) → 기타
+  const mine=statsMineKeys();
+  const keys=resortMaster.map(r=>r.key);
+  if(rows.some(r=>r.key==='_other')) keys.push('_other');
+  const line=k=>{
+    const s=MT.statsSummarize(rows,{keys:[k],year:statsYear});
+    const who=statsAssignees(k).map(a=>`<span class="st-who${a.user_id===statsMe()?' me':''}">${statsEsc(a.user_name||'')}</span>`).join('');
+    const cls=[mine.has(k)?'st-mine':'', statsKey===k?'st-sel':''].filter(Boolean).join(' ');
+    return `<tr class="${cls}" onclick="statsPick('${k}')"><td>${statsEsc(statsName(k))}</td><td>${who||'<span style="color:var(--text3)">—</span>'}</td>`
+      +`<td class="num">${s.teams}</td><td class="num">${s.pax}</td><td class="num">${won(s.sales)}</td><td class="num">${s.due?won(s.due):'—'}</td><td class="num">${s.cancel||'—'}</td></tr>`;
+  };
+  const mineKeys=keys.filter(k=>mine.has(k)), rest=keys.filter(k=>!mine.has(k));
+  const all=MT.statsSummarize(rows,{year:statsYear});
+  document.getElementById('stats-ov-body').innerHTML =
+    (mineKeys.length?`<tr class="st-grp"><td colspan="7">내 담당</td></tr>`+mineKeys.map(line).join('')+`<tr class="st-grp"><td colspan="7">전체 숙소</td></tr>`:'')
+    + rest.map(line).join('')
+    + `<tr class="st-grp" onclick="statsPick('_all')" style="cursor:pointer"><td>전체 합계</td><td></td><td class="num">${all.teams}</td><td class="num">${all.pax}</td><td class="num">${won(all.sales)}</td><td class="num">${all.due?won(all.due):'—'}</td><td class="num">${all.cancel||'—'}</td></tr>`;
+
+  if(!statsKey) statsKey = mineKeys[0] || '_all';
+  renderStatsDetail(rows);
+}
+
+function statsBars(obj, total){
+  const ent=Object.entries(obj).sort((a,b)=>b[1]-a[1]).slice(0,8);
+  if(!ent.length) return '<div style="font-size:12px;color:var(--text3)">자료 없음</div>';
+  return ent.map(([k,v])=>`<div class="st-bar"><span>${statsEsc(k)}</span><span class="b"><i style="width:${total?Math.round(v/total*100):0}%"></i></span><span class="n">${v}</span></div>`).join('');
+}
+
+function renderStatsDetail(rows){
+  const box=document.getElementById('stats-detail');
+  const k=statsKey, isAll=k==='_all';
+  const f=isAll?{year:statsYear}:{keys:[k],year:statsYear};
+  const s=MT.statsSummarize(rows,f);
+  const prev=MT.statsSummarize(rows,{...f,year:statsYear-1});
+  const hasPrev=prev.teams+prev.cancel>0;
+  const avgPax=s.teams?(s.pax/s.teams).toFixed(1):'—';
+  const cancelRate=(s.teams+s.cancel)?Math.round(s.cancel/(s.teams+s.cancel)*100)+'%':'—';
+
+  // 담당자 줄
+  let assignHtml='';
+  if(!isAll && k!=='_other'){
+    const me=statsMe(), list=statsAssignees(k), amI=list.some(a=>a.user_id===me), admin=statsIsAdmin();
+    const chips=list.map(a=>{
+      const canX=a.user_id===me||admin;
+      return `<span class="st-who${a.user_id===me?' me':''}">${statsEsc(a.user_name||'')}${canX?`<span class="x" title="담당에서 빼기" onclick="statsUnassign('${k}','${a.user_id}')">×</span>`:''}</span>`;
+    }).join('')||'<span style="color:var(--text3)">담당자 없음</span>';
+    const mineBtn = me ? `<button class="btn-sm" onclick="${amI?`statsUnassign('${k}','${me}')`:`statsAssignTo('${k}','${me}')`}">${amI?'내 담당에서 빼기':'내 담당으로 표시'}</button>` : '';
+    const adminSel = (admin && statsUsers && statsUsers.length) ? `<select id="stats-add-user"><option value="">담당자 추가…</option>${statsUsers.filter(u=>!list.some(a=>a.user_id===u.id)).map(u=>`<option value="${u.id}">${statsEsc(u.name||u.email)}</option>`).join('')}</select><button class="btn-sm" onclick="statsAssignSel('${k}')">추가</button>` : '';
+    assignHtml=`<div class="st-assign">담당 ${chips} ${mineBtn} ${adminSel}</div>`;
+  }
+
+  // 월별 표 (전년 같은 달)
+  const pct=(a,b)=> b? Math.round((a-b)/b*100):null;
+  const monRows=[];
+  for(let m=1;m<=12;m++){
+    const c=s.months[m], p=prev.months[m];
+    if(!c.teams && !c.cancel && !p.teams) continue;
+    const d=hasPrev?pct(c.pax,p.pax):null;
+    monRows.push(`<tr><td>${m}월</td><td class="num">${c.teams}</td><td class="num">${c.pax}</td><td class="num">${won(c.sales)}</td><td class="num">${c.due?won(c.due):'—'}</td><td class="num">${c.cancel||'—'}</td>`
+      + (hasPrev?`<td class="num prev">${p.teams?p.teams+'팀 · '+p.pax+'명':'—'}</td><td class="num ${d==null?'':d>=0?'up':'down'}">${d==null?'—':(d>0?'+':'')+d+'%'}</td>`:'')+`</tr>`);
+  }
+  const monHead=`<tr><th>출발월</th><th class="num">팀</th><th class="num">인원</th><th class="num">판매금액</th><th class="num">미수금</th><th class="num">취소</th>${hasPrev?`<th class="num">${statsYear-1}년 같은 달</th><th class="num">인원 증감</th>`:''}</tr>`;
+
+  // 메모
+  let notesHtml='';
+  if(!isAll){
+    const me=statsMe(), admin=statsIsAdmin();
+    const notes=(statsNotes||[]).filter(n=>n.resort_key===k);
+    const one=n=>{
+      const can=n.author_id===me||admin;
+      const when=(n.created_at||'').slice(0,10)+(n.updated_at&&n.updated_at.slice(0,16)!==n.created_at.slice(0,16)?' (고침 '+n.updated_at.slice(0,10)+')':'');
+      if(statsEditId===n.id) return `<div class="st-note st-noteform"><textarea id="stats-edit-body">${statsEsc(n.body)}</textarea><div class="row"><label><input type="checkbox" id="stats-edit-pin"${n.pinned?' checked':''}> 위에 고정</label><span><button class="btn-sm" onclick="statsEditId=null;renderStats()">취소</button> <button class="btn-sm" style="border-color:var(--accent);color:var(--accent)" onclick="statsSaveEdit(${n.id})">저장</button></span></div></div>`;
+      return `<div class="st-note${n.pinned?' pin':''}"><div class="meta">${n.pinned?'<b style="color:#B45309">📌 고정</b>':''}<span>${statsEsc(n.author_name||'')}</span><span>${statsEsc(when)}</span>`
+        +(can?`<span class="acts"><button onclick="statsEditId=${n.id};renderStats()">고치기</button><button onclick="statsDelNote(${n.id})">지우기</button></span>`:'')+`</div><div class="body">${statsEsc(n.body)}</div></div>`;
+    };
+    notesHtml=`<div class="st-notes"><h4>담당자 메모 <span style="font-weight:400;color:var(--text3);font-size:11px">현지 이슈 · 계약 조건 · 민원 · 특이사항 — 회원 성함 · 연락처는 적지 않습니다</span></h4>`
+      + (notes.length?notes.map(one).join(''):'<div style="font-size:12px;color:var(--text3);margin-bottom:8px">아직 메모가 없습니다.</div>')
+      + `<div class="st-noteform"><textarea id="stats-note-body" placeholder="이 숙소에 대해 다음 담당자도 알아야 할 내용을 적어 주세요."></textarea><div class="row"><label><input type="checkbox" id="stats-note-pin"> 위에 고정</label><button class="btn-sm" style="border-color:var(--accent);color:var(--accent)" onclick="statsAddNote('${k}')">메모 남기기</button></div></div></div>`;
+  }
+
+  box.innerHTML = `<div class="st-head"><h3>${isAll?'전체 숙소':statsEsc(statsName(k))} · ${statsYear}년</h3>${assignHtml}</div>`
+    + `<div class="sum-grid">
+        <div class="sum-box"><div class="sum-label">팀</div><div class="sum-val">${s.teams}팀</div></div>
+        <div class="sum-box"><div class="sum-label">인원</div><div class="sum-val">${s.pax}명</div></div>
+        <div class="sum-box"><div class="sum-label">판매금액</div><div class="sum-val">${won(s.sales)}</div></div>
+        <div class="sum-box"><div class="sum-label">미수금</div><div class="sum-val ${s.due>0?'red':'green'}">${won(s.due)}</div></div>
+        <div class="sum-box"><div class="sum-label">팀당 평균 인원</div><div class="sum-val">${avgPax}</div></div>
+        <div class="sum-box"><div class="sum-label">취소 (취소율)</div><div class="sum-val ${s.cancel?'amber':''}">${s.cancel}팀 · ${cancelRate}</div></div>
+      </div>`
+    + (monRows.length?`<div class="tbl-wrap"><table class="st-mon"><thead>${monHead}</thead><tbody>${monRows.join('')}</tbody></table></div>`:`<div style="font-size:13px;color:var(--text3)">${statsYear}년 출발 자료가 없습니다.</div>`)
+    + `<div class="st-grid2">
+        <div class="st-break"><h4>출발지 (팀)</h4>${statsBars(s.origin,s.teams)}</div>
+        <div class="st-break"><h4>일정 (팀)</h4>${statsBars(s.period,s.teams)}</div>
+        <div class="st-break"><h4>회원권 구분 (팀)</h4>${statsBars(s.member,s.teams)}</div>
+      </div>`
+    + notesHtml;
+}
+
+function statsAfter(p, ok){
+  return p.then(()=>{ if(ok) showToast(ok); return statsLoad(); }).then(()=>renderStats())
+    .catch(e=>{ alert((e&&e.message)||String(e)); });
+}
+function statsAssignTo(k,uid){ statsAfter(MT_STORE.addAssign(k,uid),'담당으로 표시했습니다'); }
+function statsAssignSel(k){ const v=(document.getElementById('stats-add-user')||{}).value; if(!v) return; statsAssignTo(k,v); }
+function statsUnassign(k,uid){ if(!confirm(`${statsName(k)} 담당에서 뺄까요?`)) return; statsAfter(MT_STORE.removeAssign(k,uid),'담당에서 뺐습니다'); }
+function statsAddNote(k){
+  const b=document.getElementById('stats-note-body'), pin=document.getElementById('stats-note-pin');
+  if(!b.value.trim()){ b.focus(); return; }
+  statsAfter(MT_STORE.addNote(k,b.value,pin&&pin.checked),'메모를 남겼습니다');
+}
+function statsSaveEdit(id){
+  const b=document.getElementById('stats-edit-body'), pin=document.getElementById('stats-edit-pin');
+  statsAfter(MT_STORE.updateNote(id,{body:b.value,pinned:pin&&pin.checked}).then(()=>{statsEditId=null;}),'메모를 고쳤습니다');
+}
+function statsDelNote(id){ if(!confirm('이 메모를 지울까요?')) return; statsAfter(MT_STORE.deleteNote(id),'메모를 지웠습니다'); }
+
 const SEC_RENDER={
   booking:  ()=>renderBooking(),
   air:      ()=>renderAir(),
@@ -6493,7 +6713,8 @@ const SEC_RENDER={
   dinner:   ()=>renderDinner(),
   verify:   ()=>refreshVerifyView(),
   audit:    ()=>{ renderAudit(); renderFieldNotes(); },
-  doc:      ()=>renderDocTeams()
+  doc:      ()=>renderDocTeams(),
+  stats:    ()=>renderStats()
 };
 let secDirty=new Set();
 let secCurrent='upload';
