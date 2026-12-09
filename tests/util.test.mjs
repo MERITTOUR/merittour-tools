@@ -278,3 +278,37 @@ test('scanRes — 빈 입력도 죽지 않는다', () => {
   assert.deepEqual(r.monthKeys, []);
   assert.equal(MT.scanRes(null).teamCount, 0);
 });
+
+/* ── 담당 상품 통계 (⑦ · 2026-12-09) ── */
+test('statsResortKey — 같은 이름 · 가장 긴 부분 일치 · 못 찾으면 빈 값', () => {
+  const R = [{ key: 'yama', name: '야마나미 호텔' }, { key: 'pre', name: '아소 프레스티지' }, { key: 'aso', name: '아소' }];
+  assert.equal(MT.statsResortKey('야마나미 호텔', R), 'yama');
+  assert.equal(MT.statsResortKey('아소 프레스티지 별장', R), 'pre');   // 「아소」보다 긴 이름이 이긴다
+  assert.equal(MT.statsResortKey('모르는 호텔', R), '');
+  assert.equal(MT.statsResortKey('', R), '');
+});
+
+test('statsRows · statsSummarize — 출발월 · 연도 필터 · 취소는 따로 · 출발일 없는 팀 제외', () => {
+  const R = [{ key: 'yama', name: '야마나미 호텔' }, { key: 'aki', name: '아키바 리조트' }];
+  const teams = [
+    { dep: '2026-08-03', accom: '야마나미 호텔', pax: 4, sales: 400, due: 50, origin: '인천', period: '3박', memberType: 'EWRC' },
+    { dep: '2026-08-20', accom: '야마나미 호텔', pax: 2, sales: 200, due: 0, origin: '김해', period: '4박', memberType: '-' },
+    { dep: '2026-09-01', accom: '아키바 리조트', pax: 3, sales: 300, due: 0, origin: '인천', period: '3박', memberType: '골드' },
+    { dep: '2025-08-03', accom: '야마나미 호텔', pax: 2, sales: 150, due: 0, origin: '인천', period: '3박', memberType: '골드' },
+    { dep: '', accom: '야마나미 호텔', pax: 9, sales: 9 },
+    { dep: '2026-08-05', accom: '어디', pax: 1, sales: 1 }
+  ];
+  const cancelled = [{ dep: '2026-08-10', accom: '야마나미 호텔', pax: 2 }];
+  const rows = MT.statsRows(teams, cancelled, R);
+  assert.equal(rows.length, 6);                                   // 출발일 없는 팀은 빠진다
+  assert.equal(rows.filter(r => r.key === '_other').length, 1);   // 못 맞춘 숙소는 기타
+  const y = MT.statsSummarize(rows, { keys: ['yama'], year: 2026 });
+  assert.equal(y.teams, 2); assert.equal(y.pax, 6); assert.equal(y.sales, 600); assert.equal(y.due, 50);
+  assert.equal(y.cancel, 1);                                      // 취소는 팀·인원·금액에 안 들어간다
+  assert.equal(y.months[8].teams, 2); assert.equal(y.months[8].cancel, 1); assert.equal(y.months[9].teams, 0);
+  assert.deepEqual(y.origin, { 인천: 1, 김해: 1 });
+  assert.equal(y.member['미상'], 1);                              // 「-」는 미상
+  assert.equal(MT.statsSummarize(rows, { keys: ['yama'], year: 2025 }).pax, 2);
+  assert.equal(MT.statsSummarize(rows, { year: 2026 }).teams, 4);
+  assert.deepEqual(MT.statsYears(rows), [2026, 2025]);
+});

@@ -520,8 +520,80 @@
       });
   }
 
+  /* ── 담당 상품 통계: 숙소 담당자 · 담당자 메모 (42_staff_stats.sql · 2026-12-09) ──────────
+     통계 숫자는 저장하지 않는다 — 대시보드가 등록된 엠클릭 자료로 그때그때 센다. 여기는 「누가 어디 담당인지」와 메모만. */
+  function keyOk(k) { return /^[a-z0-9_]{1,40}$/.test(String(k || '')); }
+
+  function loadAssign() {
+    return rest('/mt_resort_assign?select=resort_key,user_id,user_name,assigned_by,created_at&order=resort_key,created_at')
+      .then(function (rows) { return rows || []; });
+  }
+
+  function addAssign(key, userId) {
+    if (!keyOk(key)) return Promise.reject(new Error('숙소 키가 올바르지 않습니다.'));
+    return rest('/mt_resort_assign', {
+      method: 'POST', prefer: 'return=representation,resolution=ignore-duplicates',
+      body: { resort_key: String(key), user_id: String(userId) }
+    }).then(function (rows) { return (rows && rows[0]) || null; });
+  }
+
+  /* RLS 로 막히면 0행이 온다 — 성공으로 넘기지 않고 권한 안내로 바꾼다. */
+  function removeAssign(key, userId) {
+    return rest('/mt_resort_assign?resort_key=eq.' + encodeURIComponent(String(key)) + '&user_id=eq.' + encodeURIComponent(String(userId)),
+      { method: 'DELETE', prefer: 'return=representation' })
+      .then(function (rows) {
+        if (!rows || !rows.length) { var e = new Error('담당을 뺄 권한이 없습니다. 본인 담당만 뺄 수 있습니다.'); e.forbidden = true; throw e; }
+        return true;
+      });
+  }
+
+  var NOTE_COLS = 'id,resort_key,body,pinned,author_id,author_name,created_at,updated_at';
+  function loadNotes() {
+    return rest('/mt_resort_note?select=' + NOTE_COLS + '&order=pinned.desc,created_at.desc&limit=2000')
+      .then(function (rows) { return rows || []; });
+  }
+
+  function addNote(key, body, pinned) {
+    if (!keyOk(key)) return Promise.reject(new Error('숙소 키가 올바르지 않습니다.'));
+    var b = String(body || '').trim();
+    if (!b) return Promise.reject(new Error('메모 내용을 적어 주세요.'));
+    return rest('/mt_resort_note', {
+      method: 'POST', prefer: 'return=representation',
+      body: { resort_key: String(key), body: b, pinned: !!pinned }
+    }).then(function (rows) { return (rows && rows[0]) || null; });
+  }
+
+  function updateNote(id, patch) {
+    var body = {};
+    if (patch && patch.body !== undefined) {
+      body.body = String(patch.body || '').trim();
+      if (!body.body) return Promise.reject(new Error('메모 내용을 적어 주세요.'));
+    }
+    if (patch && patch.pinned !== undefined) body.pinned = !!patch.pinned;
+    return rest('/mt_resort_note?id=eq.' + encodeURIComponent(String(id)), { method: 'PATCH', prefer: 'return=representation', body: body })
+      .then(function (rows) {
+        if (!rows || !rows.length) { var e = new Error('이 메모를 고칠 권한이 없습니다. 쓴 사람만 고칠 수 있습니다.'); e.forbidden = true; throw e; }
+        return rows[0];
+      });
+  }
+
+  function deleteNote(id) {
+    return rest('/mt_resort_note?id=eq.' + encodeURIComponent(String(id)), { method: 'DELETE', prefer: 'return=representation' })
+      .then(function (rows) {
+        if (!rows || !rows.length) { var e = new Error('이 메모를 지울 권한이 없습니다. 쓴 사람만 지울 수 있습니다.'); e.forbidden = true; throw e; }
+        return true;
+      });
+  }
+
   return {
     listPeriods: listPeriods,
+    loadAssign: loadAssign,
+    addAssign: addAssign,
+    removeAssign: removeAssign,
+    loadNotes: loadNotes,
+    addNote: addNote,
+    updateNote: updateNote,
+    deleteNote: deleteNote,
     loadResortInfo: loadResortInfo,
     loadResortInfoOne: loadResortInfoOne,
     saveResortInfo: saveResortInfo,
