@@ -7,7 +7,8 @@
    한 줄만 넣으면 폰트·토큰·공통 컴포넌트가 모두 적용됩니다.
    ════════════════════════════════════════════════════════════════ */
 
-@import url('https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700&family=JetBrains+Mono:wght@400;500&display=swap');
+@import url('https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css');
+@import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&display=swap');
 
 :root {
   /* ── 표면 (화이트/그레이 · 베이지 금지) ── */
@@ -47,7 +48,7 @@
   --mt-text3:  #97A0AE;
 
   /* ── 타이포 ── */
-  --mt-sans: 'Noto Sans KR', -apple-system, BlinkMacSystemFont, 'Pretendard', 'Malgun Gothic', sans-serif;
+  --mt-sans: 'Pretendard Variable',Pretendard,-apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo','Malgun Gothic',sans-serif;
   --mt-mono: 'JetBrains Mono', monospace;
 
   /* ── 효과 ── */
