@@ -42,7 +42,7 @@
     --gold:#7F6019; --gold-soft:#9E7C33; --member-line:#D3BA85;
     --tap:#D7263D;                       /* 화면에서 누를 곳 표시(빨간 테두리) */
     --sans:"Pretendard Variable",Pretendard,-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;
-    --serif:'Iowan Old Style','Palatino Linotype','Palatino',Georgia,serif;
+    --serif:var(--sans); /* 명조는 쓰지 않는다(2026-12-11 · Min) — 이름만 남은 변수 */
     --maxw:720px;
   }
   *{box-sizing:border-box}
@@ -69,7 +69,7 @@
 
   /* ── 히어로 ── */
   .hero{padding:44px 0 36px;border-bottom:1px solid var(--line)}
-  .eyebrow{font-family:var(--serif);font-style:italic;font-size:15px;letter-spacing:.04em;color:var(--gold);margin:0 0 14px}
+  .eyebrow{font-family:var(--serif);font-weight:600;font-size:15px;letter-spacing:.04em;color:var(--gold);margin:0 0 14px}
   .hero h1{font-size:clamp(26px,6vw,34px);font-weight:800;letter-spacing:-.02em;line-height:1.35;text-wrap:balance;margin:0}
   .hero p.lead{font-size:17px;color:var(--ink-soft);margin:16px 0 0;max-width:52ch}
   .hero p.lead b{color:var(--tap);font-weight:800}
