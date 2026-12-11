@@ -379,7 +379,7 @@
   /* ── 문서 HTML (760px · html2canvas 로 JPG) ── */
   var CSS = [
     '*{box-sizing:border-box}',
-    'body{margin:0;background:#fff;color:#1f2430;font-family:"Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif;-webkit-font-smoothing:antialiased}',
+    'body{margin:0;background:#fff;color:#1f2430;font-family:"Pretendard Variable",Pretendard,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;-webkit-font-smoothing:antialiased}',
     '.doc{width:760px;margin:0 auto;background:#fff;padding:36px 40px 32px;line-height:1.6;font-size:13px;word-break:keep-all}',
     '.hd{display:flex;justify-content:space-between;align-items:flex-start;gap:16px}',
     '.hd img{height:26px;display:block}',
@@ -496,7 +496,7 @@
     if (view) h.push('<style>' + scopedCss() + '</style>');
     else {
       h.push('<!doctype html><html lang="ko"><head><meta charset="utf-8"><title>' + esc(KIND_LABEL[kind]) + (page ? ' ' + PAGE_LABEL[page] : '') + (d.eventNo ? ' ' + esc(d.eventNo) : '') + '</title>');
-      h.push('<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">');
+      h.push('<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css"><link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">');
       h.push('<style>' + CSS + '</style></head><body>');
     }
     h.push('<div class="doc"' + (view ? ' data-kind="' + esc(KIND_LABEL[kind]) + '"' + (opts.until ? ' data-until="' + esc(String(opts.until).slice(0, 10)) + '"' : '') : '') + '>');

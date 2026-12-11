@@ -8,6 +8,7 @@
 ## 저장소 개요
 - 메리트투어(한국 골프 투어 여행사) 사내 자동화 도구함. GitHub Pages로 배포.
 - 계정 `cmc338111-crypto`, 저장소 `merittour-tools` (public), 기본 브랜치 `main`.
+- **글꼴 = Pretendard 웹폰트(2026-12-11 · Min 「sales 쪽도 글씨체 바꿔」 · 손님 사이트와 같은 글꼴)** — `shared/core.css` 가 jsDelivr 의 `pretendardvariable-dynamic-subset.min.css` 를 `@import`(쓰는 글자 조각만 받는다 · JetBrains Mono 는 구글 폰트 그대로) · `--mt-sans` 맨 앞 `'Pretendard Variable',Pretendard` . core.css 를 안 쓰는 화면(로그인 · 권한 관리 · 루트 · 대시보드 · 보험 · 골프 날씨 · 문의 · 가입 · 예약 레거시)은 `<head>` 에 같은 링크 한 줄 + 자기 `--sans`. 닐라이 견적 · 확정서 조각(`nilai-logic.js`)도 같은 글꼴. Noto Sans KR · Noto Serif 링크는 걷어냈다 — 명조는 쓰지 않는다. 새 화면도 이 묶음으로.
 - 진입점: 루트 `index.html` 이 계정의 섹션 권한을 보고 `sales` → `manage` → `air` 중 처음 열리는 허브로 보낸다.
 - 도구 경로: `tools/{toolname}/index.html`. 현재 도구: dashboard(주력)·insurance·imgtoolkit·weather·golfweather·library·resortinfo·nilai(닐라이 견적·확정서). (inquiry 폴더는 폐지됐으나 잔존. translate 는 삭제)
   - **imgtoolkit 「2027 안내문 사진」 프리셋의 숙소 목록 `GUIDE_FOLDERS` = 손님 사이트 `2027/photos/README.md` 표 · `/2027/` 의 지역 id(`r-<지역>`) + 카드 `data-lg` 와 같아야 한다**(2026-12-07 · Min 「트라이얼이 없음」 — 트라이얼 `trial/resort` · 시내 호텔 `kumamoto-city/hotel` · 후쿠로다 · 미야자키 `hotel`/`city` 를 넣고 옛 `nagano/onsen-hotel` · `miyazaki/lodge` · `kl/*` 를 고쳤다). 지역·숙소가 늘면 셋을 같이. 목록 위 「사진 전체를 한 숙소로」 칸(같은 날 · Min 「25개 모두 한 개 숙소일 때 한번에」)은 모든 줄을 한 번에 지정한다 — 줄마다 고르는 칸 · 「↓ 아래 전부」는 그대로. **이 프리셋 동안 출력 포맷은 WebP 고정**(같은 날 · Min 「포맷도 2027 프리셋이면 webp로 고정」 — JPEG 로 만든 `20.jpg` 를 본 뒤 · `lockFormat` 이 JPEG·PNG 를 막고 `getFormat()` 도 webp 를 돌려준다 · 프리셋을 벗어나면 그 전 포맷으로 돌아간다).

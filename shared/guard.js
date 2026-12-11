@@ -102,7 +102,7 @@
         '<style>',
         '#mt-guard{position:fixed;inset:0;z-index:2147483647;display:flex;',
         'align-items:center;justify-content:center;padding:24px;background:#F7F8FA;',
-        "font-family:'Noto Sans KR',-apple-system,BlinkMacSystemFont,'Pretendard','Malgun Gothic',sans-serif;}",
+        "font-family:'Pretendard Variable',Pretendard,-apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo','Malgun Gothic',sans-serif;}",
         '#mt-guard *{box-sizing:border-box;}',
         '#mt-guard .g-card{width:100%;max-width:380px;background:#fff;border:1px solid #E3E5EA;',
         'border-radius:12px;box-shadow:0 8px 28px rgba(26,35,50,.12);padding:36px 32px 30px;text-align:center;}',
@@ -219,7 +219,7 @@
       'position:fixed;z-index:2147483645;min-width:200px;background:#fff;' +
       'border:1px solid #E3E5EA;border-radius:10px;padding:5px;' +
       'box-shadow:0 8px 24px rgba(26,35,50,.16);' +
-      "font-family:'Noto Sans KR',-apple-system,BlinkMacSystemFont,'Pretendard','Malgun Gothic',sans-serif;" +
+      "font-family:'Pretendard Variable',Pretendard,-apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo','Malgun Gothic',sans-serif;" +
       'top:' + Math.round(r.bottom + 6) + 'px;' +
       'left:' + Math.round(Math.max(8, Math.min(r.right - 200, window.innerWidth - 208))) + 'px;';
 
