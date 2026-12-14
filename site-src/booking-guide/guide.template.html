@@ -17,6 +17,7 @@
 <meta property="og:locale" content="ko_KR">
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="stylesheet" href="/assets/font-nanum.css">
 <link rel="icon" href="/favicon.ico" sizes="32x32">
 <link rel="icon" type="image/svg+xml" href="/assets/icons/favicon.svg">
 <link rel="apple-touch-icon" href="/assets/icons/apple-touch-icon.png">
@@ -43,7 +44,7 @@
     --olive:#5A6C3E; --olive-deep:#47562F;
     --gold:#7F6019; --gold-soft:#9E7C33; --member-line:#D3BA85;
     --tap:#D7263D;                       /* 화면에서 누를 곳 표시(빨간 테두리) */
-    --sans:"Pretendard Variable",Pretendard,-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;
+    --sans:'SZNanumSquare',"Pretendard Variable",Pretendard,-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;
     --serif:var(--sans); /* 명조는 쓰지 않는다(2026-12-11 · Min) — 이름만 남은 변수 */
     --maxw:720px;
   }
@@ -192,7 +193,7 @@
   .plist ul.pl li{margin:0;padding:9px 12px;background:var(--surface);border:1px solid var(--line);border-radius:9px}
   .plist ul.pl li + li{margin-top:6px}
   .plist .pl-h{font-size:15.5px;line-height:1.5}
-  .plist .pl-v{color:var(--ink-soft);font-size:14.5px}
+  .plist .pl-v{color:var(--ink-soft);font-size:14.5px;font-family:'SZNanumDigit',var(--sans)}   /* 금액 칸 — 숫자 폭이 같은 글꼴 */
   .plist .nw{white-space:nowrap}
   .plist .pl-perk{margin-top:4px;font-size:14px;font-weight:700;color:var(--olive-deep)}
   .plist .pl-perk .pk{display:inline-block;margin-right:7px;padding:0 8px;border-radius:999px;background:var(--olive-deep);color:#fff;font-size:11.5px;font-weight:800}
