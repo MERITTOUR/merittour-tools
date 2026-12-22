@@ -56,12 +56,12 @@ test('31 — resort_info 는 운영진 전원(air 포함)에게 열고 anon 은 
   assert.match(sql, /array_append\(areas, 'resortinfo'\)/, '기존 계정에 섹션을 넣지 않는다');
 });
 
-test('화면 항목 키는 서로 다르고, 출발지 키는 icn·pus·tae 다', () => {
+test('화면 항목 키는 서로 다르고, 출발지 키는 icn·pus·tae·cjj 다', () => {
   const src = read('tools/resortinfo/index.html');
   const keys = [...src.matchAll(/\{\s*k:\s*'([a-z0-9_]+)',\s*l:/g)].map(m => m[1]);
   assert.ok(keys.length >= 30, '항목을 못 읽었다');
   assert.equal(new Set(keys).size, keys.length, '항목 키가 겹친다 — 저장된 값이 서로 덮어쓴다');
-  assert.match(src, /\{k:'icn', l:'인천'\}, \{k:'pus', l:'부산\(김해\)'\}, \{k:'tae', l:'대구'\}/);
+  assert.match(src, /\{k:'icn', l:'인천'\}, \{k:'pus', l:'부산\(김해\)'\}, \{k:'tae', l:'대구'\}, \{k:'cjj', l:'청주'\}/);
 });
 
 /* 일본 입국 안내 문안(tools/entry · 2026-10-17) — 리조트 정보의 「일본 입국 신고용 숙소 정보」 네 칸을 읽어 손님께 보낼 글을 만든다. */

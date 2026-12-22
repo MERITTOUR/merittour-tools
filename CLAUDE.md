@@ -416,7 +416,7 @@
 - **무엇** — 구글 「리조트 정보 시트」(열 = 리조트 · 행 = 항목 · 출발지별 칸이 어긋나던 표)를 도구함 안 입력 화면으로 옮긴 것(2026-09-17 · Min
   「툴 페이지 내에서 각자 담당자가 직접 항목들 입력할 섹션을」 · 「좀 더 정돈되게」). 왼쪽 리조트 목록 → 오른쪽 항목 폼(기본 · 항공 · 일정 · 골프 · 객실·시설 · 식사 · 요금 · 유의사항 + 추가 항목) ·
   「전체 표 보기」(옛 시트 모양 · 인쇄) · 「글로 복사」(카카오톡·메모용). 허브의 옛 구글 시트 카드는 참고용으로 남겼다.
-- **저장** — `public.resort_info`(`31_resort_info.sql` · 2026-09-17 실행) 리조트마다 한 행 `data` jsonb = `{ origins:['icn','pus','tae' 중], items:{ 항목키: '값' | {icn,pus,tae} }, extra:[{label,value}] }`.
+- **저장** — `public.resort_info`(`31_resort_info.sql` · 2026-09-17 실행) 리조트마다 한 행 `data` jsonb = `{ origins:['icn','pus','tae','cjj' 중 · 청주 `cjj` 는 2026-12-22 · Min 「출발지 청주도 추가」 — 체크하면 출발지별 칸(담당 직원 · 항공편 · 수하물 · 출국·귀국일 특이사항)에 청주 줄이 생긴다 · 저장된 행은 그대로], items:{ 항목키: '값' | {icn,pus,tae,cjj} }, extra:[{label,value}] }`.
   누가·언제는 트리거(`mt_ri_stamp`)가 박고, 스냅샷 이력은 `resort_info_history`(리조트마다 100벌 · 트리거만 쓴다). 낙관적 잠금 = `shared/store.js` `saveResortInfo`
   (행이 없으면 POST · 있으면 `version=eq.` PATCH · 0행/409 는 권한과 충돌을 갈라 말한다 — saveMaster 와 같은 이유). 충돌이면 화면이 「새로 받기 / 내 입력으로 덮어쓰기」를 묻는다.
 - **권한** — 정책은 운영진 전원(admin·sales·air·manage) 읽기·쓰기. **air 를 빼지 않는다**(지정 항공편·수하물 칸은 항공팀이 적는다). 삭제 정책 없음. 섹션 키 `resortinfo`

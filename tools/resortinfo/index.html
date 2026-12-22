@@ -186,7 +186,8 @@
     {key:'nilai', name:'닐라이스프링스 리조트', region:'쿠알라룸푸르'},
     {key:'_common', name:'전 리조트 공통', region:'공통'}
   ];
-  var ORIGINS = [ {k:'icn', l:'인천'}, {k:'pus', l:'부산(김해)'}, {k:'tae', l:'대구'} ];
+  var ORIGINS = [ {k:'icn', l:'인천'}, {k:'pus', l:'부산(김해)'}, {k:'tae', l:'대구'}, {k:'cjj', l:'청주'} ];   // 청주 = 2026-12-22 · Min
+  function emptyPo(v) { var o = {}; ORIGINS.forEach(function (g) { o[g.k] = (v && v[g.k]) || ''; }); return o; }
 
   /* 항목 — 옛 구글 시트의 행을 묶어 정리한 것. po = 출발지별 칸. 키는 저장된 값의 이름이므로 바꾸지 않는다(라벨만 바꾼다). */
   var GROUPS = [
@@ -339,7 +340,7 @@
     if (d && Array.isArray(d.origins) && d.origins.length) f.origins = d.origins.slice();
     if (d && d.items) Object.keys(d.items).forEach(function (k) {
       var v = d.items[k];
-      f.items[k] = (v && typeof v === 'object') ? { icn: v.icn || '', pus: v.pus || '', tae: v.tae || '' } : String(v == null ? '' : v);
+      f.items[k] = (v && typeof v === 'object') ? emptyPo(v) : String(v == null ? '' : v);
     });
     if (d && Array.isArray(d.extra)) f.extra = d.extra.map(function (x) { return { label: String(x.label || ''), value: String(x.value || '') }; });
     return f;
@@ -517,7 +518,7 @@
         var k = el.getAttribute('data-k'), o = el.getAttribute('data-o');
         if (o) {
           var cur = state.form.items[k];
-          if (!cur || typeof cur !== 'object') cur = state.form.items[k] = { icn: '', pus: '', tae: '' };
+          if (!cur || typeof cur !== 'object') cur = state.form.items[k] = emptyPo();
           cur[o] = el.value;
         } else state.form.items[k] = el.value;
         markDirty();
