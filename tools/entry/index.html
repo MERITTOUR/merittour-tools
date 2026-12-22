@@ -136,7 +136,7 @@
   function byKey(key) { for (var i = 0; i < RESORTS.length; i++) if (RESORTS[i].key === key) return RESORTS[i]; return null; }
   function val(row, k) {
     var v = row && row.data && row.data.items ? row.data.items[k] : '';
-    if (v && typeof v === 'object') v = v.icn || v.pus || v.tae || '';   // 출발지별 칸으로 저장됐어도 읽는다
+    if (v && typeof v === 'object') v = v.icn || v.pus || v.tae || v.cjj || '';   // 출발지별 칸으로 저장됐어도 읽는다
     return String(v == null ? '' : v).trim();
   }
   function entryOf(key) {
