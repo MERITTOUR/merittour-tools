@@ -487,6 +487,50 @@
     });
   }
 
+  /* ── 직접 가입 (로그인 전 · 2026-12-22) ─────────────────────────
+     이름 · 이메일 · 비밀번호로 계정을 바로 만든다. 만들어진 계정은 app_users 에
+     승인 전(active=false)으로 들어가고(04 의 트리거), 마스터가 권한 관리에서
+     승인 · 담당 화면을 정해 줘야 쓸 수 있다. 마스터에게는 텔레그램 알림이 간다(43).
+     Supabase 콘솔 설정이 맞아야 한다 — Allow new users to sign up 켬 · Confirm email 끔. */
+  function signUp(input) {
+    input = input || {};
+    var email = String(input.email || '').trim();
+    var name  = String(input.name  || '').trim();
+    var pw    = String(input.password || '');
+    if (!name) return Promise.reject(new Error('이름을 적어 주세요.'));
+    if (name.length > 40) return Promise.reject(new Error('이름은 40자까지 적을 수 있습니다.'));
+    if (!/^[^@\s]+@[^@\s]+\.[a-zA-Z]{2,}$/.test(email)) {
+      return Promise.reject(new Error('이메일 주소를 정확히 적어 주세요.'));
+    }
+    var c = passwordCheck(pw);
+    if (!c.ok) return Promise.reject(new Error(c.reason));
+    if (input.auto !== undefined) setAutoLogin(!!input.auto);
+    return req('/auth/v1/signup', {
+      method: 'POST', body: { email: email, password: pw, data: { name: name } }
+    }).then(function (j) {
+      /* Confirm email 이 켜져 있으면 세션 없이 온다 — 확인 메일을 눌러야 로그인된다.
+         이미 있는 주소도(주소가 있는지 알려 주지 않으려고) 같은 꼴로 온다. */
+      if (!j || !j.access_token) return { ok: true, pending: true, needConfirm: true, email: email };
+      saveSession(j, dep.now());
+      writeJSON(ME_KEY, null);
+      return me(true).then(function (u) { return { ok: true, pending: !(u && u.active), user: u, email: email }; });
+    }, function (e) {
+      var m = (e && e.body && (e.body.msg || e.body.message || e.body.error_description || e.body.error_code)) || (e && e.message) || '';
+      if (/already.*regist|user_already_exists|email_exists/i.test(m)) {
+        var d = new Error('이미 가입된 이메일입니다. 로그인해 주세요.');
+        d.exists = true; throw d;
+      }
+      if (/signup.*(disabled|not allowed)|signups not allowed/i.test(m)) {
+        var x = new Error('지금은 가입이 막혀 있습니다. 관리자에게 문의해 주세요.');
+        x.disabled = true; throw x;
+      }
+      if (/rate limit|too many/i.test(m) || (e && e.status === 429)) {
+        throw new Error('잠시 후 다시 시도해 주세요. (가입 시도가 잠깐 많았습니다)');
+      }
+      throw e;
+    });
+  }
+
   /* ── 계정 신청 (로그인 전) ──────────────────────────────────────
      로그인하지 않은 사람이 쓰므로 토큰 없이 anon 키로 보낸다. 서버는
      insert 만 허용하고 형식·길이도 with check 로 막는다(15_access_requests.sql).
@@ -710,6 +754,7 @@
     passwordCheck: passwordCheck,
     listUsers: listUsers,
     updateUser: updateUser,
+    signUp: signUp,
     requestAccess: requestAccess,
     listRequests: listRequests,
     setRequestGrant: setRequestGrant,

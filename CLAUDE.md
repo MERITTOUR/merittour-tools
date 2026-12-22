@@ -104,6 +104,9 @@
 - **본인 역할 변경·본인 정지·마지막 활성 owner 내리기는 막는다.** 잠기면 아무도 계정을 못 고친다. 막을 때는 버튼만 끄지 말고 이유를 그 줄에 적을 것.
 - **RLS 로 막히면 PostgREST 는 오류가 아니라 0행을 준다.** 0행을 성공으로 보면 조용히 안 저장된다 — `updateUser` 처럼 0행을 권한 안내로 바꿀 것.
 - 접속 설정은 `shared/supabase-config.js`(URL + anon key). anon 키는 코드에 둬도 되지만 **`service_role` 키는 절대 넣지 않는다**.
+- **직접 가입 + 승인 대기 텔레그램 알림(2026-12-22 · Min 「사이젠처럼 · 가입되고 들어오면 그다음 권한 마스터가 정해주고 등록하는 방식」)** — 로그인 화면의 「가입 요청」(신청만 받고 마스터가 발급)을 **「가입하기」**(이름 · 이메일 · 비밀번호 → `MT_AUTH.signUp` → `/auth/v1/signup`)로 바꿨다. 계정은 `app_users` 에 승인 전(`active=false`)으로 생기고(04 트리거), 가입 직후 「승인 대기 중」 화면 → 마스터가 권한 관리에서 승인 · 담당 화면 지정. 승인 전 계정은 자기 줄 하나만 읽고 스스로 승인할 수 없다(되돌림 시험으로 확인).
+  콘솔 설정이 맞아야 한다 — Authentication → Sign In / Providers 의 **Allow new users to sign up 켬 · Confirm email 끔**(SMTP 가 없어 확인 메일을 켜 두면 가입이 막힌다). 가입이 꺼져 있으면 화면이 예전 방식(신청함 `access_requests` 에 요청만)으로 넘어간다. 초대(역할을 정해 초대 → 바로 승인)는 그대로 쓸 수 있다.
+  알림 = `supabase/migrations/43_notify_telegram.sql`(pg_net · `notify_targets` · `notify_log` · `mt_notify_telegram` · `mt_notify_signup` · 트리거 `trg_app_users_notify_pending`) — 새 계정이 승인 전으로 남으면 「새 계정 승인 대기 · 이름」 + 「권한 관리 열기」 버튼(이메일 없음 · 한 시간 10건 · 실패해도 가입은 된다). 봇 토큰은 Vault 비밀값 `telegram_bot_token`(Min 이 직접 · 저장소 · 채팅 · SQL 에 두지 않는다 · 조회 결과에도 출력하지 않는다) · 받는 사람은 `notify_targets`. **43 은 되돌림 시험만 통과 — DB 적용은 Min 승인 뒤(적용하면 이 줄을 고친다).**
 - 나중에 초대 메일을 쓰게 되면 콘솔 → Authentication → URL Configuration 의 **Site URL** 이 `https://merittour.github.io/merittour-tools/login/` 여야 한다(기본값 localhost 면 「사이트에 연결할 수 없음」).
 
 ## 엠클릭 통합 업로드 (서버 공유)
