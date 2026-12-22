@@ -90,16 +90,16 @@
       <p class="keep-why" id="keep-why"></p>
       <button class="go" type="submit" id="btn-login">로그인</button>
     </form>
-    <p class="alt">계정이 없으신가요? <button type="button" class="linkish" id="btn-ask">가입 요청</button></p>
+    <p class="alt">계정이 없으신가요? <button type="button" class="linkish" id="btn-ask">가입하기</button></p>
   </div>
 
-  <!-- 가입 요청 — 로그인 전이라 anon 으로 보낸다(15_access_requests.sql).
-       여기서 계정이 만들어지는 것이 아니다. 마스터가 확인하고 발급한다.
-       메일은 가지 않는다 — 마스터가 아이디와 첫 비밀번호를 따로 알려 준다. -->
+  <!-- 가입 — 이름 · 이메일 · 비밀번호로 계정을 바로 만든다(2026-12-22 · 종전 「가입 요청」 = 신청만 받고 마스터가 발급).
+       만들어진 계정은 승인 전이라 아무 화면도 열리지 않는다 — 마스터가 권한 관리에서 승인 · 담당 화면을 정한다.
+       마스터에게는 텔레그램 알림이 간다(43_notify_telegram.sql). -->
   <div id="view-ask" class="hide">
-    <h1>가입 요청</h1>
-    <p class="sub">계정이 없으시면 아래로 요청을 보내세요.<br>
-      마스터(관리자) 확인 후 <b>아이디와 첫 비밀번호를 따로 알려 드립니다.</b></p>
+    <h1>가입하기</h1>
+    <p class="sub">이름 · 이메일 · 비밀번호를 정해 가입해 주세요.<br>
+      가입 후 <b>마스터(관리자)가 승인하면</b> 사용하실 수 있습니다.</p>
     <form id="form-ask">
       <div class="field">
         <label for="ask-name">이름</label>
@@ -109,9 +109,18 @@
       <div class="field">
         <label for="ask-email">이메일</label>
         <input type="email" id="ask-email" autocomplete="email" required maxlength="120"
-               placeholder="이메일(계정으로 사용할 주소)">
+               placeholder="이메일(아이디로 사용할 주소)">
       </div>
-      <button class="go" type="submit" id="btn-ask-send">요청 보내기</button>
+      <div class="field">
+        <label for="ask-pw1">비밀번호 <span style="font-weight:600;color:var(--ink3)">(8자 이상 · 영문+숫자)</span></label>
+        <input type="password" id="ask-pw1" autocomplete="new-password" required minlength="8">
+        <p class="pw-hint" id="ask-pw-hint">영문과 숫자를 섞어 8자 이상으로 정해 주세요. 특수문자를 넣으시면 더 안전합니다.</p>
+      </div>
+      <div class="field">
+        <label for="ask-pw2">비밀번호 한 번 더</label>
+        <input type="password" id="ask-pw2" autocomplete="new-password" required minlength="8">
+      </div>
+      <button class="go" type="submit" id="btn-ask-send">가입하기</button>
     </form>
     <p class="alt"><button type="button" class="linkish" id="btn-ask-back">← 로그인으로</button></p>
   </div>
@@ -140,7 +149,7 @@
     <p class="sub" id="pending-who"></p>
     <div class="msg warn on">
       계정은 만들어졌지만 아직 <b>사용 승인이 나지 않았습니다.</b><br>
-      관리자에게 승인을 요청해 주세요.
+      마스터(관리자)에게 알림이 갔습니다. 승인되면 다시 로그인해 주세요.
     </div>
     <button class="go" type="button" id="btn-logout" style="background:var(--ink3)">다른 계정으로 로그인</button>
   </div>
@@ -274,17 +283,19 @@
   $('keep-login').addEventListener('change', whyAuto);
 
   /* 비밀번호를 치는 동안 규칙을 알려 준다. 저장을 눌러서야 알면 두 번 친다. */
-  $('pw1').addEventListener('input', function () {
-    var h = $('pw-hint'), v = $('pw1').value;
+  function pwHint(inputId, hintId) { $(inputId).addEventListener('input', function () {
+    var h = $(hintId), v = $(inputId).value;
     if (!v) { h.className = 'pw-hint';
       h.textContent = '영문과 숫자를 섞어 8자 이상으로 정해 주세요. 특수문자를 넣으시면 더 안전합니다.'; return; }
     var c = MT_AUTH.passwordCheck(v);
     if (!c.ok)          { h.className = 'pw-hint bad'; h.textContent = c.reason; }
     else if (!c.strong) { h.className = 'pw-hint';     h.textContent = c.reason; }
     else                { h.className = 'pw-hint ok';  h.textContent = '좋습니다 — 영문 · 숫자 · 특수문자가 모두 들어 있습니다.'; }
-  });
+  }); }
+  pwHint('pw1', 'pw-hint');
+  pwHint('ask-pw1', 'ask-pw-hint');
 
-  /* ── 계정 신청 ──────────────────────────────────────────────── */
+  /* ── 가입 ───────────────────────────────────────────────────── */
   /* 로그인 화면에서 여기로 올 때 아이디를 이미 적었다면 그대로 옮겨 준다 —
      두 번 치게 하면 오타로 엉뚱한 주소에 계정이 만들어진다. */
   $('btn-ask').addEventListener('click', function () {
@@ -299,19 +310,38 @@
     e.preventDefault();
     clearMsg();
     var btn = $('btn-ask-send');
-    btn.disabled = true; btn.textContent = '보내는 중…';
-    MT_AUTH.requestAccess({
+    if ($('ask-pw1').value !== $('ask-pw2').value) { say('비밀번호 두 칸이 서로 다릅니다. 다시 확인해 주세요.'); return; }
+    btn.disabled = true; btn.textContent = '가입하는 중…';
+    MT_AUTH.signUp({
       name:  $('ask-name').value,
-      email: $('ask-email').value
+      email: $('ask-email').value,
+      password: $('ask-pw1').value,
+      auto: false                      // 가입 직후에는 브라우저를 닫으면 로그아웃되게 둔다
     }).then(function (r) {
-      show('view-login');
-      say('요청을 보냈습니다. 마스터(관리자) 확인 후 ' + r.email + ' 로 계정이 만들어지면 '
-        + '아이디와 첫 비밀번호를 따로 알려 드립니다. (메일은 가지 않습니다)', 'ok');
+      $('ask-pw1').value = ''; $('ask-pw2').value = '';
+      if (r.needConfirm) {
+        /* 이미 있는 주소이거나, 콘솔에서 이메일 확인이 켜져 있는 경우 — 어느 쪽인지는 서버가 알려 주지 않는다 */
+        $('email').value = r.email; show('view-login');
+        say('가입이 접수되었습니다. 이미 가입하신 주소라면 로그인해 주세요. 로그인이 되지 않으면 관리자에게 문의해 주세요.', 'warn');
+        return;
+      }
+      if (r.user) { afterLogin(r.user); return; }
+      $('email').value = r.email; show('view-login');
+      say('가입되었습니다. 마스터(관리자) 승인 후 로그인해 주세요.', 'ok');
     }).catch(function (err) {
-      // 이미 접수된 건은 실패가 아니다 — 다시 누르게 만들지 않는다.
-      if (err && err.duplicate) { show('view-login'); say(err.message, 'warn'); return; }
-      say(err && err.message ? err.message : '요청을 보내지 못했습니다.');
-    }).then(function () { btn.disabled = false; btn.textContent = '요청 보내기'; });
+      /* 콘솔에서 가입이 꺼져 있으면(Allow new users to sign up) 예전처럼 요청만 남긴다 — 문이 아예 닫히지 않게 */
+      if (err && err.disabled) {
+        return MT_AUTH.requestAccess({ name: $('ask-name').value, email: $('ask-email').value }).then(function (r) {
+          show('view-login');
+          say('가입 요청을 보냈습니다. 마스터(관리자) 확인 후 ' + r.email + ' 계정을 만들어 알려 드립니다.', 'ok');
+        }, function (e2) {
+          if (e2 && e2.duplicate) { show('view-login'); say(e2.message, 'warn'); return; }
+          say(err.message);
+        });
+      }
+      if (err && err.exists) { $('email').value = $('ask-email').value.trim(); show('view-login'); say(err.message, 'warn'); return; }
+      say(err && err.message ? err.message : '가입하지 못했습니다.');
+    }).then(function () { btn.disabled = false; btn.textContent = '가입하기'; });
   });
 
   /* ── 비밀번호 설정 ──────────────────────────────────────────── */

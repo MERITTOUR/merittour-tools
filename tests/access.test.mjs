@@ -456,6 +456,43 @@ test('me — 14 를 아직 적용 안 한 프로젝트에서도 터지지 않는
   assert.equal(AUTH.areaLevel(u, 'booking'), 'none');
 });
 
+/* ══ 직접 가입(2026-12-22) ═════════════════════════════════════ */
+
+test('가입 — 이름 · 이메일 · 비밀번호로 계정을 만들고, 승인 전이면 pending', async () => {
+  reset();
+  route('/auth/v1/signup', 200, { access_token: 'AT', refresh_token: 'RT', expires_in: 3600, user: { id: 'u9' } });
+  route('/rest/v1/app_users', 200, [{ id: 'u9', email: 'new@b.co', name: '새직원', role: 'air', active: false, areas: [], read_areas: [] }]);
+  const r = await AUTH.signUp({ name: ' 새직원 ', email: 'new@b.co', password: 'abcd1234' });
+  assert.equal(r.pending, true);
+  assert.equal(r.user.active, false);
+  const c = calls.find(x => x.url.includes('/auth/v1/signup'));
+  assert.equal(c.auth, 'Bearer anon-key');
+  assert.deepEqual(c.body, { email: 'new@b.co', password: 'abcd1234', data: { name: '새직원' } });
+  assert.equal(AUTH.session().access_token, 'AT');
+});
+
+test('가입 — 이름 · 이메일 · 비밀번호 규칙은 보내기 전에 막는다', async () => {
+  reset();
+  await assert.rejects(() => AUTH.signUp({ name: '', email: 'a@b.co', password: 'abcd1234' }), /이름/);
+  await assert.rejects(() => AUTH.signUp({ name: '홍', email: 'notmail', password: 'abcd1234' }), /이메일/);
+  await assert.rejects(() => AUTH.signUp({ name: '홍', email: 'a@b.co', password: 'short1' }));
+  assert.equal(calls.length, 0);
+});
+
+test('가입 — 이미 있는 주소 · 가입 막힘 · 세션 없이 온 응답', async () => {
+  reset();
+  route('/auth/v1/signup', 422, { code: 422, error_code: 'user_already_exists', msg: 'User already registered' });
+  await assert.rejects(() => AUTH.signUp({ name: '홍', email: 'a@b.co', password: 'abcd1234' }), e => e.exists === true && /이미 가입/.test(e.message));
+  reset();
+  route('/auth/v1/signup', 422, { code: 422, error_code: 'signup_disabled', msg: 'Signups not allowed for this instance' });
+  await assert.rejects(() => AUTH.signUp({ name: '홍', email: 'a@b.co', password: 'abcd1234' }), e => e.disabled === true && /가입이 막혀/.test(e.message));
+  reset();
+  route('/auth/v1/signup', 200, { id: 'u9', email: 'a@b.co' });
+  const r = await AUTH.signUp({ name: '홍', email: 'a@b.co', password: 'abcd1234' });
+  assert.equal(r.needConfirm, true);
+  assert.equal(AUTH.session(), null);
+});
+
 /* ══ 계정 신청 ═════════════════════════════════════════════════ */
 
 test('계정 신청 — 로그인 없이 anon 키로 보낸다', async () => {
