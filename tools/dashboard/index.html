@@ -3176,8 +3176,17 @@ function syncInsUI(){
 }
 function insPaxKey(seq,idx){ return `${seq}#${idx}`; }
 function insIsExcluded(seq,idx){ return !!insExclude[insPaxKey(seq,idx)]; }
-/* 보험 가입에 필요한 정보(생년월일·성별) 누락 여부 */
-function insInfoMissing(p){ return !String(p.birth||'').trim() || !String(p.gender||'').trim(); }
+/* 귀국 뒤 PII_KEEP_DAYS 일이 지난 팀은 서버(DB)가 여권번호·만료일·생년월일·휴대번호를 비운다.
+   빈 것이 정상이라 「누락」으로 세지 않는다.
+   날짜 수를 바꾸면 DB 함수 mt_pii_keep_days() 도 같이 고친다. */
+const PII_KEEP_DAYS=30;
+function piiCleared(ret){
+  const m=String(ret||'').match(/^(\d{4})-(\d{2})-(\d{2})/); if(!m) return false;
+  const cut=new Date(); cut.setHours(0,0,0,0); cut.setDate(cut.getDate()-PII_KEEP_DAYS);
+  return new Date(+m[1],+m[2]-1,+m[3])<cut;
+}
+/* 보험 가입에 필요한 정보(생년월일·성별) 누락 여부. arr = 팀 귀국일 */
+function insInfoMissing(p,arr){ return (!String(p.birth||'').trim() && !piiCleared(arr)) || !String(p.gender||'').trim(); }
 /* 만 나이 (출발일 기준. 출발일 없으면 오늘 기준) */
 function ageAt(birth, refDate){
   if(!birth) return null;
@@ -3199,13 +3208,13 @@ function renderInsurance(){
   teams.forEach(t=>t.pax_list.forEach((p,idx)=>{
     totalPax++;
     if(insIsExcluded(t.eventSeq,idx)) excludedPax++;
-    if(insInfoMissing(p)) missingPax++;
+    if(insInfoMissing(p,t.arr)) missingPax++;
   }));
   const insuredPax = totalPax - excludedPax;
 
   // 팀 필터: 제외자 보유 팀 / 누락자 보유 팀
   const teamHasExclude=t=>t.pax_list.some((p,idx)=>insIsExcluded(t.eventSeq,idx));
-  const teamHasMissing=t=>t.pax_list.some(p=>insInfoMissing(p));
+  const teamHasMissing=t=>t.pax_list.some(p=>insInfoMissing(p,t.arr));
   let rows=[...teams];
   if(insFilter==='exclude') rows=rows.filter(teamHasExclude);
   if(insFilter==='missing') rows=rows.filter(teamHasMissing);
@@ -3218,7 +3227,7 @@ function renderInsurance(){
 
   document.getElementById('ins-tbody').innerHTML = rows.map(t=>{
     const excl=t.pax_list.filter((p,idx)=>insIsExcluded(t.eventSeq,idx)).length;
-    const miss=t.pax_list.filter(p=>insInfoMissing(p)).length;
+    const miss=t.pax_list.filter(p=>insInfoMissing(p,t.arr)).length;
     const headStatus = t.pax_list.length
       ? (excl===t.pax_list.length
           ? '<span class="tag tag-status-취소">전원 제외</span>'
@@ -3241,7 +3250,7 @@ function renderInsurance(){
     const paxRows = t.pax_list.length
       ? t.pax_list.map((p,idx)=>{
           const excluded=insIsExcluded(t.eventSeq,idx);
-          const missing=insInfoMissing(p);
+          const missing=insInfoMissing(p,t.arr);
           const birth = p.birth ? p.birth : '<span class="tag tag-status-대기" style="font-size:9px">생년월일 없음</span>';
           const gender = p.gender ? p.gender : '<span class="tag tag-status-대기" style="font-size:9px">성별 없음</span>';
           const age = ageAt(p.birth, t.dep);
@@ -3822,6 +3831,7 @@ function buildAudit(){
       const ln=String(r['영문성']||''); const fn=String(r['영문이름']||'');
       const dep=fmtDate(r['출발일자']);
       const base={seq, name, dep};
+      const cleared=piiCleared(fmtDate(r['도착일자']));   // 지난 투어 = 서버가 비운 칸
       // 1) 영문명 공백/특수문자 (성·이름 각각, 앞뒤·중간 공백 모두)
       const lnBad=/[^A-Za-z]/.test(ln.trim())||/\s/.test(ln)||ln!==ln.trim();
       const fnBad=/[^A-Za-z]/.test(fn.trim())||/\s/.test(fn)||fn!==fn.trim();
@@ -3834,7 +3844,7 @@ function buildAudit(){
       }
       // 2) 여권 만료일 (출발일 기준 6개월 미만 / 3개월 미만은 긴급)
       const expStr=fmtDate(r['만료일']);
-      if(!expStr) issues.expMiss.push({...base});
+      if(!expStr){ if(!cleared) issues.expMiss.push({...base}); }
       else {
         const exp=new Date(expStr+'T00:00:00');
         const depD=dep?new Date(dep+'T00:00:00'):today;
@@ -3844,7 +3854,7 @@ function buildAudit(){
         }
       }
       // 3) 여권번호 누락
-      if(!String(r['여권번호']||'').trim()) issues.ppMiss.push({...base});
+      if(!String(r['여권번호']||'').trim() && !cleared) issues.ppMiss.push({...base});
       // 4) 영문명 재확인 — 미입력(한국인)·한글/숫자 섞임·성씨 초성 불일치(🔴) / 표준표기 변형(🟠)
       const er=auditEngName(name, ln, fn);
       if(er) issues.engCheck.push({...base, ...er});
