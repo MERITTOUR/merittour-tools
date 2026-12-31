@@ -4181,7 +4181,7 @@ function setVerifyView(v){
   document.getElementById('verify-view-table').style.display = v==='table'?'':'none';
   document.getElementById('verify-view-calendar').style.display = v==='calendar'?'':'none';
   document.getElementById('verify-table-filters').style.display = v==='table'?'flex':'none';
-  if(v==='calendar') initVcalControls();
+  refreshVerifyView();
 }
 
 /* 리조트·출발지 셀렉트 초기화 */
