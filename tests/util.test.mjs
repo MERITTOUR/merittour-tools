@@ -30,6 +30,15 @@ test('escAttr — 따옴표까지 이스케이프', () => {
   assert.equal(MT.escAttr('"&<>'), '&quot;&amp;&lt;&gt;');
 });
 
+test('escJs — onclick 따옴표 안에 넣어도 끊기지 않고, 읽으면 원래 글자', () => {
+  const raw = `김&이 "큰" '작' <1> \\ \n끝`;
+  const out = MT.escJs(raw);
+  assert.doesNotMatch(out, /['"<>&\n]/);
+  assert.equal(new Function(`return '${out}'`)(), raw);
+  assert.equal(MT.escJs('홍길동 260608-485514'), '홍길동 260608-485514');   // 평범한 글자는 그대로
+  assert.equal(MT.escJs(null), '');
+});
+
 test('parseLocalDate / normalizeDate — 다양한 입력 → YYYY-MM-DD', () => {
   assert.equal(MT.normalizeDate('2026-05-01'), '2026-05-01');
   assert.equal(MT.normalizeDate('2026.5.1'), '2026-05-01');   // 점 구분·한자리
