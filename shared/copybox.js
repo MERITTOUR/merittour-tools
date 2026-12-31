@@ -4,6 +4,7 @@
    그래야 같은 문안이 화면마다 다르게 적히지 않는다.
 
    쓰는 법
+     <script src="../../shared/ui.js"></script>        (아이콘 · 토스트)
      <script src="../../shared/copybox.js"></script>
      MT_COPYBOX.open({
        title: '가입 서류 안내 문안',
@@ -20,35 +21,22 @@
 (function (root) {
   'use strict';
 
+  /* 창·단추·칸·칩·토스트는 shared/core.css 의 공통 부품을 쓴다. 여기에는 이 상자만의 배치만 둔다. */
   var CSS = [
-    '.mt-copybox-back{position:fixed;inset:0;background:rgba(20,24,32,.48);z-index:900;display:flex;align-items:center;justify-content:center;padding:16px}',
-    '.mt-copybox{background:var(--mt-surface,#fff);color:var(--mt-text,#1a2740);border:1px solid var(--mt-border,#dfe3ea);border-radius:14px;',
-    '  box-shadow:0 18px 50px rgba(0,0,0,.25);width:min(760px,100%);max-height:min(92vh,900px);display:flex;flex-direction:column;overflow:hidden;font-family:var(--mt-sans,inherit)}',
-    '.mt-copybox-head{display:flex;align-items:center;gap:10px;padding:14px 18px;border-bottom:1px solid var(--mt-border,#dfe3ea)}',
-    '.mt-copybox-title{font-size:15px;font-weight:800;flex:1;color:var(--mt-brand,#1a2740)}',
-    '.mt-copybox-x{background:none;border:0;font-size:22px;line-height:1;cursor:pointer;color:var(--mt-text3,#8a93a3);padding:2px 6px;border-radius:6px}',
-    '.mt-copybox-x:hover{color:var(--mt-text,#1a2740);background:var(--mt-surface2,#f3f5f8)}',
-    '.mt-copybox-tabs{display:flex;gap:6px;padding:10px 18px 0;flex-wrap:wrap}',
-    '.mt-copybox-tab{border:1px solid var(--mt-border,#dfe3ea);background:var(--mt-surface2,#f3f5f8);color:var(--mt-text2,#4a5568);padding:6px 14px;border-radius:20px;font-size:12.5px;font-weight:700;cursor:pointer}',
-    '.mt-copybox-tab.on{background:var(--mt-accent,#1a2740);border-color:var(--mt-accent,#1a2740);color:#fff}',
-    '.mt-copybox-body{padding:12px 18px 16px;display:flex;flex-direction:column;gap:10px;overflow:auto}',
+    '.mt-copybox{max-width:760px;max-height:min(92vh,900px)}',
+    '.mt-copybox-tabs{display:flex;gap:6px;padding:12px 20px 0;flex-wrap:wrap}',
+    '.mt-copybox-body{padding:12px 20px 16px;display:flex;flex-direction:column;gap:10px;overflow:auto}',
     '.mt-copybox-row{display:flex;gap:8px;align-items:center}',
-    '.mt-copybox-lab{font-size:11px;font-weight:800;color:var(--mt-text2,#4a5568);letter-spacing:.04em;width:34px;flex-shrink:0}',
-    '.mt-copybox-subj{flex:1;font:inherit;font-size:13px;padding:8px 10px;border:1px solid var(--mt-border,#dfe3ea);border-radius:8px;background:var(--mt-surface,#fff);color:inherit;min-width:0}',
-    '.mt-copybox-text{width:100%;min-height:300px;flex:1;font:inherit;font-size:13px;line-height:1.6;padding:12px 14px;border:1px solid var(--mt-border,#dfe3ea);border-radius:10px;',
-    '  background:var(--mt-surface2,#f8f9fb);color:inherit;resize:vertical;white-space:pre-wrap}',
-    '.mt-copybox-note{font-size:11.5px;color:var(--mt-text3,#8a93a3);line-height:1.6}',
-    '.mt-copybox-foot{display:flex;gap:8px;align-items:center;justify-content:flex-end;padding:0 18px 16px;flex-wrap:wrap}',
-    '.mt-copybox-meta{font-size:11px;color:var(--mt-text3,#8a93a3);font-family:var(--mt-mono,monospace);margin-right:auto}',
-    '.mt-copybox-btn{border:1.5px solid var(--mt-border2,#c9d0dc);background:var(--mt-surface,#fff);color:var(--mt-text,#1a2740);padding:9px 16px;border-radius:8px;font-size:13px;font-weight:700;cursor:pointer}',
-    '.mt-copybox-btn.primary{background:var(--mt-accent,#1a2740);border-color:var(--mt-accent,#1a2740);color:#fff}',
-    '.mt-copybox-btn:hover{filter:brightness(1.06)}',
-    '.mt-copybox-toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);background:var(--mt-brand2,#1a2740);color:#fff;padding:10px 18px;border-radius:22px;font-size:13px;z-index:901;opacity:0;transition:opacity .2s;pointer-events:none}',
-    '.mt-copybox-toast.show{opacity:1}',
-    '@media (max-width:600px){.mt-copybox-back{padding:0;align-items:stretch}.mt-copybox{width:100%;max-height:100vh;border-radius:0}.mt-copybox-text{min-height:220px}}'
+    '.mt-copybox-lab{font-size:12px;font-weight:700;color:var(--mt-text2);width:34px;flex-shrink:0}',
+    '.mt-copybox-subj{flex:1;min-width:0}',
+    '.mt-copybox-text{width:100%;min-height:300px;flex:1;line-height:1.6;padding:12px 14px;resize:vertical;white-space:pre-wrap}',
+    '.mt-copybox-note{font-size:12px;color:var(--mt-text3);line-height:1.6}',
+    '.mt-copybox-foot{display:flex;gap:8px;align-items:center;justify-content:flex-end;padding:0 20px 16px;flex-wrap:wrap}',
+    '.mt-copybox-meta{font-size:12px;color:var(--mt-text3);margin-right:auto}',
+    '@media (max-width:600px){.mt-copybox-back{padding:0;align-items:stretch}.mt-copybox{max-height:100vh;border-radius:0}.mt-copybox-text{min-height:220px}}'
   ].join('\n');
 
-  var state = { back: null, opener: null, tabs: [], active: 0, toastTimer: null };
+  var state = { back: null, opener: null, tabs: [], active: 0 };
 
   function ensureCss() {
     if (document.getElementById('mt-copybox-css')) return;
@@ -70,13 +58,7 @@
     return n;
   }
 
-  function toast(msg) {
-    var t = document.getElementById('mt-copybox-toast');
-    if (!t) { t = el('div', 'mt-copybox-toast'); t.id = 'mt-copybox-toast'; document.body.appendChild(t); }
-    t.textContent = msg; t.classList.add('show');
-    clearTimeout(state.toastTimer);
-    state.toastTimer = setTimeout(function () { t.classList.remove('show'); }, 1600);
-  }
+  function toast(msg) { root.MT_UI.toast(msg); }
 
   function copyText(text, from) {
     var done = function () { toast('복사했습니다'); };
@@ -103,14 +85,14 @@
     if (tab.subject != null) {
       var row = el('div', 'mt-copybox-row');
       row.appendChild(el('span', 'mt-copybox-lab', '제목'));
-      subjInput = el('input', 'mt-copybox-subj'); subjInput.value = tab.subject;
-      var sb = el('button', 'mt-copybox-btn', '제목 복사'); sb.type = 'button';
+      subjInput = el('input', 'mt-input mt-copybox-subj'); subjInput.value = tab.subject;
+      var sb = el('button', 'mt-btn', '제목 복사'); sb.type = 'button';
       sb.addEventListener('click', function () { copyText(subjInput.value, subjInput); });
       row.appendChild(subjInput); row.appendChild(sb);
       body.appendChild(row);
     }
 
-    var ta = el('textarea', 'mt-copybox-text'); ta.value = tab.body || '';
+    var ta = el('textarea', 'mt-input mt-copybox-text'); ta.value = tab.body || '';
     ta.setAttribute('aria-label', tab.label + ' 문안');
     body.appendChild(ta);
     if (state.note) body.appendChild(el('div', 'mt-copybox-note', state.note));
@@ -121,9 +103,9 @@
     var refresh = function () { meta.textContent = ta.value.length + '자 · ' + bytesEucKr(ta.value) + '바이트'; };
     ta.addEventListener('input', refresh); refresh();
     foot.appendChild(meta);
-    var closeB = el('button', 'mt-copybox-btn', '닫기'); closeB.type = 'button';
+    var closeB = el('button', 'mt-btn', '닫기'); closeB.type = 'button';
     closeB.addEventListener('click', close);
-    var copyB = el('button', 'mt-copybox-btn primary', '본문 복사'); copyB.type = 'button';
+    var copyB = el('button', 'mt-btn mt-btn-primary', '본문 복사'); copyB.type = 'button';
     copyB.addEventListener('click', function () { copyText(ta.value, ta); });
     foot.appendChild(closeB); foot.appendChild(copyB);
     setTimeout(function () { try { ta.focus(); ta.setSelectionRange(0, 0); ta.scrollTop = 0; } catch (e) { /* 무시 */ } }, 0);
@@ -141,19 +123,19 @@
     state.note = opts.note || '';
     state.active = Math.max(0, state.tabs.map(function (t) { return t.key; }).indexOf(opts.active));
 
-    var back = el('div', 'mt-copybox-back');
+    var back = el('div', 'mt-modal-bg open mt-copybox-back');
     back.addEventListener('mousedown', function (e) { if (e.target === back) close(); });
-    var box = el('div', 'mt-copybox'); box.setAttribute('role', 'dialog'); box.setAttribute('aria-modal', 'true');
-    var head = el('div', 'mt-copybox-head');
-    head.appendChild(el('div', 'mt-copybox-title', opts.title || '문안'));
-    var x = el('button', 'mt-copybox-x', '×'); x.type = 'button'; x.setAttribute('aria-label', '닫기');
+    var box = el('div', 'mt-modal mt-copybox'); box.setAttribute('role', 'dialog'); box.setAttribute('aria-modal', 'true');
+    var head = el('div', 'mt-modal-head');
+    head.appendChild(el('div', 'mt-modal-title', opts.title || '문안'));
+    var x = el('button', 'mt-modal-close'); x.type = 'button'; x.innerHTML = root.MT_UI.icon('x'); x.setAttribute('aria-label', '닫기');
     x.addEventListener('click', close);
     head.appendChild(x);
     box.appendChild(head);
 
     var tabs = el('div', 'mt-copybox-tabs');
     state.tabs.forEach(function (t, i) {
-      var b = el('button', 'mt-copybox-tab', t.label || t.key); b.type = 'button';
+      var b = el('button', 'mt-chip mt-copybox-tab', t.label || t.key); b.type = 'button';
       b.addEventListener('click', function () { state.active = i; render(); });
       tabs.appendChild(b);
     });

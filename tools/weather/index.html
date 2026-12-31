@@ -5,42 +5,42 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>MERITTOUR · 리조트 날씨</title>
 <script src="../../shared/guard.js" data-section="weather"></script>
+<script src="../../shared/ui.js"></script>
 <meta name="robots" content="noindex, nofollow" />
 
 <!-- 공통 디자인 엔진 (폰트·토큰·컴포넌트 전부 포함) -->
-<link rel="stylesheet" href="../../shared/core.css">
+<link rel="stylesheet" href="../../shared/core.css?v=2">
 
 <style>
 /* ── weather 고유 스타일만 남김 (색은 모두 core.css 토큰 참조) ── */
-.wx-intro { font-size: 13px; color: var(--mt-text2); margin: 0 0 8px; line-height: 1.65; }
-.wx-intro .src { font-family: var(--mt-mono); font-size: 11px; color: var(--mt-text3); }
+.wx-intro { font-size:13px; color: var(--mt-text2); margin: 0 0 8px; line-height: 1.65; }
+.wx-intro .src { font-family: var(--mt-mono); font-size:12px; color: var(--mt-text3); }
 .wx-list { display: flex; flex-direction: column; gap: 10px; }
 .wx-row {
   background: var(--mt-surface); border: 1px solid var(--mt-border);
-  border-left: 3px solid var(--mt-accent); border-radius: 10px;
+  border-left: 3px solid var(--mt-accent); border-radius:12px;
   padding: 14px 16px; box-shadow: var(--mt-shadow);
   display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap;
 }
 .wx-info { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
-.wx-name { font-size: 15px; font-weight: 600; color: var(--mt-brand); }
-.wx-meta { font-size: 11px; color: var(--mt-text3); font-family: var(--mt-mono); letter-spacing: .03em; }
+.wx-name { font-size:14px; font-weight: 600; color: var(--mt-brand); }
+.wx-meta { font-size:12px; color: var(--mt-text3); font-family: var(--mt-mono); letter-spacing: .03em; }
 .wx-actions { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
-.wx-actions .mt-btn { font-size: 12.5px; padding: 8px 14px; text-decoration: none; white-space: nowrap; }
-.mt-btn.copied { color: var(--mt-green-dark); border-color: var(--mt-green-dark); background: var(--mt-green-dim); }
-.wx-note h3 { font-size: 12px; color: var(--mt-brand); margin-bottom: 8px; display: flex; align-items: center; gap: 7px; font-weight: 700; }
-.wx-note h3::before { content: ''; width: 3px; height: 12px; background: var(--mt-point); border-radius: 2px; }
-.wx-note p { font-size: 12px; color: var(--mt-text2); line-height: 1.7; }
-.wx-note code { font-family: var(--mt-mono); background: var(--mt-surface3); padding: 1px 5px; border-radius: 3px; font-size: 11px; }
-.wx-footer { text-align: center; color: var(--mt-text3); font-size: 11px; margin-top: 44px; font-family: var(--mt-mono); letter-spacing: .06em; }
+.wx-actions .mt-btn { font-size:13px; padding: 8px 14px; text-decoration: none; white-space: nowrap; }
+.wx-note h3 { font-size:12px; color: var(--mt-brand); margin-bottom: 8px; display: flex; align-items: center; gap: 7px; font-weight: 700; }
+.wx-note h3::before { content: ''; width: 3px; height: 12px; background: var(--mt-point); border-radius:2px; }
+.wx-note p { font-size:12px; color: var(--mt-text2); line-height: 1.7; }
+.wx-note code { font-family: var(--mt-mono); background: var(--mt-surface3); padding: 1px 5px; border-radius:3px; font-size:12px; }
+.wx-footer { text-align: center; color: var(--mt-text3); font-size:12px; margin-top: 44px; font-family: var(--mt-mono); letter-spacing: .06em; }
 @media (max-width: 560px) {
   .wx-row { flex-direction: column; align-items: stretch; }
   .wx-actions { justify-content: stretch; }
   .wx-actions .mt-btn { flex: 1; justify-content: center; }
 }
   .wx-fallback{margin:-6px 0 18px;padding:10px 13px;font-size:13px;line-height:1.7;
-    background:#F4F7FB;border:1px solid #D8E0EA;border-left:3px solid #2E5A88;border-radius:0 8px 8px 0;color:#5A6A7A}
-  .wx-fallback b{color:#22303F}
-  .wx-fallback a{color:#2E5A88;font-weight:700}
+    background:var(--mt-surface2);border:1px solid var(--mt-border);border-left:3px solid var(--mt-accent);border-radius:0 8px 8px 0;color:var(--mt-text2)}
+  .wx-fallback b{color:var(--mt-text)}
+  .wx-fallback a{color:var(--mt-accent);font-weight:700}
 </style>
 </head>
 <body>
@@ -53,7 +53,7 @@
       <span class="mt-dept-badge">리조트 날씨</span>
     </div>
     <div class="mt-header-actions">
-      <a class="mt-btn mt-btn-ghost" href="../../sales/" title="영업 도구 홈">⌂ 홈</a>
+      <a class="mt-btn mt-btn-ghost" href="../../sales/" title="영업 도구 홈"><svg class="mt-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9v11a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V9"/><path d="M10 21v-6h4v6"/></svg> 홈</a>
     </div>
   </div>
 
@@ -139,8 +139,8 @@ regions.forEach(region => {
         <div class="wx-meta">시내 날씨 · tenki.jp 시·구 예보</div>
       </div>
       <div class="wx-actions">
-        <a class="mt-btn mt-btn-primary wx-tenki" target="_blank" rel="noopener">🗾 tenki.jp</a>
-        <button class="mt-btn mt-btn-ghost" type="button">📋 안내문 복사</button>
+        <a class="mt-btn mt-btn-primary wx-tenki" target="_blank" rel="noopener">${MT_UI.icon('external')} tenki.jp</a>
+        <button class="mt-btn mt-btn-ghost" type="button">${MT_UI.icon('copy')} 안내문 복사</button>
       </div>`;
     } else row.innerHTML = `
       <div class="wx-info">
@@ -148,9 +148,9 @@ regions.forEach(region => {
         <div class="wx-meta">골프장 날씨 · golfweather ID ${c.id} · 보조 tenki.jp</div>
       </div>
       <div class="wx-actions">
-        <a class="mt-btn mt-btn-primary" target="_blank" rel="noopener">🌤️ golfweather.info</a>
-        <a class="mt-btn mt-btn-ghost wx-tenki" target="_blank" rel="noopener" title="golfweather.info 가 안 열릴 때 보조">🗾 tenki.jp</a>
-        <button class="mt-btn mt-btn-ghost" type="button">📋 안내문 복사</button>
+        <a class="mt-btn mt-btn-primary" target="_blank" rel="noopener">${MT_UI.icon('sun')} golfweather.info</a>
+        <a class="mt-btn mt-btn-ghost wx-tenki" target="_blank" rel="noopener" title="golfweather.info 가 안 열릴 때 보조">${MT_UI.icon('external')} tenki.jp</a>
+        <button class="mt-btn mt-btn-ghost" type="button">${MT_UI.icon('copy')} 안내문 복사</button>
       </div>`;
     row.querySelector('.wx-name').textContent = c.name;
     if (!c.city) row.querySelector('a.mt-btn-primary').href = wxUrl(c.id);
@@ -180,9 +180,9 @@ async function copyMsg(c, btn) {
   }
   if (ok) {
     const orig = btn.innerHTML;
-    btn.classList.add('copied'); btn.innerHTML = '✓ 복사됨';
+    btn.classList.add('on'); btn.innerHTML = MT_UI.icon('check','mt-ic-sm')+' 복사됨';
     MT.showToast(c.name + ' 안내문 복사 완료');
-    setTimeout(() => { btn.classList.remove('copied'); btn.innerHTML = orig; }, 1600);
+    setTimeout(() => { btn.classList.remove('on'); btn.innerHTML = orig; }, 1600);
   } else {
     MT.showToast('복사에 실패했습니다. 수동으로 복사해 주세요');
   }

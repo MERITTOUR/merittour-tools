@@ -5,77 +5,53 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>MERITTOUR · 보험코드매칭</title>
 <script src="../../shared/guard.js" data-section="insurance"></script>
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
-<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<script src="../../shared/ui.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<link rel="stylesheet" href="../../shared/core.css?v=2">
 <style>
-*{box-sizing:border-box;margin:0;padding:0}
-:root{
-  --bg:#F7F8FA;--surface:#FFFFFF;--surface2:#F5F8FC;--surface3:#E8EDF5;--surface4:#DCE3EF;
-  --border:#D2DBE8;--border2:#B4C0D6;
-  --accent:#2E5A88;--accent2:#234A73;--accent3:#1B3A5C;--accent-dim:#E3ECF6;
-  --green:#059669;--green2:#047857;--green-dim:#D1FAE5;
-  --amber:#D97706;--amber2:#B45309;--amber-dim:#FEF3C7;
-  --red:#DC2626;--red2:#B91C1C;--red-dim:#FEE2E2;
-  --teal:#0D9488;--teal2:#0F766E;--teal-dim:#CCFBF1;
-  --navy:#1a2332;
-  --text:#1E2A45;--text2:#4A5A80;--text3:#626C7A;
-  --mono:'JetBrains Mono',monospace;
-  --sans:'Pretendard Variable',Pretendard,-apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo','Malgun Gothic',sans-serif;
-}
-body{background:var(--bg);color:var(--text);font-family:var(--sans);min-height:100vh;font-size:13px;line-height:1.55}
+/* 색·글자·단추·표·배지는 shared/core.css 것을 쓴다. 여기에는 이 화면만의 배치만 둔다. */
 a{color:inherit}
-
+.mt-card{margin-bottom:16px}
+.mt-dropzone{display:flex;flex-direction:column;gap:4px;min-height:130px;text-align:left}
+.mt-dropzone input[type=file]{display:none}
+.plan{font-family:var(--mt-mono)}
+.plan .codes{display:flex;gap:6px;flex-wrap:wrap;margin-top:3px}
+.warn-box{margin-bottom:14px}
+.output-tabs{margin-bottom:12px;flex-wrap:wrap}
+.mt-table td,.mt-table th{text-align:center}
+.mt-table td.name,.mt-table th.col-name{text-align:left}
 /* HEADER (dashboard 패턴) */
-.header{background:var(--surface);border-bottom:2px solid var(--navy);padding:0 1.5rem;display:flex;align-items:center;justify-content:space-between;height:52px;position:sticky;top:0;z-index:200}
+.header{background:var(--mt-surface);border-bottom:2px solid var(--mt-brand);padding:0 1.5rem;display:flex;align-items:center;justify-content:space-between;height:52px;position:sticky;top:0;z-index:200}
 .logo{display:flex;align-items:center;gap:12px;text-decoration:none}
 .logo:hover{opacity:.7;transition:opacity .15s}
 .logo-img{height:22px;width:auto;display:block}
-.logo-img path,.logo-img polygon,.logo-img rect{fill:var(--navy)}
-.logo-divider{width:1px;height:22px;background:var(--border2)}
-.logo-sub{font-size:13px;color:var(--text2);font-weight:500}
-.logo-tagline{font-size:10px;color:var(--text3);font-weight:400;margin-left:4px}
+.logo-img path,.logo-img polygon,.logo-img rect{fill:var(--mt-brand)}
+.logo-divider{width:1px;height:22px;background:var(--mt-border2)}
+.logo-sub{font-size:13px;color:var(--mt-text2);font-weight:500}
+.logo-tagline{font-size:11px;color:var(--mt-text3);font-weight:400;margin-left:4px}
 .header-right{display:flex;align-items:center;gap:8px}
-.ghost-btn{background:transparent;border:1px solid var(--border2);border-radius:6px;padding:6px 12px;color:var(--text2);font-size:11px;cursor:pointer;font-family:var(--sans);transition:all .2s;text-decoration:none;display:inline-flex;align-items:center;gap:5px}
-.ghost-btn:hover{border-color:var(--accent);color:var(--accent2)}
-.badge-ver{font-size:10px;padding:2px 7px;border-radius:20px;font-family:var(--mono);background:var(--accent-dim);color:var(--accent2);border:1px solid var(--accent);letter-spacing:.04em}
 
 /* WRAP */
 .wrap{max-width:1200px;margin:0 auto;padding:24px 24px 80px}
 
 /* CARD */
-.card{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:20px 22px;margin-bottom:16px;box-shadow:0 1px 2px rgba(30,42,69,.04)}
+
 .card-head{display:flex;align-items:flex-start;justify-content:space-between;gap:14px;margin-bottom:16px;flex-wrap:wrap}
-.card-title{font-size:15px;font-weight:700;color:var(--navy);margin-bottom:3px}
-.card-sub{font-size:12px;color:var(--text2);line-height:1.5}
+.card-title{font-size:14px;font-weight:700;color:var(--mt-brand);margin-bottom:3px}
+.card-sub{font-size:12px;color:var(--mt-text2);line-height:1.5}
 
 /* SECTION TITLE (between cards) */
-h2.sect{font-size:11px;font-weight:700;color:var(--text2);text-transform:uppercase;letter-spacing:.12em;margin:24px 0 12px;display:flex;align-items:center;gap:10px}
-h2.sect::before{content:'';width:3px;height:13px;background:var(--accent);border-radius:2px}
-h2.sect:first-of-type{margin-top:4px}
 
 /* UPLOAD GRID */
 .upload-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.upload-area{background:var(--surface2);border:1.5px dashed var(--border2);border-radius:8px;padding:22px 18px;cursor:pointer;transition:all .15s;display:flex;flex-direction:column;gap:6px;min-height:130px}
-.upload-area:hover{border-color:var(--accent);background:var(--accent-dim)}
-.upload-area.dragover{border-color:var(--accent);background:var(--accent-dim);border-style:solid}
-.upload-area.has-file{border-color:var(--green);border-style:solid;background:var(--green-dim)}
-.upload-icon{font-family:var(--mono);font-size:10px;color:var(--accent);letter-spacing:1.2px;margin-bottom:2px}
-.upload-area.has-file .upload-icon{color:var(--green2)}
-.upload-title{font-size:14px;font-weight:600;color:var(--navy)}
-.upload-sub{font-size:11px;color:var(--text2);line-height:1.5}
-.upload-files{font-size:11px;color:var(--green2);font-family:var(--mono);word-break:break-all;margin-top:4px}
-.upload-area input[type=file]{display:none}
+.upload-icon{font-family:var(--mt-mono);font-size:12px;color:var(--mt-accent);letter-spacing:1.2px;margin-bottom:2px}
+.mt-dropzone.filled .upload-icon{color:var(--mt-green-dark)}
+.upload-files{font-size:12px;color:var(--mt-green-dark);font-family:var(--mt-mono);word-break:break-all;margin-top:4px}
 
 /* ACTIONS */
 .actions{display:flex;gap:10px;align-items:center;margin-top:16px;flex-wrap:wrap}
-button{font-family:var(--sans);background:var(--accent);color:#fff;border:none;padding:10px 18px;border-radius:7px;font-size:13px;font-weight:600;cursor:pointer;transition:all .15s;letter-spacing:.02em}
-button:hover{background:var(--accent2)}
-button:disabled{background:var(--border2);color:var(--text3);cursor:not-allowed}
-button.secondary{background:var(--surface);color:var(--text2);border:1px solid var(--border2)}
-button.secondary:hover{background:var(--surface3);border-color:var(--accent);color:var(--accent2)}
-.status{font-size:12px;color:var(--text2);font-family:var(--mono)}
+.status{font-size:12px;color:var(--mt-text2);font-family:var(--mt-mono)}
 
 /* RESULTS */
 .results{display:none}
@@ -83,93 +59,64 @@ button.secondary:hover{background:var(--surface3);border-color:var(--accent);col
 @keyframes fadeIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
 
 /* SUMMARY */
-.sum-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;margin-bottom:18px}
-.sum-box{background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:14px 16px}
-.sum-label{font-size:10px;color:var(--text3);text-transform:uppercase;letter-spacing:.1em;font-weight:600;margin-bottom:6px}
-.sum-val{font-size:22px;font-weight:700;font-family:var(--mono);color:var(--navy);letter-spacing:-.02em}
-.sum-val.green{color:var(--green2)}
-.sum-val.red{color:var(--red2)}
-.sum-val.amber{color:var(--amber2)}
-.sum-val .unit{font-size:12px;color:var(--text3);font-weight:400;margin-left:2px}
+
 .sum-box.plan .sum-val{font-size:14px;line-height:1.4}
 .sum-box.plan .codes{display:flex;gap:6px;flex-wrap:wrap;margin-top:3px}
 
 /* BADGE (plan code) */
-.badge{display:inline-flex;align-items:center;gap:4px;padding:3px 9px;border-radius:5px;font-family:var(--mono);font-size:12px;font-weight:700;letter-spacing:.04em}
-.badge.B06{background:var(--green-dim);color:var(--green2);border:1px solid var(--green)}
-.badge.B07{background:var(--amber-dim);color:var(--amber2);border:1px solid var(--amber)}
-.badge.B08{background:var(--teal-dim);color:var(--teal2);border:1px solid var(--teal)}
-.badge.B05{background:var(--red-dim);color:var(--red2);border:1px solid var(--red)}
 
 /* WARNING BOX */
-.warn-box{background:var(--amber-dim);border:1px solid var(--amber);border-radius:8px;padding:14px 18px;margin-bottom:14px}
-.warn-box h3{color:var(--amber2);font-size:13px;font-weight:700;margin-bottom:8px}
-.warn-list{font-size:12px;color:var(--text)}
-.warn-list li{padding:3px 0;list-style:none;font-family:var(--mono)}
-.warn-hint{margin-top:8px;font-size:11px;color:var(--text2);font-style:italic}
+
+.warn-box h3{color:var(--mt-amber-dark);font-size:13px;font-weight:700;margin-bottom:8px}
+.warn-list{font-size:12px;color:var(--mt-text)}
+.warn-list li{padding:3px 0;list-style:none;font-family:var(--mt-mono)}
+.warn-hint{margin-top:8px;font-size:12px;color:var(--mt-text2);font-style:italic}
 
 /* GROUP / TABLE */
 .section-header{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}
 .section-header h2.sect{margin:0}
-.group{margin-bottom:14px;background:var(--surface);border:1px solid var(--border);border-radius:8px;overflow:hidden;box-shadow:0 1px 2px rgba(30,42,69,.04)}
-.group.pdf-only{border-color:var(--amber);border-style:dashed}
-.group-head{padding:13px 18px;background:var(--surface2);border-bottom:1px solid var(--border);display:flex;align-items:center;gap:12px;flex-wrap:wrap}
-.group.pdf-only .group-head{background:var(--amber-dim)}
-.group-no{font-family:var(--mono);font-size:12px;color:var(--accent2);font-weight:700;background:var(--accent-dim);padding:3px 8px;border-radius:4px;border:1px solid var(--accent)}
-.group.pdf-only .group-no{color:var(--amber2);background:#FFF;border-color:var(--amber)}
-.group-name{font-size:13px;font-weight:500;color:var(--text)}
+.group{margin-bottom:14px;background:var(--mt-surface);border:1px solid var(--mt-border);border-radius:8px;overflow:hidden;box-shadow:none}
+.group.pdf-only{border-color:var(--mt-amber);border-style:dashed}
+.group-head{padding:13px 18px;background:var(--mt-surface2);border-bottom:1px solid var(--mt-border);display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.group.pdf-only .group-head{background:var(--mt-amber-dim)}
+.group-no{font-family:var(--mt-mono);font-size:12px;color:var(--mt-accent2);font-weight:700;background:var(--mt-accent-dim);padding:3px 8px;border-radius:8px;border:1px solid var(--mt-accent)}
+.group.pdf-only .group-no{color:var(--mt-amber-dark);background:var(--mt-surface);border-color:var(--mt-amber)}
+.group-name{font-size:13px;font-weight:500;color:var(--mt-text)}
 .group-codes{display:flex;gap:6px}
 .group-meta{display:flex;align-items:baseline;gap:10px;margin-left:auto}
-.group-count{font-size:12px;color:var(--text2);font-weight:500}
-.group-amount{font-family:var(--mono);font-size:16px;font-weight:700;color:var(--navy);letter-spacing:.02em}
-
-table{width:100%;border-collapse:collapse;font-size:13px}
-thead th{padding:10px 12px;font-size:10px;font-weight:700;color:var(--text2);text-transform:uppercase;letter-spacing:.1em;background:var(--surface2);border-bottom:1px solid var(--border);text-align:center}
+.group-count{font-size:12px;color:var(--mt-text2);font-weight:500}
+.group-amount{font-family:var(--mt-mono);font-size:16px;font-weight:700;color:var(--mt-brand);letter-spacing:.02em}
 thead th.col-name{text-align:left}
-tbody td{padding:10px 12px;border-top:1px solid var(--border);color:var(--text);text-align:center;vertical-align:middle}
-tbody tr:hover td{background:var(--surface2)}
-td.no{color:var(--text3);font-family:var(--mono);font-size:12px;width:48px}
-td.name{font-weight:600;text-align:left;color:var(--navy)}
-td.bd,td.dep{color:var(--text2);font-family:var(--mono);font-size:12px}
-td.prem{font-family:var(--mono);font-size:13px;color:var(--navy);font-weight:600;white-space:nowrap}
+td.no{color:var(--mt-text3);font-family:var(--mt-mono);font-size:12px;width:48px}
+td.name{font-weight:600;text-align:left;color:var(--mt-brand)}
+td.bd,td.dep{color:var(--mt-text2);font-family:var(--mt-mono);font-size:12px}
+td.prem{font-family:var(--mt-mono);font-size:13px;color:var(--mt-brand);font-weight:600;white-space:nowrap}
 td.code{width:80px}
 
 /* OUTPUT */
-.output-tabs{display:flex;gap:4px;margin-bottom:12px;flex-wrap:wrap}
-.tab{padding:8px 14px;background:var(--surface);border:1px solid var(--border);border-radius:6px;font-size:12px;color:var(--text2);cursor:pointer;font-family:var(--sans);font-weight:500;transition:all .15s}
-.tab:hover{color:var(--accent2);border-color:var(--accent)}
-.tab.active{background:var(--accent);color:#fff;border-color:var(--accent)}
-.output-area{background:var(--navy);border:1px solid var(--navy);border-radius:7px;padding:14px;font-family:var(--mono);font-size:12px;color:#E8EAF0;white-space:pre;overflow-x:auto;max-height:380px;overflow-y:auto;line-height:1.65}
+
+.output-area{background:var(--mt-brand);border:1px solid var(--mt-brand);border-radius:8px;padding:14px;font-family:var(--mt-mono);font-size:12px;color:#fff;white-space:pre;overflow-x:auto;max-height:380px;overflow-y:auto;line-height:1.65}
 .output-controls{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
 
 /* DIAGNOSTIC */
-.diag{margin-top:16px;background:var(--surface);border:1px solid var(--border);border-radius:8px;overflow:hidden}
-.diag summary{padding:12px 18px;font-size:12px;color:var(--text2);cursor:pointer;user-select:none;list-style:none;font-weight:500}
+.diag{margin-top:16px;background:var(--mt-surface);border:1px solid var(--mt-border);border-radius:8px;overflow:hidden}
+.diag summary{padding:12px 18px;font-size:12px;color:var(--mt-text2);cursor:pointer;user-select:none;list-style:none;font-weight:500}
 .diag summary::-webkit-details-marker{display:none}
-.diag summary:hover{background:var(--surface2);color:var(--accent2)}
-.diag[open] summary{border-bottom:1px solid var(--border);color:var(--navy)}
+.diag summary:hover{background:var(--mt-surface2);color:var(--mt-accent2)}
+.diag[open] summary{border-bottom:1px solid var(--mt-border);color:var(--mt-brand)}
 .diag-content{padding:14px 18px;font-size:12px}
-.diag-pdf{padding:10px 12px;background:var(--surface2);border:1px solid var(--border);border-radius:6px;margin-bottom:8px}
-.diag-pdf-name{font-weight:600;color:var(--navy);margin-bottom:4px;font-family:var(--mono);font-size:11px}
-.diag-pdf-info{color:var(--text2);font-size:11px}
-.diag-pdf-rows{margin-top:6px;font-family:var(--mono);font-size:11px;color:var(--text3);max-height:120px;overflow-y:auto;padding:4px 0;line-height:1.6}
-.diag-pdf.warn{border-color:var(--amber)}
-.diag-pdf.warn .diag-pdf-name{color:var(--amber2)}
-.diag-tag{display:inline-block;padding:1px 7px;border-radius:4px;font-size:10px;font-family:var(--mono);font-weight:600;margin-right:4px;background:var(--surface3);color:var(--text2)}
-.diag-tag.list{background:var(--green-dim);color:var(--green2)}
-.diag-tag.cert{background:var(--accent-dim);color:var(--accent2)}
-.diag-tag.empty{background:var(--red-dim);color:var(--red2)}
+.diag-pdf{padding:10px 12px;background:var(--mt-surface2);border:1px solid var(--mt-border);border-radius:8px;margin-bottom:8px}
+.diag-pdf-name{font-weight:600;color:var(--mt-brand);margin-bottom:4px;font-family:var(--mt-mono);font-size:12px}
+.diag-pdf-info{color:var(--mt-text2);font-size:12px}
+.diag-pdf-rows{margin-top:6px;font-family:var(--mt-mono);font-size:12px;color:var(--mt-text3);max-height:120px;overflow-y:auto;padding:4px 0;line-height:1.6}
+.diag-pdf.warn{border-color:var(--mt-amber)}
+.diag-pdf.warn .diag-pdf-name{color:var(--mt-amber-dark)}
 
 /* TOAST */
-.toast{position:fixed;bottom:24px;right:24px;background:var(--navy);color:#fff;padding:10px 16px;border-radius:7px;font-size:13px;opacity:0;transform:translateY(8px);transition:all .2s;pointer-events:none;z-index:100;box-shadow:0 4px 12px rgba(30,42,69,.2)}
-.toast.show{opacity:1;transform:translateY(0)}
-.toast.error{background:var(--red2)}
 
 /* NOTE / FOOTER */
-.note{font-size:11px;color:var(--text2);background:var(--surface2);border-left:3px solid var(--accent);border-radius:0 6px 6px 0;padding:10px 14px;line-height:1.6}
-.note b{color:var(--navy)}
-.note .badge{font-size:10px;padding:1px 6px;margin:0 2px}
-.footer-tip{text-align:center;color:var(--text3);font-size:11px;margin-top:40px;font-family:var(--mono);letter-spacing:.06em}
+
+.footer-tip{text-align:center;color:var(--mt-text3);font-size:12px;margin-top:40px;font-family:var(--mt-mono);letter-spacing:.06em}
 
 @media(max-width:700px){
   .upload-grid{grid-template-columns:1fr}
@@ -189,14 +136,14 @@ td.code{width:80px}
     <div class="logo-sub">보험코드매칭<span class="logo-tagline">· DB손해보험 대조</span></div>
   </a>
   <div class="header-right">
-    <a class="ghost-btn" href="../../sales/">⌂ 홈</a>
+    <a class="mt-btn mt-btn-sm" href="../../sales/"><svg class="mt-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9v11a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V9"/><path d="M10 21v-6h4v6"/></svg> 홈</a>
   </div>
 </div>
 
 <div class="wrap">
 
 <!-- 입력 카드 -->
-<div class="card">
+<div class="mt-card">
   <div class="card-head">
     <div>
       <div class="card-title">입력 파일</div>
@@ -205,71 +152,71 @@ td.code{width:80px}
   </div>
 
   <div class="upload-grid">
-    <label class="upload-area" id="dropExcel">
+    <label class="mt-dropzone" id="dropExcel">
       <div class="upload-icon">[ STEP 1 / XLSX ]</div>
-      <div class="upload-title">일행별예약 엑셀</div>
-      <div class="upload-sub">여러 날짜 한번에 드롭 가능 · 추가 드롭하면 누적</div>
+      <div class="mt-dz-title">일행별예약 엑셀</div>
+      <div class="mt-dz-hint">여러 날짜 한번에 드롭 가능 · 추가 드롭하면 누적</div>
       <div class="upload-files" id="filesExcel"></div>
       <input type="file" accept=".xlsx,.xls" id="inputExcel" multiple>
     </label>
-    <label class="upload-area" id="dropPdf">
+    <label class="mt-dropzone" id="dropPdf">
       <div class="upload-icon">[ STEP 2 / PDF ]</div>
-      <div class="upload-title">DB손보 가입증명서 PDF</div>
-      <div class="upload-sub">여러 파일 한번에 드래그 가능 · 단일 가입자 PDF도 인식</div>
+      <div class="mt-dz-title">DB손보 가입증명서 PDF</div>
+      <div class="mt-dz-hint">여러 파일 한번에 드래그 가능 · 단일 가입자 PDF도 인식</div>
       <div class="upload-files" id="filesPdf"></div>
       <input type="file" accept=".pdf" id="inputPdf" multiple>
     </label>
   </div>
 
   <div class="actions">
-    <button id="btnMatch" disabled>매칭 실행</button>
-    <button class="secondary" id="btnReset">초기화</button>
+    <button class="mt-btn mt-btn-primary" id="btnMatch" disabled>매칭 실행</button>
+    <button class="mt-btn" id="btnReset">초기화</button>
     <span class="status" id="status"></span>
   </div>
 
-  <div class="note" style="margin-top:14px">
+  <div class="mt-note" style="margin-top:14px">
     <b>매칭 키</b> · 한글 이름 + 생년월일(YYMMDD)로 정확 매칭. 이름 추출 실패한 단일 가입자 PDF는 생년월일만으로 fallback 매칭됩니다.<br>
     <b>플랜 코드</b> ·
-    <span class="badge B08">B08</span>만 0~14세
-    <span class="badge B06">B06</span>만 15~69세
-    <span class="badge B07">B07</span>만 70~79세
-    <span class="badge B05">B05</span>만 80~99세
+    <span class="mt-badge plan B08">B08</span>만 0~14세
+    <span class="mt-badge plan B06">B06</span>만 15~69세
+    <span class="mt-badge plan B07">B07</span>만 70~79세
+    <span class="mt-badge plan B05">B05</span>만 80~99세
   </div>
 </div>
 
 <!-- 결과 -->
 <section class="results" id="results">
 
-  <h2 class="sect">매칭 요약</h2>
-  <div class="sum-grid" id="summary"></div>
+  <h2 class="mt-section-title">매칭 요약</h2>
+  <div class="mt-stats" id="summary"></div>
   <div id="warnings"></div>
 
   <div class="section-header">
-    <h2 class="sect">행사번호별 결과</h2>
-    <button class="secondary" id="btnDownloadTop" type="button">엑셀 다운로드</button>
+    <h2 class="mt-section-title">행사번호별 결과</h2>
+    <button class="mt-btn" id="btnDownloadTop" type="button">엑셀 다운로드</button>
   </div>
   <div id="groups"></div>
 
-  <div class="card">
+  <div class="mt-card">
     <div class="card-head">
       <div>
         <div class="card-title">시스템 입력용 출력</div>
         <div class="card-sub">정산 시스템에 붙여넣을 형태로 변환됩니다. 탭을 눌러 원하는 포맷 선택 → 복사.</div>
       </div>
     </div>
-    <div class="output-tabs" id="outputTabs">
-      <button class="tab active" data-fmt="namecode">이름 / 생년월일 / 보험료 / 코드</button>
-      <button class="tab" data-fmt="excel">엑셀 표 (탭 구분 · 보험료·도착일 포함)</button>
+    <div class="mt-seg output-tabs" id="outputTabs">
+      <button class="mt-seg-btn tab active" data-fmt="namecode">이름 / 생년월일 / 보험료 / 코드</button>
+      <button class="mt-seg-btn tab" data-fmt="excel">엑셀 표 (탭 구분 · 보험료·도착일 포함)</button>
     </div>
     <div class="output-area" id="outputArea"></div>
     <div class="output-controls">
-      <button id="btnCopy">📋 클립보드 복사</button>
-      <button class="secondary" id="btnDownload">엑셀 다운로드</button>
+      <button class="mt-btn mt-btn-primary" id="btnCopy"><svg class="mt-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/></svg> 클립보드 복사</button>
+      <button class="mt-btn" id="btnDownload">엑셀 다운로드</button>
     </div>
   </div>
 
   <details class="diag" id="diagPanel">
-    <summary>🔍 파싱 진단 — PDF별 추출 결과 확인</summary>
+    <summary><svg class="mt-ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg> 파싱 진단 — PDF별 추출 결과 확인</summary>
     <div id="diagContent"></div>
   </details>
 
@@ -279,7 +226,6 @@ td.code{width:80px}
 
 </div>
 
-<div class="toast" id="toast"></div>
 
 <script>
 pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
@@ -330,8 +276,8 @@ setupDrop('dropExcel', 'inputExcel', files => {
   if (!xs.length) { showToast('xlsx 파일이 아니에요', true); return; }
   const existing = new Set(state.excelFiles.map(f => f.name + ':' + f.size));
   for (const f of xs) if (!existing.has(f.name + ':' + f.size)) state.excelFiles.push(f);
-  document.getElementById('dropExcel').classList.add('has-file');
-  document.getElementById('filesExcel').textContent = '✓ ' + state.excelFiles.length + '개: ' + state.excelFiles.map(f => f.name).join(', ');
+  document.getElementById('dropExcel').classList.add('filled');
+  document.getElementById('filesExcel').textContent = '' + state.excelFiles.length + '개: ' + state.excelFiles.map(f => f.name).join(', ');
   updateMatchButton();
 });
 
@@ -340,8 +286,8 @@ setupDrop('dropPdf', 'inputPdf', files => {
   if (!ps.length) { showToast('PDF 파일이 아니에요', true); return; }
   const existing = new Set(state.pdfFiles.map(f => f.name + ':' + f.size));
   for (const f of ps) if (!existing.has(f.name + ':' + f.size)) state.pdfFiles.push(f);
-  document.getElementById('dropPdf').classList.add('has-file');
-  document.getElementById('filesPdf').textContent = '✓ ' + state.pdfFiles.length + '개: ' + state.pdfFiles.map(f => f.name).join(', ');
+  document.getElementById('dropPdf').classList.add('filled');
+  document.getElementById('filesPdf').textContent = '' + state.pdfFiles.length + '개: ' + state.pdfFiles.map(f => f.name).join(', ');
   updateMatchButton();
 });
 
@@ -517,14 +463,14 @@ function renderResults() {
       if (!isNaN(n)) totalPremium += n;
     }
   }
-  const codeBadges = Object.keys(planCount).sort().map(p => `<span class="badge ${p}">${p}·${planCount[p]}</span>`).join('');
+  const codeBadges = Object.keys(planCount).sort().map(p => `<span class="mt-badge plan ${p}">${p}·${planCount[p]}</span>`).join('');
 
   sumEl.innerHTML = `
-    <div class="sum-box"><div class="sum-label">매칭 OK</div><div class="sum-val green">${state.matched.length}<span class="unit"> 명</span></div></div>
-    <div class="sum-box"><div class="sum-label">엑셀에만</div><div class="sum-val ${state.onlyExcel.length ? 'red' : ''}">${state.onlyExcel.length}<span class="unit"> 명</span></div></div>
-    <div class="sum-box"><div class="sum-label">PDF 단독</div><div class="sum-val ${state.onlyPdf.length ? 'amber' : ''}">${state.onlyPdf.length}<span class="unit"> 명</span></div></div>
-    <div class="sum-box"><div class="sum-label">보험료 합계</div><div class="sum-val">₩${totalPremium.toLocaleString()}</div></div>
-    <div class="sum-box plan"><div class="sum-label">플랜 분포</div><div class="codes">${codeBadges || '<span style="color:var(--text3)">—</span>'}</div></div>
+    <div class="mt-stat"><div class="mt-stat-l">매칭 OK</div><div class="mt-stat-v green">${state.matched.length}<span class="unit"> 명</span></div></div>
+    <div class="mt-stat"><div class="mt-stat-l">엑셀에만</div><div class="mt-stat-v ${state.onlyExcel.length ? 'amber' : ''}">${state.onlyExcel.length}<span class="unit"> 명</span></div></div>
+    <div class="mt-stat"><div class="mt-stat-l">PDF 단독</div><div class="mt-stat-v ${state.onlyPdf.length ? 'amber' : ''}">${state.onlyPdf.length}<span class="unit"> 명</span></div></div>
+    <div class="mt-stat"><div class="mt-stat-l">보험료 합계</div><div class="mt-stat-v">₩${totalPremium.toLocaleString()}</div></div>
+    <div class="mt-stat plan"><div class="mt-stat-l">플랜 분포</div><div class="codes">${codeBadges || '<span style="color:var(--mt-text3)">—</span>'}</div></div>
   `;
 
   // 경고 박스
@@ -533,8 +479,8 @@ function renderResults() {
   if (state.onlyExcel.length) {
     const list = state.onlyExcel.map(x =>
       `<li>· ${x.name} (${x.birth}) — 행사 ${x.eventNo}</li>`).join('');
-    warnEl.innerHTML += `<div class="warn-box">
-      <h3>⚠️ 엑셀에 있는데 PDF에서 못 찾은 사람</h3>
+    warnEl.innerHTML += `<div class="mt-note warn warn-box">
+      <h3>${MT_UI.icon('alert')} 엑셀에 있는데 PDF에서 못 찾은 사람</h3>
       <ul class="warn-list">${list}</ul>
       <div class="warn-hint">→ 보험 미가입이거나, 해당 PDF가 아직 업로드되지 않았을 수 있어요</div>
     </div>`;
@@ -566,15 +512,15 @@ function renderResults() {
         if (!isNaN(n)) groupPremium += n;
       }
     }
-    const codes = Object.keys(planMap).sort().map(p => `<span class="badge ${p}">${p}·${planMap[p]}</span>`).join('');
+    const codes = Object.keys(planMap).sort().map(p => `<span class="mt-badge plan ${p}">${p}·${planMap[p]}</span>`).join('');
     const rowsHtml = g.rows.map((r, i) => `
       <tr>
         <td class="no">${i + 1}</td>
-        <td class="name">${r.name}${r.fallback ? ' <span style="color:var(--text3);font-size:10px">※</span>' : ''}</td>
+        <td class="name">${r.name}${r.fallback ? ' <span style="color:var(--mt-text3);font-size:12px">※</span>' : ''}</td>
         <td class="bd">${r.birth}</td>
         <td class="dep">${r.department || ''}</td>
         <td class="prem">${r.premium ? '₩' + r.premium : '—'}</td>
-        <td class="code"><span class="badge ${r.plan}">${r.plan}</span></td>
+        <td class="code"><span class="mt-badge plan ${r.plan}">${r.plan}</span></td>
       </tr>`).join('');
     groupsEl.innerHTML += `
       <div class="group">
@@ -587,7 +533,7 @@ function renderResults() {
             <span class="group-amount">₩${groupPremium.toLocaleString()}</span>
           </div>
         </div>
-        <table>
+        <table class="mt-table">
           <thead><tr><th>No</th><th class="col-name">고객명</th><th>생년월일</th><th>출발일</th><th>인별보험료</th><th>코드</th></tr></thead>
           <tbody>${rowsHtml}</tbody>
         </table>
@@ -605,15 +551,15 @@ function renderResults() {
         if (!isNaN(n)) total += n;
       }
     }
-    const codes = Object.keys(planMap).sort().map(p => `<span class="badge ${p}">${p}·${planMap[p]}</span>`).join('');
+    const codes = Object.keys(planMap).sort().map(p => `<span class="mt-badge plan ${p}">${p}·${planMap[p]}</span>`).join('');
     const rowsHtml = state.onlyPdf.map((r, i) => `
       <tr>
         <td class="no">${i + 1}</td>
-        <td class="name">${r.name || '<span style="color:var(--text3)">(이름없음)</span>'}</td>
+        <td class="name">${r.name || '<span style="color:var(--mt-text3)">(이름없음)</span>'}</td>
         <td class="bd">${bd6ToBirth(r.bd6, r.gender)}</td>
-        <td class="dep" style="color:var(--text3)">—</td>
+        <td class="dep" style="color:var(--mt-text3)">—</td>
         <td class="prem">${r.premium ? '₩' + r.premium : '—'}</td>
-        <td class="code"><span class="badge ${r.plan}">${r.plan}</span></td>
+        <td class="code"><span class="mt-badge plan ${r.plan}">${r.plan}</span></td>
       </tr>`).join('');
     groupsEl.innerHTML += `
       <div class="group pdf-only">
@@ -626,7 +572,7 @@ function renderResults() {
             <span class="group-amount">₩${total.toLocaleString()}</span>
           </div>
         </div>
-        <table>
+        <table class="mt-table">
           <thead><tr><th>No</th><th class="col-name">이름</th><th>생년월일</th><th>출발일</th><th>인별보험료</th><th>코드</th></tr></thead>
           <tbody>${rowsHtml}</tbody>
         </table>
@@ -643,7 +589,7 @@ function renderDiag() {
   if (!el) return;
   const html = ['<div class="diag-content">'];
   if (state.pdfDiag.length === 0) {
-    html.push('<div style="color:var(--text3)">PDF 없음</div>');
+    html.push('<div style="color:var(--mt-text3)">PDF 없음</div>');
   } else {
     for (const d of state.pdfDiag) {
       const isWarn = d.rows.length === 0 || d.nameMissing > 0;
@@ -657,8 +603,8 @@ function renderDiag() {
         <div class="diag-pdf ${isWarn ? 'warn' : ''}">
           <div class="diag-pdf-name">${d.fileName}</div>
           <div class="diag-pdf-info">
-            <span class="diag-tag ${tagClass}">${tagLabel}</span>
-            추출 ${d.rows.length}명${d.nameMissing ? ` · <span style="color:var(--amber2)">이름 미추출 ${d.nameMissing}명</span>` : ''}
+            <span class="mt-badge ${tagClass}">${tagLabel}</span>
+            추출 ${d.rows.length}명${d.nameMissing ? ` · <span style="color:var(--mt-amber-dark)">이름 미추출 ${d.nameMissing}명</span>` : ''}
           </div>
           ${d.rows.length ? `<div class="diag-pdf-rows">${sample}${more}</div>` : ''}
         </div>`);
@@ -666,7 +612,7 @@ function renderDiag() {
   }
   const fallbacks = state.matched.filter(m => m.fallback);
   if (fallbacks.length) {
-    html.push(`<div style="margin-top:10px;padding:8px 12px;background:var(--surface2);border-radius:6px;font-size:11px;color:var(--text2)">
+    html.push(`<div style="margin-top:10px;padding:8px 12px;background:var(--mt-surface2);border-radius:8px;font-size:12px;color:var(--mt-text2)">
       ※ 생년월일만으로 fallback 매칭된 건: ${fallbacks.length}명
       (${fallbacks.map(f => f.name).join(', ')})
     </div>`);

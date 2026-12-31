@@ -5,42 +5,42 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>MERITTOUR · 일본 입국 안내 문안</title>
 <script src="../../shared/guard.js" data-section="resortinfo"></script>
+<script src="../../shared/ui.js"></script>
 <meta name="robots" content="noindex, nofollow" />
-<link rel="stylesheet" href="../../shared/core.css">
+<link rel="stylesheet" href="../../shared/core.css?v=2">
 <style>
 /* ── 일본 입국 안내 문안 고유 스타일 (색은 core.css 토큰) ── */
-.en-intro { font-size: 13px; color: var(--mt-text2); margin: 0 0 14px; line-height: 1.65; }
+.en-intro { font-size:13px; color: var(--mt-text2); margin: 0 0 14px; line-height: 1.65; }
 .en-intro a { color: var(--mt-accent); font-weight: 700; }
 .en-layout { display: grid; grid-template-columns: 230px minmax(0, 1fr); gap: 18px; align-items: start; }
 .en-side { position: sticky; top: 12px; display: flex; flex-direction: column; gap: 4px; max-height: calc(100vh - 24px); overflow: auto; }
-.en-region { font-size: 11px; font-weight: 700; color: var(--mt-text3); letter-spacing: .06em; margin: 10px 6px 2px; font-family: var(--mt-mono); }
+.en-region { font-size:12px; font-weight: 700; color: var(--mt-text3); letter-spacing: .06em; margin: 10px 6px 2px; font-family: var(--mt-mono); }
 .en-region:first-child { margin-top: 0; }
 .en-rs { display: flex; align-items: center; justify-content: space-between; gap: 8px; width: 100%; text-align: left;
-  background: var(--mt-surface); border: 1px solid var(--mt-border); border-radius: 8px; padding: 8px 10px; cursor: pointer; font: inherit; color: var(--mt-text); }
+  background: var(--mt-surface); border: 1px solid var(--mt-border); border-radius:8px; padding: 8px 10px; cursor: pointer; font: inherit; color: var(--mt-text); }
 .en-rs:hover { border-color: var(--mt-accent); }
-.en-rs.on { border-color: var(--mt-accent); background: var(--mt-accent-dim, #EEF1F5); font-weight: 600; }
-.en-rs .st { font-size: 10px; color: var(--mt-text3); font-family: var(--mt-mono); white-space: nowrap; }
+.en-rs.on { border-color: var(--mt-accent); background: var(--mt-accent-dim); font-weight: 600; }
+.en-rs .st { font-size:11px; color: var(--mt-text3); font-family: var(--mt-mono); white-space: nowrap; }
 .en-rs .st.has { color: var(--mt-green-dark); }
 .en-rs .st.na { color: var(--mt-text3); }
 .en-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin: 0 0 10px; }
-.en-head h2 { font-size: 18px; margin: 0; color: var(--mt-brand); }
-.en-meta { font-size: 11.5px; color: var(--mt-text3); font-family: var(--mt-mono); }
-.en-text { width: 100%; min-height: 360px; resize: vertical; font: inherit; font-size: 13.5px; line-height: 1.7; color: var(--mt-text);
-  background: var(--mt-surface); border: 1px solid var(--mt-border); border-radius: 10px; padding: 14px 16px; box-sizing: border-box; white-space: pre-wrap; }
+.en-head h2 { font-size:20px; margin: 0; color: var(--mt-brand); }
+.en-meta { font-size:12px; color: var(--mt-text3); font-family: var(--mt-mono); }
+.en-text { width: 100%; min-height: 360px; resize: vertical; font: inherit; font-size:14px; line-height: 1.7; color: var(--mt-text);
+  background: var(--mt-surface); border: 1px solid var(--mt-border); border-radius:12px; padding: 14px 16px; box-sizing: border-box; white-space: pre-wrap; }
 .en-text:focus { outline: none; border-color: var(--mt-accent); }
 .en-acts { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-top: 12px; }
 .en-acts .mt-btn { text-decoration: none; }
-.mt-btn.copied { color: var(--mt-green-dark); border-color: var(--mt-green-dark); background: var(--mt-green-dim); }
-.en-fields { margin: 0 0 12px; display: grid; grid-template-columns: 110px minmax(0, 1fr); gap: 4px 10px; font-size: 12.5px; }
-.en-fields dt { color: var(--mt-text3); font-family: var(--mt-mono); font-size: 11px; letter-spacing: .03em; padding-top: 2px; }
+.en-fields { margin: 0 0 12px; display: grid; grid-template-columns: 110px minmax(0, 1fr); gap: 4px 10px; font-size:13px; }
+.en-fields dt { color: var(--mt-text3); font-family: var(--mt-mono); font-size:12px; letter-spacing: .03em; padding-top: 2px; }
 .en-fields dd { margin: 0; color: var(--mt-text); }
-.en-fields dd.empty { color: var(--mt-amber, #B7791F); }
-.en-missing { background: var(--mt-amber-dim, #FFF8E6); border: 1px solid var(--mt-amber, #B7791F); border-left-width: 3px; border-radius: 0 10px 10px 0;
-  padding: 14px 16px; font-size: 13px; line-height: 1.7; color: var(--mt-text2); }
+.en-fields dd.empty { color: var(--mt-amber); }
+.en-missing { background: var(--mt-amber-dim); border: 1px solid var(--mt-amber); border-left-width: 3px; border-radius:0 12px 12px 0;
+  padding: 14px 16px; font-size:13px; line-height: 1.7; color: var(--mt-text2); }
 .en-missing b { color: var(--mt-text); }
 .en-missing a { color: var(--mt-accent); font-weight: 700; }
-.en-note { font-size: 12px; color: var(--mt-text3); margin-top: 12px; line-height: 1.65; }
-.en-footer { text-align: center; color: var(--mt-text3); font-size: 11px; margin-top: 44px; font-family: var(--mt-mono); letter-spacing: .06em; }
+.en-note { font-size:12px; color: var(--mt-text3); margin-top: 12px; line-height: 1.65; }
+.en-footer { text-align: center; color: var(--mt-text3); font-size:12px; margin-top: 44px; font-family: var(--mt-mono); letter-spacing: .06em; }
 @media (max-width: 760px) {
   .en-layout { grid-template-columns: 1fr; }
   .en-side { position: static; max-height: none; flex-direction: row; flex-wrap: wrap; }
@@ -61,7 +61,7 @@
     </div>
     <div class="mt-header-actions">
       <a class="mt-btn" href="../resortinfo/" title="숙소 정보를 입력·수정하는 화면">리조트 정보</a>
-      <a class="mt-btn mt-btn-ghost" href="../../sales/" title="영업 도구 홈">⌂ 홈</a>
+      <a class="mt-btn mt-btn-ghost" href="../../sales/" title="영업 도구 홈"><svg class="mt-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9v11a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V9"/><path d="M10 21v-6h4v6"/></svg> 홈</a>
     </div>
   </div>
 
@@ -88,7 +88,7 @@
   'use strict';
   var STORE = window.MT_STORE, MT = window.MT || {};
   var esc = MT.escHtml || function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
-  var toast = MT.showToast || function (m) { window.alert(m); };
+  var toast = MT.showToast || function (m) { MT_UI.notice(m); };
 
   /* ── 리조트 목록 — 리조트 정보 화면(tools/resortinfo)의 RESORTS 와 같아야 한다(「전 리조트 공통」만 뺀다).
         tests/resortinfo.test.mjs 가 두 목록을 비교한다. jp:false = 일본이 아니라 이 안내문의 대상이 아닌 곳. ── */
@@ -214,7 +214,7 @@
       main.innerHTML = html; return;
     }
     html += '<textarea class="en-text" id="enText" spellcheck="false" aria-label="손님께 보낼 안내문"></textarea>'
-          + '<div class="en-acts"><button type="button" class="mt-btn mt-btn-primary" id="btnCopy">📋 안내문 복사</button>'
+          + '<div class="en-acts"><button type="button" class="mt-btn mt-btn-primary" id="btnCopy">'+MT_UI.icon('copy')+' 안내문 복사</button>'
           + '<button type="button" class="mt-btn" id="btnReset" title="고친 글을 원래 문안으로 되돌립니다">원래 문안으로</button>'
           + '<a class="mt-btn mt-btn-ghost" href="../resortinfo/#' + esc(r.key) + '">리조트 정보에서 고치기 →</a></div>'
           + '<p class="en-note">앞부분(Visit Japan Web 안내)은 전 리조트 공통이고, 숙소 정보만 리조트별로 들어갑니다. 우편번호·전화가 비어 있으면 그 줄은 빠집니다.</p></div>';
@@ -240,9 +240,9 @@
     var done = function (ok) {
       if (!ok) { toast('복사에 실패했습니다. 글을 직접 선택해 복사해 주세요.'); return; }
       var orig = btn.innerHTML;
-      btn.classList.add('copied'); btn.innerHTML = '✓ 복사됨';
+      btn.classList.add('on'); btn.innerHTML = MT_UI.icon('check','mt-ic-sm')+' 복사됨';
       toast(name + ' 입국 안내문 복사 완료');
-      setTimeout(function () { btn.classList.remove('copied'); btn.innerHTML = orig; }, 1600);
+      setTimeout(function () { btn.classList.remove('on'); btn.innerHTML = orig; }, 1600);
     };
     var fallback = function () {
       try {
@@ -266,7 +266,7 @@
       renderSide();
       openResort(byKey(first) ? first : RESORTS[0].key);
     }).catch(function (e) {
-      document.getElementById('enMain').innerHTML = '<div class="mt-card"><p style="margin:0;color:var(--mt-red-dark)">' + esc(e && e.message ? e.message : '불러오지 못했습니다.') + '</p></div>';
+      document.getElementById('enMain').innerHTML = '<div class="mt-card"><p style="margin:0;color:var(--mt-amber-dark)">' + esc(e && e.message ? e.message : '불러오지 못했습니다.') + '</p></div>';
     });
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();

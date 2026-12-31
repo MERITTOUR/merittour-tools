@@ -29,7 +29,7 @@
      <script src="../../shared/guard.js" data-section="booking"></script>
    data-section 을 빼면 로그인·승인만 확인한다(예전 동작).
 
-   의존 스크립트(supabase-config.js·access.js)는 이 파일이 알아서 부른다.
+   의존 스크립트(supabase-config.js·access.js)는 이 파일이 알아서 부른다. 아이콘·확인 창(ui.js)도 같다.
    페이지마다 세 줄을 맞춰 넣게 하면 어느 한 장에서 순서가 틀어져도
    조용히 안 막힌다 — 한 줄로 끝나야 빠뜨릴 자리가 없다.
 
@@ -74,8 +74,14 @@
   (document.head || document.documentElement).appendChild(hide);
 
   function reveal() {
-    var s = document.getElementById('mt-guard-hide');
-    if (s) s.remove();
+    ['mt-guard-hide', 'mt-guard-css'].forEach(function (id) { var s = document.getElementById(id); if (s) s.remove(); });
+  }
+  /* 안내 카드도 공통 부품(core.css)으로 그린다. 그 파일을 안 쓰는 화면(간편 예약 시안)에서는 카드가 떠 있는 동안만 부른다. */
+  function ensureCss() {
+    if (document.querySelector('link[href*="shared/core.css"]')) return;
+    var l = document.createElement('link');
+    l.id = 'mt-guard-css'; l.rel = 'stylesheet'; l.href = SHARED + 'core.css?v=2';
+    (document.head || document.documentElement).appendChild(l);
   }
 
   function escHtml(s) {
@@ -91,6 +97,7 @@
 
   /* ── 안내 카드 (게이트와 같은 모양을 유지한다) ────────────────── */
   function card(title, bodyHtml, buttons) {
+    ensureCss();
     whenBody(function () {
       var old = document.getElementById('mt-guard');
       if (old) old.remove();
@@ -101,25 +108,18 @@
       wrap.innerHTML = [
         '<style>',
         '#mt-guard{position:fixed;inset:0;z-index:2147483647;display:flex;',
-        'align-items:center;justify-content:center;padding:24px;background:#F7F8FA;',
-        "font-family:'Pretendard Variable',Pretendard,-apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo','Malgun Gothic',sans-serif;}",
+        'align-items:center;justify-content:center;padding:24px;background:var(--mt-bg);font-family:var(--mt-sans);}',
         '#mt-guard *{box-sizing:border-box;}',
-        '#mt-guard .g-card{width:100%;max-width:380px;background:#fff;border:1px solid #E3E5EA;',
-        'border-radius:12px;box-shadow:0 8px 28px rgba(26,35,50,.12);padding:36px 32px 30px;text-align:center;}',
+        '#mt-guard .g-card{width:100%;max-width:380px;background:var(--mt-surface);border:1px solid var(--mt-border);',
+        'border-radius:var(--mt-radius-lg);box-shadow:var(--mt-shadow-lg);padding:36px 32px 30px;text-align:center;}',
         '#mt-guard .logo{height:24px;width:auto;display:block;margin:0 auto 8px;}',
-        '#mt-guard .g-sub{font-size:11px;color:#97A0AE;letter-spacing:.08em;',
-        "font-family:'JetBrains Mono',monospace;margin-bottom:24px;}",
-        '#mt-guard h2{margin:0 0 10px;font-size:16px;font-weight:700;color:#353C48;}',
-        '#mt-guard p{margin:0;font-size:13px;color:#5A6472;line-height:1.7;}',
-        '#mt-guard p b{color:#353C48;}',
+        '#mt-guard .g-sub{font-size:12px;color:var(--mt-text3);letter-spacing:.08em;margin-bottom:24px;}',
+        '#mt-guard h2{margin:0 0 10px;font-size:16px;font-weight:700;color:var(--mt-brand);}',
+        '#mt-guard p{margin:0;font-size:13px;color:var(--mt-text2);line-height:1.7;}',
+        '#mt-guard p b{color:var(--mt-brand);}',
         '#mt-guard .g-btns{margin-top:20px;display:flex;flex-direction:column;gap:8px;}',
-        '#mt-guard button{width:100%;font-size:15px;font-weight:700;font-family:inherit;',
-        'padding:13px;border:1px solid #E3E5EA;border-radius:8px;cursor:pointer;',
-        'background:#fff;color:#5A6472;transition:background-color .15s;}',
-        '#mt-guard button.pri{background:#353C48;color:#fff;border-color:#353C48;}',
-        '#mt-guard button.pri:hover{background:#2A2F39;}',
-        '#mt-guard button:not(.pri):hover{background:#F2F5F9;}',
-        '#mt-guard .foot{margin-top:22px;font-size:11px;color:#97A0AE;line-height:1.6;}',
+        '#mt-guard .mt-btn{width:100%;font-size:14px;font-weight:600;padding:12px;}',
+        '#mt-guard .foot{margin-top:22px;font-size:12px;color:var(--mt-text3);line-height:1.6;}',
         '</style>',
         '<div class="g-card">',
         '  ' + LOGO_SVG,
@@ -136,7 +136,7 @@
         var el = document.createElement('button');
         el.type = 'button';
         el.textContent = b.label;
-        if (b.primary) el.className = 'pri';
+        el.className = 'mt-btn' + (b.primary ? ' mt-btn-primary' : '');
         el.addEventListener('click', b.fn);
         box.appendChild(el);
       });
@@ -179,21 +179,14 @@
       badge = document.createElement('button');
       badge.id = 'mtUserBadge';
       badge.type = 'button';
-      badge.style.cssText =
-        'display:inline-flex;align-items:center;gap:6px;padding:6px 13px;' +
-        'background:#fff;border:1px solid #E3E5EA;border-radius:24px;' +
-        'font-size:12.5px;color:#5A6472;cursor:pointer;font-family:inherit;' +
-        'transition:border-color .15s,color .15s;';
+      badge.className = 'mt-btn mt-btn-sm';
       badge.setAttribute('aria-haspopup', 'menu');
       badge.setAttribute('aria-expanded', 'false');
-      badge.onmouseenter = function () { badge.style.borderColor = '#353C48'; badge.style.color = '#353C48'; };
-      badge.onmouseleave = function () { badge.style.borderColor = '#E3E5EA'; badge.style.color = '#5A6472'; };
       badge.addEventListener('click', function (e) { e.stopPropagation(); toggleMenu(badge); });
       actions.insertBefore(badge, actions.firstChild);
     }
     badge.title = CURRENT ? (CURRENT.email || '') : '';
-    badge.innerHTML = '<span style="font-weight:700;color:#353C48">' + escHtml(name) + '</span> 님'
-      + ' <span style="opacity:.5;font-size:10px">▾</span>';
+    badge.innerHTML = '<b>' + escHtml(name) + '</b> 님' + window.MT_UI.icon('chevron-down', 'mt-ic-sm');
   }
 
   var MENU_ID = 'mt-user-menu';
@@ -216,26 +209,25 @@
     m.id = MENU_ID;
     m.setAttribute('role', 'menu');
     m.style.cssText =
-      'position:fixed;z-index:2147483645;min-width:200px;background:#fff;' +
-      'border:1px solid #E3E5EA;border-radius:10px;padding:5px;' +
-      'box-shadow:0 8px 24px rgba(26,35,50,.16);' +
-      "font-family:'Pretendard Variable',Pretendard,-apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo','Malgun Gothic',sans-serif;" +
+      'position:fixed;z-index:2147483645;min-width:200px;background:var(--mt-surface);' +
+      'border:1px solid var(--mt-border);border-radius:var(--mt-radius-lg);padding:5px;' +
+      'box-shadow:var(--mt-shadow-lg);font-family:var(--mt-sans);' +
       'top:' + Math.round(r.bottom + 6) + 'px;' +
       'left:' + Math.round(Math.max(8, Math.min(r.right - 200, window.innerWidth - 208))) + 'px;';
 
     /* 누구로 로그인했는지 먼저 적는다. 공용 PC 에서 앞사람 계정으로
        남아 있는 것을 알아채는 자리가 여기밖에 없다. */
     var who = document.createElement('div');
-    who.style.cssText = 'padding:9px 12px 10px;border-bottom:1px solid #EEF0F3;margin-bottom:4px;';
+    who.style.cssText = 'padding:9px 12px 10px;border-bottom:1px solid var(--mt-border);margin-bottom:4px;';
     who.innerHTML =
-      '<div style="font-size:12.5px;font-weight:700;color:#353C48">' + escHtml(displayName(CURRENT)) + '</div>'
-      + '<div style="font-size:11px;color:#97A0AE;margin-top:2px;word-break:break-all">'
+      '<div style="font-size:13px;font-weight:700;color:var(--mt-brand)">' + escHtml(displayName(CURRENT)) + '</div>'
+      + '<div style="font-size:12px;color:var(--mt-text3);margin-top:2px;word-break:break-all">'
       + escHtml((CURRENT && CURRENT.email) || '') + '</div>'
-      + '<div style="font-size:11px;color:#5A6472;margin-top:4px">권한 · '
+      + '<div style="font-size:12px;color:var(--mt-text2);margin-top:4px">권한 · '
       + escHtml(ROLE_KO[CURRENT && CURRENT.role] || (CURRENT && CURRENT.role) || '') + '</div>';
     m.appendChild(who);
 
-    /* 메뉴 한 줄 만들기 — 로그아웃만 빨간색이다. */
+    /* 메뉴 한 줄 만들기 — 둘째 값은 끝내는 줄(로그아웃)이라는 표시다. 빨강은 미수·기한 초과에만 쓰므로 흐린 회색으로 구분한다. */
     function item(text, danger, fn) {
       var b = document.createElement('button');
       b.type = 'button';
@@ -243,9 +235,9 @@
       b.textContent = text;
       b.style.cssText =
         'display:block;width:100%;text-align:left;padding:9px 12px;border:none;' +
-        'background:none;border-radius:7px;font-size:13.5px;font-weight:600;' +
-        'font-family:inherit;cursor:pointer;color:' + (danger ? '#C0392B' : '#353C48') + ';';
-      b.onmouseenter = function () { b.style.background = '#F2F5F9'; };
+        'background:none;border-radius:var(--mt-radius);font-size:13px;font-weight:600;' +
+        'font-family:inherit;cursor:pointer;color:' + (danger ? 'var(--mt-text2)' : 'var(--mt-brand)') + ';';
+      b.onmouseenter = function () { b.style.background = 'var(--mt-surface2)'; };
       b.onmouseleave = function () { b.style.background = 'none'; };
       b.addEventListener('click', function (e) { e.stopPropagation(); closeMenu(); fn(); });
       m.appendChild(b);
@@ -271,27 +263,29 @@
   /* 비밀번호 변경 — 로그인된 세션 토큰으로 바로 바꾼다(메일 왕복이 없다).
      규칙은 로그인 화면과 같은 MT_AUTH.passwordCheck 하나를 쓴다. 두 군데서
      따로 판정하면 여기서는 되는 비밀번호가 저기서는 안 되는 일이 생긴다. */
-  function changePassword() {
-    var A = window.MT_AUTH;
-    if (!A || typeof A.setPassword !== 'function') { window.alert('비밀번호 변경을 쓸 수 없습니다.'); return; }
-    var pw = window.prompt('새 비밀번호를 입력해 주세요.\n(8자 이상 · 영문과 숫자를 섞어 주세요. 특수문자를 넣으시면 더 안전합니다)');
+  async function changePassword() {
+    var A = window.MT_AUTH, UI = window.MT_UI;
+    if (!A || typeof A.setPassword !== 'function') { window.MT_UI.notice('비밀번호 변경을 쓸 수 없습니다.'); return; }
+    var pw = await UI.prompt('새 비밀번호를 입력해 주세요.\n8자 이상 · 영문과 숫자를 섞어 주세요. 특수문자를 넣으시면 더 안전합니다.', '', { type: 'password' });
     if (pw === null) return;                       // 취소
     // passwordCheck 는 사유를 reason 에 담아 준다(로그인 화면과 같은 판정).
     var chk = A.passwordCheck ? A.passwordCheck(pw) : { ok: String(pw).length >= 8, reason: '8자 이상으로 정해 주세요.' };
-    if (!chk.ok) { window.alert(chk.reason || '비밀번호가 규칙에 맞지 않습니다.'); return; }
-    if (window.prompt('확인을 위해 한 번 더 입력해 주세요.') !== pw) {
-      window.alert('두 번 입력하신 비밀번호가 다릅니다. 다시 해 주세요.');
+    if (!chk.ok) { UI.notice(chk.reason || '비밀번호가 규칙에 맞지 않습니다.'); return; }
+    var again = await UI.prompt('확인을 위해 한 번 더 입력해 주세요.', '', { type: 'password' });
+    if (again === null) return;
+    if (again !== pw) {
+      UI.notice('두 번 입력하신 비밀번호가 다릅니다. 다시 해 주세요.');
       return;
     }
     A.setPassword(pw).then(function () {
-      window.alert('비밀번호를 바꿨습니다. 다음 로그인부터 새 비밀번호를 쓰시면 됩니다.');
+      UI.notice('비밀번호를 바꿨습니다. 다음 로그인부터 새 비밀번호를 쓰시면 됩니다.');
     }).catch(function (e) {
-      window.alert((e && e.message) ? e.message : '비밀번호를 바꾸지 못했습니다.');
+      UI.notice((e && e.message) ? e.message : '비밀번호를 바꾸지 못했습니다.');
     });
   }
 
-  function doLogout() {
-    if (!window.confirm('로그아웃하시겠습니까?')) return;
+  async function doLogout() {
+    if (window.MT_UI && !await window.MT_UI.confirm('로그아웃하시겠습니까?', { ok: '로그아웃' })) return;
     var done = function () { location.replace(LOGIN); };
     if (window.MT_AUTH && typeof window.MT_AUTH.logout === 'function') {
       window.MT_AUTH.logout().catch(function () {}).then(done);
@@ -380,6 +374,7 @@
 
   need('MT_SB', 'supabase-config.js')
     .then(function () { return need('MT_AUTH', 'access.js'); })
+    .then(function () { return need('MT_UI', 'ui.js'); })      // 아이콘 · 토스트 · 확인 창
     .then(function () {
       if (!window.MT_AUTH || !window.MT_AUTH.configured || !window.MT_AUTH.configured()) {
         /* 설정이 없으면 확인할 방법이 없다. 열어 주는 쪽으로 기울지 않는다. */

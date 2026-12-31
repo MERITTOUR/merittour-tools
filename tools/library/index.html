@@ -5,47 +5,38 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>MERITTOUR · 가입 서류 자료실</title>
 <script src="../../shared/guard.js" data-section="library"></script>
-<link rel="stylesheet" href="../../shared/core.css">
+<script src="../../shared/ui.js"></script>
+<link rel="stylesheet" href="../../shared/core.css?v=2">
 <meta name="robots" content="noindex, nofollow" />
 <style>
-* { box-sizing: border-box; margin: 0; padding: 0; }
-html, body { font-family: var(--mt-sans); background: var(--mt-bg); color: var(--mt-text); font-size: 14px; line-height: 1.55; min-height: 100vh; }
+.note-bar { margin: 4px 0 20px; }
 .container { max-width: 980px; margin: 0 auto; padding: 32px 24px 80px; }
 
 /* 헤더 */
 .header { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding-bottom: 24px; margin-bottom: 24px; border-bottom: 1px solid var(--mt-border); }
 .brand-wrap { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
 .brand-logo { height: 28px; width: auto; display: block; }
-.brand-fallback { font-size: 20px; font-weight: 800; color: var(--mt-brand); letter-spacing: -0.02em; }
-.brand-sub { font-size: 11px; color: var(--mt-text3); font-family: var(--mt-mono); letter-spacing: 0.08em; }
-.dept-badge { font-size: 11px; font-weight: 700; font-family: var(--mt-mono); background: var(--mt-accent-dim); color: var(--mt-accent); border: 1px solid var(--mt-border2); padding: 3px 10px; border-radius: 20px; letter-spacing: 0.08em; }
-.ghost-btn { background: transparent; border: 1px solid var(--mt-border); color: var(--mt-text2); padding: 6px 12px; border-radius: 6px; font-size: 12px; cursor: pointer; font-family: var(--mt-sans); text-decoration: none; display: inline-flex; align-items: center; gap: 5px; transition: all .15s; }
-.ghost-btn:hover { border-color: var(--mt-accent); color: var(--mt-accent); }
+.brand-fallback { font-size:20px; font-weight: 800; color: var(--mt-brand); letter-spacing: -0.02em; }
+.brand-sub { font-size:12px; color: var(--mt-text3); font-family: var(--mt-mono); letter-spacing: 0.08em; }
 
 /* 페이지 타이틀 */
-.page-title { font-size: 22px; font-weight: 800; color: var(--mt-brand); letter-spacing: -0.02em; }
-.page-desc { font-size: 13px; color: var(--mt-text2); margin-top: 6px; line-height: 1.7; }
+.page-title { font-size:20px; font-weight: 800; color: var(--mt-brand); letter-spacing: -0.02em; }
+.page-desc { font-size:13px; color: var(--mt-text2); margin-top: 6px; line-height: 1.7; }
 .page-desc strong { color: var(--mt-text); font-weight: 700; }
 
 /* 섹션 라벨 */
-.section-title { font-size: 11px; font-weight: 700; color: var(--mt-text2); text-transform: uppercase; letter-spacing: 0.12em; margin: 30px 0 14px; display: flex; align-items: center; gap: 10px; }
-.section-title::before { content: ''; width: 3px; height: 13px; background: var(--mt-accent); border-radius: 2px; display: block; }
 
 /* 상품 카드 */
 .doc-card { background: var(--mt-surface); border: 1px solid var(--mt-border); border-left: 3px solid var(--mt-accent); border-radius: var(--mt-radius-lg); padding: 20px 22px; box-shadow: var(--mt-shadow); margin-bottom: 16px; }
 .doc-card.longstay { border-left-color: var(--mt-point); }
 .doc-card.transfer { border-left-color: var(--mt-green-dark); }
 .doc-card-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 4px; }
-.doc-card-name { font-size: 17px; font-weight: 800; color: var(--mt-brand); letter-spacing: -0.01em; }
-.doc-card-name .en { font-size: 11px; font-weight: 600; color: var(--mt-text3); font-family: var(--mt-mono); margin-left: 7px; letter-spacing: 0.02em; }
+.doc-card-name { font-size:16px; font-weight: 800; color: var(--mt-brand); letter-spacing: -0.01em; }
+.doc-card-name .en { font-size:12px; font-weight: 600; color: var(--mt-text3); font-family: var(--mt-mono); margin-left: 7px; letter-spacing: 0.02em; }
 .doc-tags { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
-.tag { font-size: 10.5px; padding: 2px 9px; border-radius: 20px; font-weight: 700; letter-spacing: 0.02em; border: 1px solid; white-space: nowrap; }
-.tag-money { background: var(--mt-accent-dim); color: var(--mt-accent); border-color: var(--mt-border2); }
-.tag-target { background: var(--mt-green-dim); color: var(--mt-green-dark); border-color: #B7E4C0; }
-.tag-target.corp { background: var(--mt-point-dim); color: var(--mt-point2); border-color: #DCDCC2; }
 
 /* 요약 라인 */
-.doc-summary { font-size: 12.5px; color: var(--mt-text2); margin: 8px 0 16px; line-height: 1.7; padding: 10px 14px; background: var(--mt-surface2); border-radius: var(--mt-radius); }
+.doc-summary { font-size:13px; color: var(--mt-text2); margin: 8px 0 16px; line-height: 1.7; padding: 10px 14px; background: var(--mt-surface2); border-radius: var(--mt-radius); }
 .doc-summary strong { color: var(--mt-text); font-weight: 700; }
 
 /* 다운로드 버튼 */
@@ -55,23 +46,23 @@ html, body { font-family: var(--mt-sans); background: var(--mt-bg); color: var(-
 .dl-btn.primary:hover { background: var(--mt-accent2); }
 .dl-btn.outline { background: var(--mt-surface); border-color: var(--mt-border2); color: var(--mt-text); }
 .dl-btn.outline:hover { border-color: var(--mt-accent); color: var(--mt-accent); background: var(--mt-accent-dim); }
-.dl-ico { font-size: 19px; line-height: 1; }
+.dl-ico { font-size:20px; line-height: 1; }
 .dl-body { display: flex; flex-direction: column; gap: 1px; }
-.dl-label { font-size: 13.5px; font-weight: 700; }
-.dl-sub { font-size: 11px; opacity: 0.8; }
+.dl-label { font-size:14px; font-weight: 700; }
+.dl-sub { font-size:12px; opacity: 0.8; }
 .dl-btn.broken { opacity: 0.55; cursor: not-allowed; }
 
 /* 보내실 때 문안 — 카카오톡 · 메일 (문안은 아래 MSG 한 곳에서만 관리) */
 .msg-row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin: -8px 0 18px; }
-.msg-row .msg-lab { font-size: 11px; font-weight: 800; color: var(--mt-text3); letter-spacing: 0.06em; }
-.msg-btn { display: inline-flex; align-items: center; gap: 6px; padding: 7px 13px; border-radius: 20px; border: 1px dashed var(--mt-border2); background: var(--mt-surface); color: var(--mt-text2); font-size: 12px; font-weight: 700; cursor: pointer; font-family: inherit; transition: all .15s; }
+.msg-row .msg-lab { font-size:12px; font-weight: 800; color: var(--mt-text3); letter-spacing: 0.06em; }
+.msg-btn { display: inline-flex; align-items: center; gap: 6px; padding: 7px 13px; border-radius:999px; border: 1px dashed var(--mt-border2); background: var(--mt-surface); color: var(--mt-text2); font-size:12px; font-weight: 700; cursor: pointer; font-family: inherit; transition: all .15s; }
 .msg-btn:hover { border-style: solid; border-color: var(--mt-accent); color: var(--mt-accent); background: var(--mt-accent-dim); }
 .nm-block .msg-row { margin: 10px 0 0; }
 
 /* 비회원용 서브블록 */
 .nm-block { margin: -2px 0 18px; padding: 13px 15px; background: var(--mt-surface2); border-left: 3px solid var(--mt-point); border-radius: var(--mt-radius); }
-.nm-label { font-size: 12.5px; font-weight: 800; color: var(--mt-brand); margin-bottom: 6px; display: flex; align-items: center; gap: 6px; }
-.nm-desc { font-size: 11.8px; color: var(--mt-text2); line-height: 1.65; margin-bottom: 11px; }
+.nm-label { font-size:13px; font-weight: 800; color: var(--mt-brand); margin-bottom: 6px; display: flex; align-items: center; gap: 6px; }
+.nm-desc { font-size:12px; color: var(--mt-text2); line-height: 1.65; margin-bottom: 11px; }
 .nm-desc b { color: var(--mt-text); font-weight: 700; }
 .nm-dl { display: flex; }
 .nm-block .dl-btn { flex: 0 1 360px; }
@@ -79,37 +70,34 @@ html, body { font-family: var(--mt-sans); background: var(--mt-bg); color: var(-
 /* 체크리스트 그리드 */
 .req-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
 @media (max-width: 680px){ .req-grid { grid-template-columns: 1fr; } .container{padding:24px 16px 64px;} }
-.req-block-label { font-size: 11px; font-weight: 800; color: var(--mt-text2); letter-spacing: 0.06em; text-transform: uppercase; margin-bottom: 9px; padding-bottom: 6px; border-bottom: 1px solid var(--mt-border); }
+.req-block-label { font-size:12px; font-weight: 800; color: var(--mt-text2); letter-spacing: 0.06em; text-transform: uppercase; margin-bottom: 9px; padding-bottom: 6px; border-bottom: 1px solid var(--mt-border); }
 .req-list { list-style: none; }
-.req-list li { font-size: 12.5px; color: var(--mt-text); padding: 5px 0 5px 20px; position: relative; line-height: 1.55; }
-.req-list li::before { content: ''; position: absolute; left: 4px; top: 11px; width: 6px; height: 6px; border-radius: 2px; background: var(--mt-accent); }
+.req-list li { font-size:13px; color: var(--mt-text); padding: 5px 0 5px 20px; position: relative; line-height: 1.55; }
+.req-list li::before { content: ''; position: absolute; left: 4px; top: 11px; width: 6px; height: 6px; border-radius:2px; background: var(--mt-accent); }
 .req-list li.attach::before { background: var(--mt-text3); border-radius: 50%; }
-.req-list li .seal { color: var(--mt-red); font-weight: 700; }
-.req-list li .note { display: block; color: var(--mt-text3); font-size: 11px; margin-top: 1px; }
+.req-list li .seal { color: var(--mt-point2); font-weight: 700; }
+.req-list li .note { display: block; color: var(--mt-text3); font-size:12px; margin-top: 1px; }
 
 /* 공통 안내 박스 */
 .common-box { background: var(--mt-surface); border: 1px solid var(--mt-border); border-radius: var(--mt-radius-lg); padding: 20px 22px; box-shadow: var(--mt-shadow); margin-top: 8px; }
 .common-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px 24px; }
 @media (max-width: 680px){ .common-grid { grid-template-columns: 1fr; } }
-.common-item-label { font-size: 11px; font-weight: 800; color: var(--mt-text2); letter-spacing: 0.04em; margin-bottom: 5px; }
-.common-item-body { font-size: 12.5px; color: var(--mt-text); line-height: 1.7; }
-.common-item-body .mono { font-family: var(--mt-mono); font-size: 12px; }
-.common-item-body .muted { color: var(--mt-text3); font-size: 11.5px; }
+.common-item-label { font-size:12px; font-weight: 800; color: var(--mt-text2); letter-spacing: 0.04em; margin-bottom: 5px; }
+.common-item-body { font-size:13px; color: var(--mt-text); line-height: 1.7; }
+.common-item-body .mono { font-family: var(--mt-mono); font-size:12px; }
+.common-item-body .muted { color: var(--mt-text3); font-size:12px; }
 
 /* 안내 주석 */
-.note-bar { font-size: 12px; color: var(--mt-text2); background: var(--mt-amber-dim); border-left: 3px solid var(--mt-amber); border-radius: 6px; padding: 11px 14px; margin: 4px 0 22px; line-height: 1.7; }
-.note-bar strong { color: var(--mt-amber-dark); }
+
 .archive-link { display:flex; align-items:center; gap:14px; background: var(--mt-surface); border:1px solid var(--mt-border2); border-radius: var(--mt-radius-lg); padding: 14px 18px; margin: 0 0 8px; text-decoration:none; transition: all .15s; box-shadow: var(--mt-shadow); }
 .archive-link:hover { border-color: var(--mt-accent); background: var(--mt-accent-dim); }
 .archive-ico { display:flex; align-items:center; color: var(--mt-accent); }
 .archive-body { display:flex; flex-direction:column; gap:2px; flex:1; }
-.archive-label { font-size: 14px; font-weight: 800; color: var(--mt-brand); }
-.archive-sub { font-size: 11.5px; color: var(--mt-text2); }
-.archive-arrow { font-size: 18px; color: var(--mt-text3); font-weight: 700; }
+.archive-label { font-size:14px; font-weight: 800; color: var(--mt-brand); }
+.archive-sub { font-size:12px; color: var(--mt-text2); }
+.archive-arrow { font-size:20px; color: var(--mt-text3); font-weight: 700; }
 .archive-link:hover .archive-arrow { color: var(--mt-accent); }
-.footer-tip { text-align: center; color: var(--mt-text3); font-size: 11px; margin-top: 44px; font-family: var(--mt-mono); letter-spacing: 0.06em; }
-.toast { position: fixed; left: 50%; bottom: 28px; transform: translateX(-50%) translateY(20px); background: var(--mt-brand2); color: #fff; padding: 11px 20px; border-radius: 24px; font-size: 13px; opacity: 0; pointer-events: none; transition: all .2s; z-index: 100; }
-.toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+.footer-tip { text-align: center; color: var(--mt-text3); font-size:12px; margin-top: 44px; font-family: var(--mt-mono); letter-spacing: 0.06em; }
 </style>
 </head>
 <body>
@@ -122,9 +110,9 @@ html, body { font-family: var(--mt-sans); background: var(--mt-bg); color: var(-
            onerror="this.style.display='none';document.getElementById('brandFallback').style.display='block';">
       <span class="brand-fallback" id="brandFallback" style="display:none">MERITTOUR</span></a>
       <span class="brand-sub">INTERNAL TOOLS</span>
-      <span class="dept-badge">자료실</span>
+      <span class="mt-dept-badge">자료실</span>
     </div>
-    <a class="ghost-btn" href="../../sales/">⌂ 홈</a>
+    <a class="mt-btn mt-btn-sm" href="../../sales/"><svg class="mt-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9v11a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V9"/><path d="M10 21v-6h4v6"/></svg> 홈</a>
   </div>
 
   <!-- 타이틀 -->
@@ -136,7 +124,7 @@ html, body { font-family: var(--mt-sans); background: var(--mt-bg); color: var(-
     보내실 때는 카드마다 있는 <strong>「카카오톡 문안」·「메일 문안」</strong>을 복사해 쓰세요 — 누가 보내도 같은 안내가 나갑니다.
   </p>
 
-  <div class="note-bar">
+  <div class="mt-note note-bar">
     <strong>내부용 자료입니다.</strong> 양식·약관 버전은 <span class="mono">v1.6</span> 기준이며, 외화송금신청서는 KB국민은행 <span class="mono">26.01 개정</span> 양식입니다.
     명의개서 서류는 <span class="mono">v1.0</span>(2026-09) 입니다.
     버전이 바뀌면 <span class="mono">tools/library/</span> 폴더의 PDF만 교체하시면 됩니다.
@@ -152,14 +140,14 @@ html, body { font-family: var(--mt-sans); background: var(--mt-bg); color: var(-
   </a>
 
   <!-- ============ EWRC II 회원권 ============ -->
-  <div class="section-title">EWRC II 회원권</div>
+  <div class="mt-section-title">EWRC II 회원권</div>
 
   <div class="doc-card" id="card-ewrc2">
     <div class="doc-card-head">
       <div class="doc-card-name">EWRC II 회원권 <span class="en">Enjoy World Resort Club II</span></div>
       <div class="doc-tags">
-        <span class="tag tag-money">입회금 700만원 · 소멸성</span>
-        <span class="tag tag-target">개인 · 일반</span>
+        <span class="mt-badge">입회금 700만원 · 소멸성</span>
+        <span class="mt-badge line">개인 · 일반</span>
       </div>
     </div>
     <div class="doc-summary">
@@ -192,15 +180,15 @@ html, body { font-family: var(--mt-sans); background: var(--mt-bg); color: var(-
   </div>
 
   <!-- ============ 장기숙박형 숙소 ============ -->
-  <div class="section-title">장기숙박형 숙소 (쿠쥬 프라이빗 타운)</div>
+  <div class="mt-section-title">장기숙박형 숙소 (쿠쥬 프라이빗 타운)</div>
 
   <!-- 개인 -->
   <div class="doc-card longstay" id="card-longstay-ind">
     <div class="doc-card-head">
       <div class="doc-card-name">장기숙박형 숙소 — 개인 <span class="en">Long-stay · Individual</span></div>
       <div class="doc-tags">
-        <span class="tag tag-money">예탁보증금 5,000만원 · 반환형</span>
-        <span class="tag tag-target">EWRC·다이아·골드 회원</span>
+        <span class="mt-badge">예탁보증금 5,000만원 · 반환형</span>
+        <span class="mt-badge line">EWRC·다이아·골드 회원</span>
       </div>
     </div>
     <div class="doc-summary">
@@ -210,10 +198,10 @@ html, body { font-family: var(--mt-sans); background: var(--mt-bg); color: var(-
     <div class="dl-row" data-pair="longstay_individual"></div>
     <div class="msg-row" data-msg="longstay_individual"></div>
     <div class="nm-block">
-      <div class="nm-label">📋 비회원용 — EWRC Ⅱ 미가입 고객</div>
+      <div class="nm-label"><svg class="mt-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/></svg> 비회원용 — EWRC Ⅱ 미가입 고객</div>
       <div class="nm-desc">기존 회원(EWRC·다이아·골드)이 아닌 고객은 <b>EWRC Ⅱ 입회신청서가 포함된 비회원용 계약서</b>를 사용하세요. 가입 시 EWRC Ⅱ 회원 자격이 부여되며, <b>연 쿠폰(15만엔)은 EWRC Ⅱ 회원권으로 갈음</b>됩니다(입회금 700만원 면제). 계약서에 '쿠폰 지급' 문구가 없어 분쟁 소지가 없습니다.</div>
       <div class="nm-dl"><a class="dl-btn primary" href="longstay_individual_nonmember_forms.pdf" target="_blank" rel="noopener">
-        <span class="dl-ico">📄</span>
+        <span class="dl-ico"><svg class="mt-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h8l5 5v13H6z"/><path d="M14 3v5h5M9 13h7M9 17h5"/></svg></span>
         <span class="dl-body"><span class="dl-label">비회원용 계약서 받기</span><span class="dl-sub">계약서·EWRC Ⅱ 입회신청서·위임장·동의서·송금신청서</span></span>
       </a></div>
       <div class="msg-row" data-msg="nonmember_individual"></div>
@@ -244,8 +232,8 @@ html, body { font-family: var(--mt-sans); background: var(--mt-bg); color: var(-
     <div class="doc-card-head">
       <div class="doc-card-name">장기숙박형 숙소 — 법인 <span class="en">Long-stay · Corporate</span></div>
       <div class="doc-tags">
-        <span class="tag tag-money">예탁보증금 5,000만원 · 반환형</span>
-        <span class="tag tag-target corp">법인 회원</span>
+        <span class="mt-badge">예탁보증금 5,000만원 · 반환형</span>
+        <span class="mt-badge line point">법인 회원</span>
       </div>
     </div>
     <div class="doc-summary">
@@ -255,10 +243,10 @@ html, body { font-family: var(--mt-sans); background: var(--mt-bg); color: var(-
     <div class="dl-row" data-pair="longstay_corporate"></div>
     <div class="msg-row" data-msg="longstay_corporate"></div>
     <div class="nm-block">
-      <div class="nm-label">📋 비회원용 — EWRC Ⅱ 미가입 법인</div>
+      <div class="nm-label"><svg class="mt-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/></svg> 비회원용 — EWRC Ⅱ 미가입 법인</div>
       <div class="nm-desc">기존 회원(EWRC·다이아·골드)이 아닌 법인은 <b>EWRC Ⅱ 입회신청서가 포함된 비회원용 계약서</b>를 사용하세요. 가입 시 EWRC Ⅱ 회원 자격이 부여되며, <b>연 쿠폰(15만엔)은 EWRC Ⅱ 회원권으로 갈음</b>됩니다(입회금 700만원 면제). 계약서에 '쿠폰 지급' 문구가 없어 분쟁 소지가 없습니다.</div>
       <div class="nm-dl"><a class="dl-btn primary" href="longstay_corporate_nonmember_forms.pdf" target="_blank" rel="noopener">
-        <span class="dl-ico">📄</span>
+        <span class="dl-ico"><svg class="mt-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h8l5 5v13H6z"/><path d="M14 3v5h5M9 13h7M9 17h5"/></svg></span>
         <span class="dl-body"><span class="dl-label">비회원용 계약서 받기 (법인)</span><span class="dl-sub">계약서·EWRC Ⅱ 입회신청서·위임장·동의서·송금신청서</span></span>
       </a></div>
       <div class="msg-row" data-msg="nonmember_corporate"></div>
@@ -286,14 +274,14 @@ html, body { font-family: var(--mt-sans); background: var(--mt-bg); color: var(-
   </div>
 
   <!-- ============ 회원권 명의개서 ============ -->
-  <div class="section-title">회원권 명의개서</div>
+  <div class="mt-section-title">회원권 명의개서</div>
 
   <div class="doc-card transfer" id="card-transfer">
     <div class="doc-card-head">
       <div class="doc-card-name">회원권 명의개서 <span class="en">Membership Transfer · v1.0</span></div>
       <div class="doc-tags">
-        <span class="tag tag-money">수수료 330,000원 · 부가세 포함</span>
-        <span class="tag tag-target">개인 → 개인 · 법인 → 개인</span>
+        <span class="mt-badge">수수료 330,000원 · 부가세 포함</span>
+        <span class="mt-badge line">개인 → 개인 · 법인 → 개인</span>
       </div>
     </div>
     <div class="doc-summary">
@@ -303,7 +291,7 @@ html, body { font-family: var(--mt-sans); background: var(--mt-bg); color: var(-
     </div>
     <div class="dl-row">
       <a class="dl-btn primary" href="transfer_forms.pdf" target="_blank" rel="noopener">
-        <span class="dl-ico">📄</span>
+        <span class="dl-ico"><svg class="mt-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h8l5 5v13H6z"/><path d="M14 3v5h5M9 13h7M9 17h5"/></svg></span>
         <span class="dl-body"><span class="dl-label">명의개서 서류 받기</span><span class="dl-sub">필수준비서류 체크리스트 · 양도양수 계약서 3부 · 명의개서 신청서</span></span>
       </a>
     </div>
@@ -332,17 +320,17 @@ html, body { font-family: var(--mt-sans); background: var(--mt-bg); color: var(-
   </div>
 
   <!-- ============ 공통 안내 ============ -->
-  <div class="section-title">공통 안내</div>
+  <div class="mt-section-title">공통 안내</div>
   <div class="common-box">
     <div class="common-grid">
       <div>
-        <div class="common-item-label">📬 서류 발송 주소</div>
+        <div class="common-item-label"><svg class="mt-ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3.5 7 8.5 6 8.5-6"/></svg> 서류 발송 주소</div>
         <div class="common-item-body">
           (04001) 서울특별시 마포구 월드컵북로 15<br>엠지엘빌딩 6층 601호 · (주)메리트투어
         </div>
       </div>
       <div>
-        <div class="common-item-label">🏦 입금 계좌</div>
+        <div class="common-item-label"><svg class="mt-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10h16L12 4zM5 20h14M7 10v7M12 10v7M17 10v7"/></svg> 입금 계좌</div>
         <div class="common-item-body">
           <span class="mono">국민은행 817201-04-109230</span><br>
           예금주 주식회사 메리트투어
@@ -352,7 +340,7 @@ html, body { font-family: var(--mt-sans); background: var(--mt-bg); color: var(-
         </div>
       </div>
       <div>
-        <div class="common-item-label">🪪 CDD/EDD 등록</div>
+        <div class="common-item-label"><svg class="mt-ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="8.5" cy="11" r="2"/><path d="M5.5 16a3 3 0 0 1 6 0M14.5 10H18M14.5 14H18"/></svg> CDD/EDD 등록</div>
         <div class="common-item-body">
           가까운 KB국민은행 방문(계좌 없어도 가능) → 해외송금용 고객확인제도 등록<br>
           <span class="seal" style="font-size:12px">방문 시 신분증(주민등록증·운전면허증) 지참 필수</span>
@@ -360,7 +348,7 @@ html, body { font-family: var(--mt-sans); background: var(--mt-bg); color: var(-
         </div>
       </div>
       <div>
-        <div class="common-item-label">☎ 문의</div>
+        <div class="common-item-label"><svg class="mt-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4h3.500l1.5 4.5-2 1.500a12 12 0 0 0 5 5l1.5-2 4.5 1.500V18a2 2 0 0 1-2.2 2A15.5 15.5 0 0 1 4 6.2 2 2 0 0 1 6 4z"/></svg> 문의</div>
         <div class="common-item-body">
           <span class="mono">02-365-9800</span> · FAX <span class="mono">02-365-9801</span>
         </div>
@@ -371,7 +359,6 @@ html, body { font-family: var(--mt-sans); background: var(--mt-bg); color: var(-
   <div class="footer-tip">MERITTOUR · 가입 서류 자료실 · 내부용</div>
 </div>
 
-<div class="toast" id="toast"></div>
 
 <script src="../../shared/copybox.js"></script>
 <script>
@@ -403,8 +390,8 @@ function btn(href, cls, ico, label, sub){
 document.querySelectorAll('.dl-row[data-pair]').forEach(row => {
   const key = row.dataset.pair;
   const set = DOCS[key] || {};
-  row.appendChild(btn(set.form,  'primary', '📄', '원본 양식 받기', '입회·계약·동의서·송금신청서'));
-  row.appendChild(btn(set.guide, 'outline', '✏️', '작성방법본 받기', '기입 위치·인감날인 표시본'));
+  row.appendChild(btn(set.form,  'primary', MT_UI.icon('file'), '원본 양식 받기', '입회·계약·동의서·송금신청서'));
+  row.appendChild(btn(set.guide, 'outline', MT_UI.icon('edit'), '작성방법본 받기', '기입 위치·인감날인 표시본'));
 });
 
 /* ===== 보내실 때 문안 — 카카오톡 · 메일 =====
@@ -574,7 +561,7 @@ document.querySelectorAll('.msg-row[data-msg]').forEach(row => {
   if (!MSG[key]) return;
   const lab = document.createElement('span'); lab.className = 'msg-lab'; lab.textContent = '보내실 때 문안';
   row.appendChild(lab);
-  [['kakao', '💬 카카오톡 문안'], ['mail', '✉️ 메일 문안']].forEach(([ch, label]) => {
+  [['kakao', MT_UI.icon('message')+' 카카오톡 문안'], ['mail', MT_UI.icon('mail')+' 메일 문안']].forEach(([ch, label]) => {
     const b = document.createElement('button'); b.type = 'button'; b.className = 'msg-btn';
     b.dataset.ch = ch; b.textContent = label;
     b.addEventListener('click', () => openMsg(key, ch));
@@ -582,13 +569,7 @@ document.querySelectorAll('.msg-row[data-msg]').forEach(row => {
   });
 });
 
-let toastTimer;
-function toast(msg){
-  const t = document.getElementById('toast');
-  t.textContent = msg; t.classList.add('show');
-  clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => t.classList.remove('show'), 1800);
-}
+function toast(msg){ MT_UI.toast(msg); }
 </script>
 </body>
 </html>

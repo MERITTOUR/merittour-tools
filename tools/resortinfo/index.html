@@ -5,101 +5,98 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>MERITTOUR · 리조트 정보</title>
 <script src="../../shared/guard.js" data-section="resortinfo"></script>
+<script src="../../shared/ui.js"></script>
 <meta name="robots" content="noindex, nofollow" />
-<link rel="stylesheet" href="../../shared/core.css">
+<link rel="stylesheet" href="../../shared/core.css?v=2">
 <style>
 /* ── 리조트 정보 고유 스타일 (색은 core.css 토큰) ── */
-.ri-intro { font-size: 13px; color: var(--mt-text2); margin: 0 0 14px; line-height: 1.65; }
+.ri-intro { font-size:13px; color: var(--mt-text2); margin: 0 0 14px; line-height: 1.65; }
 .ri-layout { display: grid; grid-template-columns: 230px minmax(0, 1fr); gap: 18px; align-items: start; }
 .ri-side { position: sticky; top: 12px; display: flex; flex-direction: column; gap: 4px; max-height: calc(100vh - 24px); overflow: auto; }
-.ri-region { font-size: 11px; font-weight: 700; color: var(--mt-text3); letter-spacing: .06em; margin: 10px 6px 2px; font-family: var(--mt-mono); }
+.ri-region { font-size:12px; font-weight: 700; color: var(--mt-text3); letter-spacing: .06em; margin: 10px 6px 2px; font-family: var(--mt-mono); }
 .ri-region:first-child { margin-top: 0; }
 .ri-rs { display: flex; align-items: center; justify-content: space-between; gap: 8px; width: 100%; text-align: left;
-  background: var(--mt-surface); border: 1px solid var(--mt-border); border-radius: 8px; padding: 8px 10px; cursor: pointer; font: inherit; color: var(--mt-text); }
+  background: var(--mt-surface); border: 1px solid var(--mt-border); border-radius:8px; padding: 8px 10px; cursor: pointer; font: inherit; color: var(--mt-text); }
 .ri-rs:hover { border-color: var(--mt-accent); }
-.ri-rs.on { border-color: var(--mt-accent); background: var(--mt-accent-dim, #EEF1F5); font-weight: 600; }
+.ri-rs.on { border-color: var(--mt-accent); background: var(--mt-accent-dim); font-weight: 600; }
 .ri-rs { flex-direction: column; align-items: stretch; gap: 3px; }
 .ri-rs .nm { display: flex; align-items: center; gap: 7px; }
-.ri-rs .sub { display: flex; flex-wrap: wrap; gap: 4px 8px; font-size: 10.5px; font-weight: 400; color: var(--mt-text3); padding-left: 15px; line-height: 1.35; }
+.ri-rs .sub { display: flex; flex-wrap: wrap; gap: 4px 8px; font-size:12px; font-weight: 400; color: var(--mt-text3); padding-left: 15px; line-height: 1.35; }
 .ri-rs .sub .ok { color: var(--mt-green-dark); }
 .ri-rs .sub .warn { color: var(--mt-amber-dark); font-weight: 600; }
-.ri-rs .sub .bad { color: var(--mt-red-dark); font-weight: 600; }
+.ri-rs .sub .bad { color: var(--mt-amber-dark); font-weight: 600; }
 /* 운영 상태 점 · 배지 (2026-11-21) — 판매 중 초록 · 상시예약 오픈 예정 주황 · 오프라인 접수 파랑 · 미운영 회색 · 미입력 빈 원 */
 .ri-dot { width: 8px; height: 8px; border-radius: 50%; flex: none; background: transparent; border: 1.5px solid var(--mt-text3); }
 .ri-dot.s-open { background: var(--mt-green); border-color: var(--mt-green); }
 .ri-dot.s-later { background: var(--mt-amber); border-color: var(--mt-amber); }
-.ri-dot.s-offline { background: #2E5A88; border-color: #2E5A88; }
-.ri-dot.s-closed { background: #A3AAB5; border-color: #A3AAB5; }
-.ri-st { display: inline-flex; align-items: center; gap: 5px; font-size: 11.5px; font-weight: 600; padding: 2px 9px; border-radius: 999px; border: 1px solid var(--mt-border); color: var(--mt-text2); background: var(--mt-surface); vertical-align: middle; }
-.ri-st.s-open { color: var(--mt-green-dark); background: var(--mt-green-dim); border-color: #BFE0BC; }
-.ri-st.s-later { color: var(--mt-amber-dark); background: var(--mt-amber-dim); border-color: #F5D98B; }
-.ri-st.s-offline { color: #1F4468; background: #E6EEF7; border-color: #C3D4E8; }
-.ri-st.s-closed { color: #4B5563; background: #EEF0F3; border-color: #D5D9E0; }
+.ri-dot.s-offline { background: var(--mt-text2); border-color: var(--mt-text2); }
+.ri-dot.s-closed { background: var(--mt-text3); border-color: var(--mt-text3); }
+.ri-st.s-open { color: var(--mt-green-dark); background: var(--mt-green-dim); border-color: var(--mt-green); }
+.ri-st.s-later { color: var(--mt-amber-dark); background: var(--mt-amber-dim); border-color: var(--mt-amber); }
+.ri-st.s-offline { color: var(--mt-text2); background: var(--mt-surface3); border-color: var(--mt-border2); }
+.ri-st.s-closed { color: var(--mt-text2); background: var(--mt-surface3); border-color: var(--mt-border2); }
 .ri-filter { display: flex; flex-wrap: wrap; gap: 5px; margin: 0 0 6px; }
-.ri-filter button { font: inherit; font-size: 11.5px; padding: 4px 9px; border-radius: 999px; border: 1px solid var(--mt-border); background: var(--mt-surface); color: var(--mt-text2); cursor: pointer; }
-.ri-filter button.on { background: var(--mt-brand); border-color: var(--mt-brand); color: #fff; }
-.ri-side .ri-empty { font-size: 12px; color: var(--mt-text3); padding: 8px 6px; }
-.ri-field label.l .core { display: inline-block; font-size: 10px; font-weight: 600; color: var(--mt-amber-dark); background: var(--mt-amber-dim); border-radius: 4px; padding: 0 5px; margin-left: 5px; vertical-align: 1px; }
+.ri-side .ri-empty { font-size:12px; color: var(--mt-text3); padding: 8px 6px; }
+.ri-field label.l .core { display: inline-block; font-size:12px; font-weight: 600; color: var(--mt-amber-dark); background: var(--mt-amber-dim); border-radius:8px; padding: 0 5px; margin-left: 5px; vertical-align: 1px; }
 .ri-today { display: flex; gap: 8px; align-items: center; }
 .ri-today input { flex: 1; min-width: 0; }
 .ri-today button { white-space: nowrap; }
 /* 변경 이력 창(2026-11-21) */
-.ri-hist { margin: auto; width: min(760px, calc(100vw - 24px)); max-height: calc(100vh - 40px); border: 1px solid var(--mt-border); border-radius: 12px; padding: 0; box-shadow: var(--mt-shadow-lg); color: var(--mt-text); }
+.ri-hist { margin: auto; width: min(760px, calc(100vw - 24px)); max-height: calc(100vh - 40px); border: 1px solid var(--mt-border); border-radius:12px; padding: 0; box-shadow: var(--mt-shadow-lg); color: var(--mt-text); }
 .ri-hist::backdrop { background: rgba(20, 24, 32, .42); }
 .ri-hist .hd { position: sticky; top: 0; background: var(--mt-surface); display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 12px 16px; border-bottom: 1px solid var(--mt-border); }
-.ri-hist .hd b { font-size: 15px; color: var(--mt-brand); }
+.ri-hist .hd b { font-size:14px; color: var(--mt-brand); }
 .ri-hist .bd { padding: 6px 16px 16px; }
-.ri-hist .bd > p { font-size: 12px; color: var(--mt-text3); margin: 8px 0; line-height: 1.6; }
+.ri-hist .bd > p { font-size:12px; color: var(--mt-text3); margin: 8px 0; line-height: 1.6; }
 .ri-hv { border-top: 1px solid var(--mt-border); padding: 10px 0; }
 .ri-hv:first-of-type { border-top: none; }
-.ri-hv .top { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 12.5px; }
+.ri-hv .top { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; font-size:13px; }
 .ri-hv .top .who { font-weight: 600; }
-.ri-hv .top .when { color: var(--mt-text3); font-family: var(--mt-mono); font-size: 11.5px; margin-left: 6px; }
-.ri-hv ul { margin: 6px 0 0; padding: 0 0 0 16px; font-size: 12px; line-height: 1.6; color: var(--mt-text2); }
+.ri-hv .top .when { color: var(--mt-text3); font-family: var(--mt-mono); font-size:12px; margin-left: 6px; }
+.ri-hv ul { margin: 6px 0 0; padding: 0 0 0 16px; font-size:12px; line-height: 1.6; color: var(--mt-text2); }
 .ri-hv li b { color: var(--mt-text); font-weight: 600; }
-.ri-hv .old { color: var(--mt-red-dark); text-decoration: line-through; text-decoration-color: rgba(153,27,27,.45); }
+.ri-hv .old { color: var(--mt-text3); text-decoration: line-through; }
 .ri-hv .new { color: var(--mt-green-dark); }
-.ri-hv .now { font-size: 11px; color: var(--mt-green-dark); font-weight: 600; }
+.ri-hv .now { font-size:12px; color: var(--mt-green-dark); font-weight: 600; }
 .ri-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin: 0 0 10px; }
-.ri-head h2 { font-size: 18px; margin: 0; color: var(--mt-brand); }
-.ri-meta { font-size: 11.5px; color: var(--mt-text3); font-family: var(--mt-mono); }
-.ri-origins { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; font-size: 13px; color: var(--mt-text2); margin: 0 0 14px; }
+.ri-head h2 { font-size:20px; margin: 0; color: var(--mt-brand); }
+.ri-meta { font-size:12px; color: var(--mt-text3); font-family: var(--mt-mono); }
+.ri-origins { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; font-size:13px; color: var(--mt-text2); margin: 0 0 14px; }
 .ri-origins label { display: inline-flex; align-items: center; gap: 5px; cursor: pointer; }
 .ri-group { margin: 0 0 14px; }
-.ri-group h3 { font-size: 13px; font-weight: 700; color: var(--mt-brand); margin: 0 0 10px; display: flex; align-items: center; gap: 7px; }
-.ri-group h3::before { content: ''; width: 3px; height: 12px; background: var(--mt-point); border-radius: 2px; }
+.ri-group h3 { font-size:13px; font-weight: 700; color: var(--mt-brand); margin: 0 0 10px; display: flex; align-items: center; gap: 7px; }
+.ri-group h3::before { content: ''; width: 3px; height: 12px; background: var(--mt-point); border-radius:2px; }
 .ri-field { display: grid; grid-template-columns: 190px minmax(0, 1fr); gap: 10px; align-items: start; padding: 8px 0; border-top: 1px solid var(--mt-border); }
 .ri-field:first-of-type { border-top: none; }
-.ri-field label.l { font-size: 12.5px; color: var(--mt-text2); padding-top: 7px; line-height: 1.4; }
-.ri-field label.l small { display: block; color: var(--mt-text3); font-size: 11px; font-weight: 400; margin-top: 2px; }
+.ri-field label.l { font-size:13px; color: var(--mt-text2); padding-top: 7px; line-height: 1.4; }
+.ri-field label.l small { display: block; color: var(--mt-text3); font-size:12px; font-weight: 400; margin-top: 2px; }
 .ri-field input[type=text], .ri-field input[type=url], .ri-field input[type=date], .ri-field select, .ri-field textarea {
-  width: 100%; font: inherit; font-size: 13px; padding: 7px 9px; border: 1px solid var(--mt-border); border-radius: 7px; background: var(--mt-surface); color: var(--mt-text); }
+  width: 100%; padding: 7px 9px; }
 .ri-field textarea { min-height: 38px; resize: vertical; line-height: 1.5; }
-.ri-field input:focus, .ri-field select:focus, .ri-field textarea:focus { outline: none; border-color: var(--mt-accent); box-shadow: 0 0 0 3px rgba(53,60,72,.08); }
 .ri-po { display: grid; gap: 8px; }
 .ri-po .o { display: grid; grid-template-columns: 74px minmax(0, 1fr); gap: 8px; align-items: start; }
-.ri-po .o span { font-size: 11.5px; color: var(--mt-text3); font-family: var(--mt-mono); padding-top: 8px; }
+.ri-po .o span { font-size:12px; color: var(--mt-text3); font-family: var(--mt-mono); padding-top: 8px; }
 .ri-extra { display: grid; grid-template-columns: 190px minmax(0, 1fr) 32px; gap: 10px; align-items: start; padding: 8px 0; border-top: 1px solid var(--mt-border); }
-.ri-extra input, .ri-extra textarea { width: 100%; font: inherit; font-size: 13px; padding: 7px 9px; border: 1px solid var(--mt-border); border-radius: 7px; }
-.ri-extra .x { border: none; background: transparent; color: var(--mt-text3); cursor: pointer; font-size: 16px; padding: 6px 0; }
-.ri-extra .x:hover { color: var(--mt-red); }
+.ri-extra input, .ri-extra textarea { width: 100%; padding: 7px 9px; }
+.ri-extra .x { border: none; background: transparent; color: var(--mt-text3); cursor: pointer; font-size:16px; padding: 6px 0; }
+.ri-extra .x:hover { color: var(--mt-amber-dark); }
 .ri-addextra { margin-top: 8px; }
 .ri-savebar { position: sticky; bottom: 0; z-index: 5; display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
-  background: var(--mt-surface); border: 1px solid var(--mt-border); border-radius: 10px; padding: 10px 14px; margin-top: 8px; box-shadow: var(--mt-shadow-lg); }
-.ri-savebar .msg { font-size: 12.5px; color: var(--mt-text2); }
+  background: var(--mt-surface); border: 1px solid var(--mt-border); border-radius:12px; padding: 10px 14px; margin-top: 8px; box-shadow: var(--mt-shadow-lg); }
+.ri-savebar .msg { font-size:13px; color: var(--mt-text2); }
 .ri-savebar .msg.dirty { color: var(--mt-amber-dark); font-weight: 600; }
-.ri-savebar .msg.err { color: var(--mt-red-dark); font-weight: 600; }
-.ri-conflict { background: #FFF8F0; border: 1px solid #F1D9B5; border-radius: 10px; padding: 12px 14px; margin: 0 0 12px; font-size: 13px; line-height: 1.6; color: var(--mt-text); }
+.ri-savebar .msg.err { color: var(--mt-amber-dark); font-weight: 600; }
+.ri-conflict { background: var(--mt-amber-dim); border: 1px solid var(--mt-amber); border-radius:12px; padding: 12px 14px; margin: 0 0 12px; font-size:13px; line-height: 1.6; color: var(--mt-text); }
 .ri-conflict .acts { display: flex; gap: 8px; margin-top: 8px; flex-wrap: wrap; }
-.ri-readonly { background: #F4F7FB; border: 1px solid #D8E0EA; border-left: 3px solid #2E5A88; border-radius: 0 8px 8px 0; padding: 9px 12px; font-size: 12.5px; color: #5A6A7A; margin: 0 0 12px; }
-.ri-table-wrap { overflow: auto; border: 1px solid var(--mt-border); border-radius: 10px; }
-.ri-table { border-collapse: collapse; font-size: 12px; min-width: 100%; }
+.ri-readonly { background: var(--mt-surface2); border: 1px solid var(--mt-border); border-left: 3px solid var(--mt-accent); border-radius:0 8px 8px 0; padding: 9px 12px; font-size:13px; color: var(--mt-text2); margin: 0 0 12px; }
+.ri-table-wrap { overflow: auto; border: 1px solid var(--mt-border); border-radius:12px; }
+.ri-table { border-collapse: collapse; font-size:12px; min-width: 100%; }
 .ri-table th, .ri-table td { border: 1px solid var(--mt-border); padding: 6px 9px; vertical-align: top; text-align: left; white-space: pre-wrap; min-width: 180px; }
-.ri-table th { background: var(--mt-surface2, #F5F6F8); color: var(--mt-brand); font-weight: 700; position: sticky; top: 0; }
-.ri-table th.g, .ri-table td.g { background: var(--mt-surface2, #F5F6F8); font-weight: 700; color: var(--mt-text2); min-width: 150px; position: sticky; left: 0; }
-.ri-table tr.grp td { background: #EEF1F5; color: var(--mt-brand); font-weight: 700; font-size: 11.5px; letter-spacing: .04em; }
-.ri-table .po { color: var(--mt-text3); font-family: var(--mt-mono); font-size: 11px; }
-.ri-footer { text-align: center; color: var(--mt-text3); font-size: 11px; margin-top: 44px; font-family: var(--mt-mono); letter-spacing: .06em; }
+.ri-table th { background: var(--mt-surface2); color: var(--mt-brand); font-weight: 700; position: sticky; top: 0; }
+.ri-table th.g, .ri-table td.g { background: var(--mt-surface2); font-weight: 700; color: var(--mt-text2); min-width: 150px; position: sticky; left: 0; }
+.ri-table tr.grp td { background: var(--mt-surface3); color: var(--mt-brand); font-weight: 700; font-size:12px; letter-spacing: .04em; }
+.ri-table .po { color: var(--mt-text3); font-family: var(--mt-mono); font-size:12px; }
+.ri-footer { text-align: center; color: var(--mt-text3); font-size:12px; margin-top: 44px; font-family: var(--mt-mono); letter-spacing: .06em; }
 @media (max-width: 760px) {
   .ri-layout { grid-template-columns: 1fr; }
   .ri-side { position: static; max-height: none; flex-direction: row; flex-wrap: wrap; }
@@ -111,6 +108,7 @@
   .mt-header, .ri-intro, .ri-layout, .ri-savebar, .ri-footer, .ri-tools { display: none !important; }
   .ri-table-wrap { border: none; overflow: visible; }
   .ri-table th, .ri-table td { min-width: 0; font-size: 10px; }
+  .ri-table tr.grp td { font-size: 11.5px; } .ri-table .po { font-size: 11px; }   /* 화면 글자 단계를 바꿔도 인쇄 크기는 전과 같다 */
   #riTable.mt-hidden { display: block !important; }
 }
 </style>
@@ -127,7 +125,7 @@
     <div class="mt-header-actions ri-tools">
       <button type="button" class="mt-btn" id="btnView">전체 표 보기</button>
       <button type="button" class="mt-btn" id="btnPrint" title="전체 표를 인쇄합니다">인쇄</button>
-      <a class="mt-btn mt-btn-ghost" href="../../sales/" title="영업 도구 홈">⌂ 홈</a>
+      <a class="mt-btn mt-btn-ghost" href="../../sales/" title="영업 도구 홈"><svg class="mt-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9v11a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V9"/><path d="M10 21v-6h4v6"/></svg> 홈</a>
     </div>
   </div>
 
@@ -137,7 +135,7 @@
     누가 언제 고쳤는지 남고, 저장 이력은 서버에 보관됩니다. 요금 숫자의 기준은 2027 안내문과 리조트 마스터이니 바뀌면 그쪽을 먼저 고칩니다.
   </p>
 
-  <div class="ri-layout" id="riEditor">
+  <div class="ri-layout mt-form" id="riEditor">
     <aside class="ri-side" id="riSide"></aside>
     <main id="riMain"></main>
   </div>
@@ -156,7 +154,7 @@
   'use strict';
   var AUTH = window.MT_AUTH, STORE = window.MT_STORE, MT = window.MT || {};
   var esc = MT.escHtml || function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
-  var toast = MT.showToast || function (m) { window.alert(m); };
+  var toast = MT.showToast || function (m) { MT_UI.notice(m); };
 
   /* ── 리조트 목록 — 대시보드 리조트 마스터(RESORT_DEFAULTS)의 key·name 과 같아야 한다.
         tests/resortinfo.test.mjs 가 두 목록을 비교한다. 이름을 바꿀 때는 대시보드와 같이. ── */
@@ -377,7 +375,7 @@
     var list = RESORTS.filter(function (r) { return r.key !== '_common'; });
     var html = '<div class="ri-filter" role="group" aria-label="목록 거르기">' + FILTERS.map(function (f) {
       var n = list.filter(function (r) { return f.f(r, rowData(r.key)); }).length;
-      return '<button type="button" data-filter="' + f.k + '"' + (state.filter === f.k ? ' class="on" aria-pressed="true"' : ' aria-pressed="false"') + '>' + esc(f.l) + ' ' + n + '</button>';
+      return '<button type="button" data-filter="' + f.k + '"' + (state.filter === f.k ? ' class="mt-chip on" aria-pressed="true"' : ' class="mt-chip" aria-pressed="false"') + '>' + esc(f.l) + ' ' + n + '</button>';
     }).join('') + '</div>';
     var flt = FILTERS.filter(function (f) { return f.k === state.filter; })[0] || FILTERS[0];
     var lastRegion = null, shown = 0;
@@ -444,7 +442,7 @@
     var r = byKey(state.cur);
     if (!r) { main.innerHTML = '<div class="mt-card"><p style="margin:0;color:var(--mt-text2)">왼쪽에서 리조트를 고르세요.</p></div>'; return; }
     var row = state.all[r.key];
-    var stb = r.key === '_common' ? '' : (function () { var st = statusOf(state.form.items); return ' <span class="ri-st ' + st.c + '" id="riStatus"><i class="ri-dot ' + st.c + '" aria-hidden="true"></i>' + esc(st.l) + '</span>'; })();
+    var stb = r.key === '_common' ? '' : (function () { var st = statusOf(state.form.items); return ' <span class="mt-badge ri-st ' + st.c + '" id="riStatus"><i class="ri-dot ' + st.c + '" aria-hidden="true"></i>' + esc(st.l) + '</span>'; })();
     var html = '<div class="ri-head"><h2>' + esc(r.name) + ' <small style="font-weight:400;color:var(--mt-text3);font-size:12px">' + esc(r.region) + '</small>' + stb + '</h2>'
              + '<span class="ri-meta">' + (row && row.updatedAt ? '마지막 저장 ' + esc(row.updatedBy || '') + ' · ' + esc(fmtAt(row.updatedAt)) : '아직 저장된 내용이 없습니다') + '</span></div>';
     if (!state.canWrite) html += '<div class="ri-readonly">읽기만 가능한 계정입니다. 입력하려면 관리자에게 「리조트 정보」 쓰기 권한을 요청해 주세요.</div>';
@@ -473,7 +471,7 @@
     state.form.extra.forEach(function (x, i) {
       html += '<div class="ri-extra"><input type="text" data-xl="' + i + '" placeholder="항목 이름" value="' + esc(x.label) + '"' + (state.canWrite ? '' : ' disabled') + '>'
             + '<textarea data-xv="' + i + '" rows="1" placeholder="내용"' + (state.canWrite ? '' : ' disabled') + '>' + esc(x.value) + '</textarea>'
-            + (state.canWrite ? '<button type="button" class="x" data-xdel="' + i + '" title="삭제">✕</button>' : '<span></span>') + '</div>';
+            + (state.canWrite ? '<button type="button" class="x" data-xdel="' + i + '" title="삭제">'+MT_UI.icon('x','mt-ic-sm')+'</button>' : '<span></span>') + '</div>';
     });
     if (state.canWrite) html += '<button type="button" class="mt-btn mt-btn-ghost ri-addextra" id="btnAddExtra">＋ 항목 추가</button>';
     if (!state.form.extra.length) html += '<p style="margin:6px 0 0;font-size:12px;color:var(--mt-text3)">위 항목에 없는 내용은 여기에 이름을 붙여 적습니다.</p>';
@@ -509,7 +507,7 @@
     liveT = setTimeout(function () {
       renderSide();
       var b = document.getElementById('riStatus');
-      if (b) { var st = statusOf(state.form.items); b.className = 'ri-st ' + st.c; b.innerHTML = '<i class="ri-dot ' + st.c + '" aria-hidden="true"></i>' + esc(st.l); }
+      if (b) { var st = statusOf(state.form.items); b.className = 'mt-badge ri-st ' + st.c; b.innerHTML = '<i class="ri-dot ' + st.c + '" aria-hidden="true"></i>' + esc(st.l); }
     }, 250);
   }
   function bindMain(main) {
@@ -675,7 +673,7 @@
         });
       });
     }).catch(function (e) {
-      d.querySelector('.bd').innerHTML = '<p style="color:var(--mt-red-dark)">' + esc(e && e.message ? e.message : '이력을 불러오지 못했습니다.') + '</p>';
+      d.querySelector('.bd').innerHTML = '<p style="color:var(--mt-amber-dark)">' + esc(e && e.message ? e.message : '이력을 불러오지 못했습니다.') + '</p>';
     });
   }
 
@@ -734,7 +732,7 @@
     var common = state.all._common;
     html += '</tbody></table></div>';
     if (common && hasContent(common.data)) {
-      html += '<div class="mt-card" style="margin-top:14px"><h3 style="font-size:13px;margin:0 0 8px;color:var(--mt-brand)">전 리조트 공통</h3><pre style="white-space:pre-wrap;font:inherit;font-size:12.5px;margin:0;line-height:1.6">' + esc(textOf('_common', common.data).split('\n').slice(1).join('\n')) + '</pre></div>';
+      html += '<div class="mt-card" style="margin-top:14px"><h3 style="font-size:13px;margin:0 0 8px;color:var(--mt-brand)">전 리조트 공통</h3><pre style="white-space:pre-wrap;font:inherit;font-size:13px;margin:0;line-height:1.6">' + esc(textOf('_common', common.data).split('\n').slice(1).join('\n')) + '</pre></div>';
     }
     sec.innerHTML = html;
   }
@@ -762,7 +760,7 @@
       renderSide();
       openResort(byKey(first) ? first : RESORTS[0].key);
     }).catch(function (e) {
-      document.getElementById('riMain').innerHTML = '<div class="mt-card"><p style="margin:0;color:var(--mt-red-dark)">' + esc(e && e.message ? e.message : '불러오지 못했습니다.') + '</p></div>';
+      document.getElementById('riMain').innerHTML = '<div class="mt-card"><p style="margin:0;color:var(--mt-amber-dark)">' + esc(e && e.message ? e.message : '불러오지 못했습니다.') + '</p></div>';
     });
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
