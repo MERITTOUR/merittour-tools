@@ -1467,6 +1467,21 @@ th.af-cost-cell{color:#7C3AED;background:rgba(124,58,237,.07)}
   </div>
 </div>
 
+<!-- ════════ 출국 임박 모달 ════════ -->
+<div class="modal-bg" id="dday-modal-bg">
+  <div class="modal" style="max-width:600px">
+    <div class="modal-head">
+      <div class="modal-title">📅 출국 임박 팀 — D-30 / D-7 / D-1</div>
+      <button class="modal-close" onclick="document.getElementById('dday-modal-bg').classList.remove('open')">×</button>
+    </div>
+    <div class="modal-body" id="dday-body"></div>
+    <div class="modal-foot">
+      <span class="muted" style="font-size:11px">체크한 팀은 알리고 양식으로 바로 내보낼 수 있습니다</span>
+      <button class="btn-primary" style="padding:8px 18px" onclick="exportAligoFromModal()">✉ 선택 팀 알리고 양식</button>
+    </div>
+  </div>
+</div>
+
 <!-- ⑦ 확정서 생성 (문서 발송 생성기) -->
 <div class="section" id="sec-doc">
   <div class="card" style="margin-bottom:14px">
