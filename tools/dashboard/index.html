@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>MERITTOUR 통합 업무 허브</title>
 <script src="../../shared/guard.js" data-section="dashboard" data-wip></script>
-<script src="../../shared/util.js"></script>
+<script src="../../shared/util.js?v=2"></script>
 <script src="../../shared/supabase-config.js"></script>
 <script src="../../shared/access.js"></script>
 <script src="../../shared/store.js"></script>
@@ -1707,6 +1707,10 @@ function daysUntil(dateStr){
 }
 function num(v){ const n=Number(String(v||'').replace(/[, ]/g,'')); return isNaN(n)?0:n; }
 function won(v){ return '₩'+num(v).toLocaleString(); }
+/* 자료에서 온 글자(이름·상품명·비고·숙소…)를 화면에 넣을 때는 반드시 거친다.
+   esc = 본문·속성 자리, escJs = onclick="f('…')" 처럼 따옴표 안에 넣는 자리.
+   그리는 순간에만 바꾸므로 원본·검색·정렬·엑셀·저장 값은 그대로다. */
+const esc=MT.escAttr, escJs=MT.escJs;
 
 /* 상품명 → 숙소 분류 (사이젠 parseProduct 계승) */
 /* 상품명 → 숙소/룸타입/지역/골프장 분류 (호텔블록 mapProduct 기준 전체 이식) */
@@ -1763,7 +1767,7 @@ function accomTag(accom){
   else if(accom.indexOf('간지')>=0) cls='tag-ganji';
   else if(accom.indexOf('시즈노야도')>=0||accom.indexOf('료칸')>=0) cls='tag-shiz';
   else if(accom.indexOf('포틴힐즈')>=0) cls='tag-kuzu';
-  return `<span class="tag ${cls}">${accom}</span>`;
+  return `<span class="tag ${cls}">${esc(accom)}</span>`;
 }
 
 /* 비고에서 팀명 자동 파싱 (사이젠 parseTeamName 계승) */
@@ -1823,8 +1827,8 @@ function remarkCellFor(t, section){
   const common=r.common||[];
   if(!own.length && !common.length) return '<span class="muted">-</span>';
   let html='';
-  if(own.length) html+=own.map(x=>`<span class="rmk-hit">${x}</span>`).join(' ');
-  if(common.length) html+=(own.length?' ':'')+common.map(x=>`<span class="rmk-common">${x}</span>`).join(' ');
+  if(own.length) html+=own.map(x=>`<span class="rmk-hit">${esc(x)}</span>`).join(' ');
+  if(common.length) html+=(own.length?' ':'')+common.map(x=>`<span class="rmk-common">${esc(x)}</span>`).join(' ');
   return html;
 }
 
@@ -1955,12 +1959,12 @@ function regUpRefresh(){
                                   blockRows: b.has ? [] : undefined });
   const warn=[];
   if(sc.monthKeys.length>1){
-    warn.push(`여러 달이 섞여 있습니다 — ${sc.monthKeys.map(k=>`${k} ${sc.months[k]}팀`).join(' · ')}. <b>${sc.period}</b> 로 등록합니다.`);
+    warn.push(`여러 달이 섞여 있습니다 — ${sc.monthKeys.map(k=>`${esc(k)} ${sc.months[k]}팀`).join(' · ')}. <b>${esc(sc.period)}</b> 로 등록합니다.`);
   }
   if(b.has && !b.rows) warn.push('블록표를 못 알아봤습니다 — 이대로는 올릴 수 없습니다.');
   else if(b.has && !b.month) warn.push('블록표가 몇 월 표인지 정해지지 않았습니다.');
   else if(b.has && b.month!==sc.period)
-    warn.push(`블록표는 <b>${MT.escHtml(b.month)}</b> 인데 자료는 <b>${sc.period}</b> 로 등록됩니다. 맞는지 확인해 주세요.`);
+    warn.push(`블록표는 <b>${MT.escHtml(b.month)}</b> 인데 자료는 <b>${esc(sc.period)}</b> 로 등록됩니다. 맞는지 확인해 주세요.`);
   if(b.sum && !b.sum.ok)
     warn.push(`블록표 합계가 안 맞습니다 — 표에는 <b>${b.sum.told}</b>, 세어 보니 <b>${b.sum.got}</b>.`);
   d.warnings.forEach(w=>warn.push(w));
@@ -2751,31 +2755,31 @@ function renderBooking(){
   document.getElementById('booking-tbody').innerHTML = (list.length?list:[]).map(t=>{
     const team=teamAssign[t.eventSeq]||t.teamAuto||'';
     const teamCell= team
-      ? `<span class="tag tag-team" style="background:${getTeamColor(team).bg};border:1px solid ${getTeamColor(team).border};color:${getTeamColor(team).text}" onclick="openTeamModal('${t.eventSeq}')">팀:${team}</span>`
-      : `<button class="btn-sm" style="padding:2px 8px;font-size:10px" onclick="openTeamModal('${t.eventSeq}')">팀 지정</button>`;
+      ? `<span class="tag tag-team" style="background:${getTeamColor(team).bg};border:1px solid ${getTeamColor(team).border};color:${getTeamColor(team).text}" onclick="openTeamModal('${escJs(t.eventSeq)}')">팀:${esc(team)}</span>`
+      : `<button class="btn-sm" style="padding:2px 8px;font-size:10px" onclick="openTeamModal('${escJs(t.eventSeq)}')">팀 지정</button>`;
     const hotelY = t.hotelY ? '<span class="ystamp">Y</span>' : '<span class="nstamp">N</span>';
     const listY = t.listY ? '<span class="ystamp">Y</span>' : '<span class="nstamp">N</span>';
     const isCancel = t.cancelled===true;
     const chkCell = isCancel
       ? `<td class="center"><input type="checkbox" class="chk" disabled title="취소건은 일괄 수정 대상에서 제외됩니다"></td>`
-      : `<td class="center"><input type="checkbox" class="chk sel-booking" data-seq="${t.eventSeq}" ${selectedSeqs.has(t.eventSeq)?'checked':''} onchange="toggleSel('${t.eventSeq}',this.checked)"></td>`;
+      : `<td class="center"><input type="checkbox" class="chk sel-booking" data-seq="${esc(t.eventSeq)}" ${selectedSeqs.has(t.eventSeq)?'checked':''} onchange="toggleSel('${escJs(t.eventSeq)}',this.checked)"></td>`;
     return `<tr class="${isCancel?'bk-row-cancel':''}">
       ${chkCell}
       <td class="center">${t.no}</td>
       <td><span class="tag tag-status-${t.status}">${t.status}</span></td>
       <td class="center">${hotelY}</td>
       <td class="center">${listY}</td>
-      <td class="center" style="font-family:var(--mono)">${t.eventNo}</td>
-      <td><b>${t.repName}</b></td>
-      <td style="font-family:var(--mono);font-size:11px">${t.repPhone||'<span class="muted">-</span>'}</td>
-      <td>${t.memberType}</td>
-      <td>${t.dep}</td>
-      <td>${t.arr}</td>
-      <td class="center">${t.period}</td>
+      <td class="center" style="font-family:var(--mono)">${esc(t.eventNo)}</td>
+      <td><b>${esc(t.repName)}</b></td>
+      <td style="font-family:var(--mono);font-size:11px">${esc(t.repPhone)||'<span class="muted">-</span>'}</td>
+      <td>${esc(t.memberType)}</td>
+      <td>${esc(t.dep)}</td>
+      <td>${esc(t.arr)}</td>
+      <td class="center">${esc(t.period)}</td>
       <td class="center">${weekday(t.dep)}</td>
-      <td class="center">${t.apisOrigin||t.origin}</td>
-      <td>${t.flight}</td>
-      <td>${accomTag(t.accom)} <span class="muted" style="font-size:10px">${t.roomType}</span>${t.isAgency?' <span class="tag tag-agency" title="여행사 상품">여행사</span>':''}</td>
+      <td class="center">${esc(t.apisOrigin||t.origin)}</td>
+      <td>${esc(t.flight)}</td>
+      <td>${accomTag(t.accom)} <span class="muted" style="font-size:10px">${esc(t.roomType)}</span>${t.isAgency?' <span class="tag tag-agency" title="여행사 상품">여행사</span>':''}</td>
       <td class="num">${t.pax}</td>
       <td class="num">${won(t.sales)}</td>
       <td class="num" style="color:${t.due>0?'var(--red)':'var(--text3)'}">${t.due>0?won(t.due):'-'}</td>
@@ -2881,7 +2885,7 @@ function aptComboHTML(opts){
   }
   return `<div class="apt-pick" id="${id}" style="width:${width}px" data-onpick="${onpick||''}" data-ctx="${ctx}">
     <div class="apt-trigger" data-ph="${placeholder}" onclick="aptToggle('${id}')">
-      <span class="apt-val${lab?'':' ph'}">${lab||placeholder}</span><span class="apt-caret">▼</span>
+      <span class="apt-val${lab?'':' ph'}">${esc(lab||placeholder)}</span><span class="apt-caret">▼</span>
     </div>
     <div class="apt-menu">
       <div class="apt-search-wrap"><input class="apt-search" type="text" placeholder="검색 (구마·KMJ)" oninput="aptFilter('${id}',this.value)" onclick="event.stopPropagation()"></div>
@@ -2944,7 +2948,7 @@ function aptMultiHTML(opts){
         <span>${kor}</span><span style="display:flex;gap:8px;align-items:center"><span class="apt-opt-code">${code}</span><span class="apt-chk">✓</span></span></div>`;
     }).join('');
   }
-  return `<div class="apt-pick" id="${id}" style="width:${width}px" data-onpick="${onpick||''}" data-ctx="${ctx}" data-sels="${sels.join('/')}">
+  return `<div class="apt-pick" id="${id}" style="width:${width}px" data-onpick="${onpick||''}" data-ctx="${ctx}" data-sels="${esc(sels.join('/'))}">
     <div class="apt-trigger" onclick="aptToggle('${id}')">
       <span class="apt-val">${aptMultiChips(sels)||'<span class="ph" style="color:var(--text3)">'+placeholder+'</span>'}</span><span class="apt-caret">▼</span>
     </div>
@@ -2956,7 +2960,7 @@ function aptMultiHTML(opts){
 }
 function aptMultiChips(sels){
   if(!sels.length) return '';
-  return '<span class="apt-chips">'+sels.map(s=>`<span class="apt-chip">${s}</span>`).join('')+'</span>';
+  return '<span class="apt-chips">'+sels.map(s=>`<span class="apt-chip">${esc(s)}</span>`).join('')+'</span>';
 }
 function aptMultiToggle(id,kor,onpick,ctx){
   const el=document.getElementById(id); if(!el) return;
@@ -3053,7 +3057,7 @@ function airRenderChips(){
   const originChips = origins.length
     ? `<span class="bk-chip-sep"></span><span class="bk-chip-lbl">출발지</span>`+
       `<span class="bk-chip ${airOrigin.size===0?'on':''}" onclick="airToggleOrigin('전체')">전체</span>`+
-      origins.map(o=>{ const n=teams.filter(t=>airOriginOf(t)===o).length; const c=AIRPORT_CODE[o]?` ${AIRPORT_CODE[o]}`:''; return `<span class="bk-chip ${airOrigin.has(o)?'on':''}" onclick="airToggleOrigin('${o}')">${o}${c} (${n})</span>`; }).join('')
+      origins.map(o=>{ const n=teams.filter(t=>airOriginOf(t)===o).length; const c=AIRPORT_CODE[o]?` ${AIRPORT_CODE[o]}`:''; return `<span class="bk-chip ${airOrigin.has(o)?'on':''}" onclick="airToggleOrigin('${escJs(o)}')">${esc(o)}${c} (${n})</span>`; }).join('')
     : '';
   c.innerHTML='<span class="bk-chip-lbl">유형</span>'+agencyChipsHTML()+'<span class="bk-chip-sep"></span>'+
     '<span class="bk-chip-lbl">점검</span>'+
@@ -3120,12 +3124,12 @@ function renderAir(){
 
   document.getElementById('air-tbody').innerHTML = rows.map(t=>{
     const pnrHtml = (t.pnrList&&t.pnrList.length)
-      ? '<div class="pnr-cell">'+t.pnrList.map(p=>`<span class="pnr-tag">${p}</span>`).join('')+(t.pnrList.length>1?'<div class="muted" style="font-size:9px;margin-top:2px">발권 분리 '+t.pnrList.length+'건</div>':'')+'</div>'
+      ? '<div class="pnr-cell">'+t.pnrList.map(p=>`<span class="pnr-tag">${esc(p)}</span>`).join('')+(t.pnrList.length>1?'<div class="muted" style="font-size:9px;margin-top:2px">발권 분리 '+t.pnrList.length+'건</div>':'')+'</div>'
       : '<span class="muted">미발권</span>';
     const mm=airMismatch(t);
     const airlineHtml = (t.airlines&&t.airlines.length)
-      ? t.airlines.map(airlineLabel).join('<br>')+(mm?` <span class="tag tag-status-대기" style="font-size:9px" title="예약리스트 항공: ${t.flight||'-'}">≠ ${airlineLabel(t.flight)||'-'}</span>`:'')
-      : `<span class="muted">${airlineLabel(t.flight)||t.flight||'-'}</span>`;
+      ? t.airlines.map(a=>esc(airlineLabel(a))).join('<br>')+(mm?` <span class="tag tag-status-대기" style="font-size:9px" title="예약리스트 항공: ${esc(t.flight||'-')}">≠ ${esc(airlineLabel(t.flight)||'-')}</span>`:'')
+      : `<span class="muted">${esc(airlineLabel(t.flight)||t.flight||'-')}</span>`;
     const seatCell = t.seatReq?'<span class="ystamp">Y</span>':'<span class="nstamp">N</span>';
     const d=daysUntil(t.dep);
     let notify='<span class="muted">-</span>';
@@ -3134,22 +3138,22 @@ function renderAir(){
       else if(d<=7) notify=`<span class="tag tag-status-대기">D-${d} 출국안내</span>`;
       else notify=`<span class="muted">D-${d}</span>`;
     }
-    const key=`air:${t.eventSeq}`;
+    const key=`air:${t.eventSeq}`, keyA=esc(key);
     const caret=t.pax_list.length?`<span class="exp-caret">▸</span>`:'<span class="exp-caret" style="opacity:.25">·</span>';
     // 팀 헤더 행 (클릭으로 명단 토글)
-    const headRow=`<tr class="air-team-row team-toggle" data-sec="air" data-pax-key="${key}" onclick="if(event.target.type!=='checkbox')togglePax(this,'${key}')">
-      <td class="center"><input type="checkbox" class="chk sel-air" data-seq="${t.eventSeq}" ${selectedSeqs.has(t.eventSeq)?'checked':''} onchange="toggleSel('${t.eventSeq}',this.checked)" onclick="event.stopPropagation()"></td>
+    const headRow=`<tr class="air-team-row team-toggle" data-sec="air" data-pax-key="${keyA}" onclick="if(event.target.type!=='checkbox')togglePax(this,'${escJs(key)}')">
+      <td class="center"><input type="checkbox" class="chk sel-air" data-seq="${esc(t.eventSeq)}" ${selectedSeqs.has(t.eventSeq)?'checked':''} onchange="toggleSel('${escJs(t.eventSeq)}',this.checked)" onclick="event.stopPropagation()"></td>
       <td class="center">${caret}${t.no}</td>
       <td><span class="tag tag-status-${t.status}">${t.status}</span></td>
-      <td class="center" style="font-family:var(--mono)">${t.eventNo}</td>
-      <td><b>${t.repName}</b>${agencyBadge(t)}</td>
-      <td style="font-size:11px;color:var(--text3);max-width:180px;white-space:normal;line-height:1.35">${t.prodName||'<span class="muted">-</span>'}</td>
-      <td class="center">${t.apisOrigin||t.origin}</td>
+      <td class="center" style="font-family:var(--mono)">${esc(t.eventNo)}</td>
+      <td><b>${esc(t.repName)}</b>${agencyBadge(t)}</td>
+      <td style="font-size:11px;color:var(--text3);max-width:180px;white-space:normal;line-height:1.35">${esc(t.prodName)||'<span class="muted">-</span>'}</td>
+      <td class="center">${esc(t.apisOrigin||t.origin)}</td>
       <td style="font-size:11px">${airlineHtml}</td>
-      <td class="center" style="font-family:var(--mono);font-size:11px">${t.apisDepFlight||'<span class="muted">-</span>'}</td>
-      <td class="center" style="font-family:var(--mono);font-size:11px">${t.apisRetFlight||'<span class="muted">-</span>'}</td>
-      <td>${t.dep}</td>
-      <td>${t.arr}</td>
+      <td class="center" style="font-family:var(--mono);font-size:11px">${esc(t.apisDepFlight)||'<span class="muted">-</span>'}</td>
+      <td class="center" style="font-family:var(--mono);font-size:11px">${esc(t.apisRetFlight)||'<span class="muted">-</span>'}</td>
+      <td>${esc(t.dep)}</td>
+      <td>${esc(t.arr)}</td>
       <td class="center">${seatCell}</td>
       <td class="num">${t.pax}</td>
       <td>${pnrHtml}</td>
@@ -3160,23 +3164,23 @@ function renderAir(){
     const paxRows = t.pax_list.length
       ? t.pax_list.map(p=>{
           const bd=p.birth?p.birth.slice(2).replace(/-/g,''):'';
-          const pass=p.passport?p.passport:'<span class="muted">여권 미등록</span>';
+          const pass=p.passport?esc(p.passport):'<span class="muted">여권 미등록</span>';
           const exp=p.expiry?`~${p.expiry.slice(2).replace(/-/g,'')}`:'';
           const seat=p.seat==='Y'?'<span class="pnr-tag" style="background:var(--amber-dim);color:var(--amber2);border-color:var(--amber)">좌석요청</span>':'';
-          const cntry=(p.country&&p.country!=='KR')?`<span class="pnr-tag" style="background:var(--purple-dim);color:var(--purple2);border-color:var(--purple2)">${p.country}</span>`:'';
-          return `<tr class="air-pax-row pax-hidden" data-pax="${key}">
+          const cntry=(p.country&&p.country!=='KR')?`<span class="pnr-tag" style="background:var(--purple-dim);color:var(--purple2);border-color:var(--purple2)">${esc(p.country)}</span>`:'';
+          return `<tr class="air-pax-row pax-hidden" data-pax="${keyA}">
             <td></td><td></td><td></td><td></td>
-            <td class="pax-name">${p.isRep?'★ ':'└ '}${p.name}</td>
+            <td class="pax-name">${p.isRep?'★ ':'└ '}${esc(p.name)}</td>
             <td></td>
-            <td colspan="2" style="font-size:11px">${p.engFull||'<span class="muted">영문명 없음</span>'}</td>
-            <td class="center" style="font-size:11px">${p.gender||''}</td>
-            <td class="center" style="font-family:var(--mono);font-size:11px">${bd}</td>
-            <td colspan="2" style="font-family:var(--mono);font-size:11px">${pass} <span class="muted">${exp}</span> ${cntry}</td>
+            <td colspan="2" style="font-size:11px">${esc(p.engFull)||'<span class="muted">영문명 없음</span>'}</td>
+            <td class="center" style="font-size:11px">${esc(p.gender||'')}</td>
+            <td class="center" style="font-family:var(--mono);font-size:11px">${esc(bd)}</td>
+            <td colspan="2" style="font-family:var(--mono);font-size:11px">${pass} <span class="muted">${esc(exp)}</span> ${cntry}</td>
             <td class="center">${seat}</td>
             <td colspan="4"></td>
           </tr>`;
         }).join('')
-      : `<tr class="air-pax-row pax-hidden" data-pax="${key}"><td colspan="4"></td><td colspan="13" class="muted">명단 없음 (일행별예약 미연동)</td></tr>`;
+      : `<tr class="air-pax-row pax-hidden" data-pax="${keyA}"><td colspan="4"></td><td colspan="13" class="muted">명단 없음 (일행별예약 미연동)</td></tr>`;
     return headRow+paxRows;
   }).join('');
   attachTopScrollbars();
@@ -3259,14 +3263,14 @@ function renderInsurance(){
           : (excl>0 ? `<span class="tag tag-status-대기">${t.pax_list.length-excl}명 가입 · ${excl}명 제외</span>`
                     : '<span class="tag tag-status-정산">전원 가입</span>'))
       : '<span class="muted">명단 없음</span>';
-    const key=`ins:${t.eventSeq}`;
+    const key=`ins:${t.eventSeq}`, keyA=esc(key);
     const caret=t.pax_list.length?`<span class="exp-caret">▸</span>`:'<span class="exp-caret" style="opacity:.25">·</span>';
-    const headRow=`<tr class="air-team-row team-toggle" data-sec="ins" data-pax-key="${key}" onclick="if(event.target.type!=='checkbox')togglePax(this,'${key}')">
+    const headRow=`<tr class="air-team-row team-toggle" data-sec="ins" data-pax-key="${keyA}" onclick="if(event.target.type!=='checkbox')togglePax(this,'${escJs(key)}')">
       <td class="center">${caret}${t.no}</td>
       <td><span class="tag tag-status-${t.status}">${t.status}</span></td>
-      <td class="center" style="font-family:var(--mono)">${t.eventNo}</td>
-      <td><b>${t.repName}</b></td>
-      <td>${t.dep}</td>
+      <td class="center" style="font-family:var(--mono)">${esc(t.eventNo)}</td>
+      <td><b>${esc(t.repName)}</b></td>
+      <td>${esc(t.dep)}</td>
       <td class="muted" style="font-size:11px">${t.pax_list.length?`일행 ${t.pax_list.length}명${miss?` · <span style="color:var(--amber2)">누락 ${miss}</span>`:''}`:'명단 없음 (일행별예약 미연동)'}</td>
       <td class="center">${headStatus}</td>
       <td>${remarkCellFor(t,'ins')}</td>
@@ -3276,21 +3280,21 @@ function renderInsurance(){
       ? t.pax_list.map((p,idx)=>{
           const excluded=insIsExcluded(t.eventSeq,idx);
           const missing=insInfoMissing(p,t.arr);
-          const birth = p.birth ? p.birth : '<span class="tag tag-status-대기" style="font-size:9px">생년월일 없음</span>';
-          const gender = p.gender ? p.gender : '<span class="tag tag-status-대기" style="font-size:9px">성별 없음</span>';
+          const birth = p.birth ? esc(p.birth) : '<span class="tag tag-status-대기" style="font-size:9px">생년월일 없음</span>';
+          const gender = p.gender ? esc(p.gender) : '<span class="tag tag-status-대기" style="font-size:9px">성별 없음</span>';
           const age = ageAt(p.birth, t.dep);
           const ageHtml = age!==null ? `<span class="pnr-tag" style="background:var(--accent-dim);color:var(--accent2);border-color:var(--accent)">만 ${age}세</span>` : '';
           const status = excluded
             ? '<span class="tag tag-status-취소">제외</span>'
             : (missing ? '<span class="tag tag-status-대기">정보 누락</span>' : '<span class="tag tag-status-정산">가입</span>');
-          return `<tr class="air-pax-row pax-hidden${excluded?' bk-row-cancel':''}" data-pax="${key}">
+          return `<tr class="air-pax-row pax-hidden${excluded?' bk-row-cancel':''}" data-pax="${keyA}">
             <td></td><td></td><td></td>
-            <td class="pax-name">${p.isRep?'★ ':'└ '}${p.name}</td>
-            <td style="font-size:11px">${p.engFull||'<span class="muted">영문명 없음</span>'}</td>
+            <td class="pax-name">${p.isRep?'★ ':'└ '}${esc(p.name)}</td>
+            <td style="font-size:11px">${esc(p.engFull)||'<span class="muted">영문명 없음</span>'}</td>
             <td style="font-family:var(--mono);font-size:11px">${birth} &nbsp;·&nbsp; ${gender} &nbsp; ${ageHtml}</td>
             <td class="center">${status}</td>
             <td></td>
-            <td class="center"><input type="checkbox" class="chk" ${excluded?'checked':''} onchange="toggleInsExclude('${t.eventSeq}',${idx},this.checked)" onclick="event.stopPropagation()" title="가입을 원치 않는 손님만 체크"></td>
+            <td class="center"><input type="checkbox" class="chk" ${excluded?'checked':''} onchange="toggleInsExclude('${escJs(t.eventSeq)}',${idx},this.checked)" onclick="event.stopPropagation()" title="가입을 원치 않는 손님만 체크"></td>
           </tr>`;
         }).join('')
       : '';
@@ -3310,19 +3314,19 @@ function toggleInsExclude(seq,idx,val){
 /* 송영/숙소/골프/식사 공통: 팀 명단 하위 행 HTML (기본 숨김)
    colspanFull = 해당 표의 전체 컬럼 수. 명단은 [이름 · 영문 · 성별 · 생년월일]만 간단히. */
 function paxAccordionRows(t, section, colspanFull){
-  const key=`${section}:${t.eventSeq}`;
+  const key=`${section}:${t.eventSeq}`, keyA=esc(key);
   if(!t.pax_list.length){
-    return `<tr class="air-pax-row pax-hidden" data-pax="${key}"><td colspan="${colspanFull}" class="muted" style="font-size:11px">명단 없음 (일행별예약 미연동)</td></tr>`;
+    return `<tr class="air-pax-row pax-hidden" data-pax="${keyA}"><td colspan="${colspanFull}" class="muted" style="font-size:11px">명단 없음 (일행별예약 미연동)</td></tr>`;
   }
-  return `<tr class="pax-subhead pax-hidden" data-pax="${key}"><td colspan="${colspanFull}">└ 일행 명단 ${t.pax_list.length}명 — 이름 · 영문 · 성별 · 생년월일</td></tr>`
+  return `<tr class="pax-subhead pax-hidden" data-pax="${keyA}"><td colspan="${colspanFull}">└ 일행 명단 ${t.pax_list.length}명 — 이름 · 영문 · 성별 · 생년월일</td></tr>`
     + t.pax_list.map(p=>{
         const bd=p.birth||'';
-        return `<tr class="air-pax-row pax-hidden" data-pax="${key}">
+        return `<tr class="air-pax-row pax-hidden" data-pax="${keyA}">
           <td colspan="${colspanFull}" style="font-size:11px;padding-left:18px">
-            <span class="pax-name">${p.isRep?'★ ':'└ '}${p.name}</span>
-            &nbsp; <span style="font-family:var(--mono)">${p.engFull||'<span class="muted">영문명 없음</span>'}</span>
-            &nbsp;·&nbsp; ${p.gender||'<span class="muted">-</span>'}
-            &nbsp;·&nbsp; <span style="font-family:var(--mono)">${bd||'<span class="muted">생년월일 없음</span>'}</span>
+            <span class="pax-name">${p.isRep?'★ ':'└ '}${esc(p.name)}</span>
+            &nbsp; <span style="font-family:var(--mono)">${esc(p.engFull)||'<span class="muted">영문명 없음</span>'}</span>
+            &nbsp;·&nbsp; ${esc(p.gender)||'<span class="muted">-</span>'}
+            &nbsp;·&nbsp; <span style="font-family:var(--mono)">${esc(bd)||'<span class="muted">생년월일 없음</span>'}</span>
           </td>
         </tr>`;
       }).join('');
@@ -3330,7 +3334,7 @@ function paxAccordionRows(t, section, colspanFull){
 /* 팀 행 첫 칸에 펼침 화살표 + 클릭 토글 속성 부여용 */
 function teamRowAttrs(t, section){
   const key=`${section}:${t.eventSeq}`;
-  return `class="team-toggle" data-sec="${section}" onclick="togglePax(this,'${key}')"`;
+  return `class="team-toggle" data-sec="${section}" onclick="togglePax(this,'${escJs(key)}')"`;
 }
 function caretFor(t){
   return t.pax_list.length?`<span class="exp-caret">▸</span>`:'<span class="exp-caret" style="opacity:.25">·</span>';
@@ -3357,14 +3361,14 @@ function renderTransfer(){
     const headRow=`<tr ${teamRowAttrs(t,'transferOut')}>
       <td class="center">${caretFor(t)}${t.no}</td>
       <td><span class="tag tag-status-${t.status}">${t.status}</span></td>
-      <td class="center" style="font-family:var(--mono)">${t.eventNo}</td>
-      <td><b>${t.repName}</b></td>
+      <td class="center" style="font-family:var(--mono)">${esc(t.eventNo)}</td>
+      <td><b>${esc(t.repName)}</b></td>
       <td class="num">${t.pax}</td>
-      <td class="center">${t.apisOrigin||t.origin}</td>
-      <td class="center" style="font-family:var(--mono);font-size:11px">${depFlight}</td>
-      <td class="center" style="font-family:var(--mono)">${t.arrDepTime||'-'}</td>
-      <td class="center" style="font-family:var(--mono)">${t.arrTimeJP||'-'}</td>
-      <td class="center">${t.arrDateLocal||'-'}</td>
+      <td class="center">${esc(t.apisOrigin||t.origin)}</td>
+      <td class="center" style="font-family:var(--mono);font-size:11px">${esc(depFlight)}</td>
+      <td class="center" style="font-family:var(--mono)">${esc(t.arrDepTime||'-')}</td>
+      <td class="center" style="font-family:var(--mono)">${esc(t.arrTimeJP||'-')}</td>
+      <td class="center">${esc(t.arrDateLocal||'-')}</td>
       <td>${accomTag(t.accom)}</td>
       <td>${remarkCellFor(t,'transfer')}</td>
     </tr>`;
@@ -3378,13 +3382,13 @@ function renderTransfer(){
     const headRow=`<tr ${teamRowAttrs(t,'transferRet')}>
       <td class="center">${caretFor(t)}${t.no}</td>
       <td><span class="tag tag-status-${t.status}">${t.status}</span></td>
-      <td class="center" style="font-family:var(--mono)">${t.eventNo}</td>
-      <td><b>${t.repName}</b></td>
+      <td class="center" style="font-family:var(--mono)">${esc(t.eventNo)}</td>
+      <td><b>${esc(t.repName)}</b></td>
       <td class="num">${t.pax}</td>
-      <td class="center">${t.apisOrigin||t.origin}</td>
-      <td class="center" style="font-family:var(--mono);font-size:11px">${retFlight}</td>
-      <td class="center" style="font-family:var(--mono)">${t.retTimeJP||'-'}</td>
-      <td class="center">${t.depDateLocal||'-'}</td>
+      <td class="center">${esc(t.apisOrigin||t.origin)}</td>
+      <td class="center" style="font-family:var(--mono);font-size:11px">${esc(retFlight)}</td>
+      <td class="center" style="font-family:var(--mono)">${esc(t.retTimeJP||'-')}</td>
+      <td class="center">${esc(t.depDateLocal||'-')}</td>
       <td>${accomTag(t.accom)}</td>
       <td>${remarkCellFor(t,'transfer')}</td>
     </tr>`;
@@ -3420,7 +3424,7 @@ function renderAccom(){
       const filled=rs.filter(t=>actualHotelOf(t)).length;
       sub=`<div style="font-size:10px;color:${filled===rs.length?'var(--green2)':'var(--orange,#D97706)'};margin-top:2px">실제 호텔명 ${filled}/${rs.length} 입력</div>`;
     }
-    return `<div class="sum-box"><div class="sum-label">${a}</div><div class="sum-val">${rs.length}건 · ${pax}명</div>${sub}</div>`;
+    return `<div class="sum-box"><div class="sum-label">${esc(a)}</div><div class="sum-val">${rs.length}건 · ${pax}명</div>${sub}</div>`;
   }).filter(Boolean).join('');
   document.getElementById('accom-summary').innerHTML=boxes;
   // 숙소별 그룹핑 테이블
@@ -3434,19 +3438,19 @@ function renderAccom(){
     if(t.accom!==prev){
       prev=t.accom;
       const grp=sorted.filter(x=>x.accom===t.accom);
-      header=`<tr class="tr-section"><td colspan="11">◎ ${t.accom} — ${grp.length}건 · ${grp.reduce((s,x)=>s+x.pax,0)}명</td></tr>`;
+      header=`<tr class="tr-section"><td colspan="11">◎ ${esc(t.accom)} — ${grp.length}건 · ${grp.reduce((s,x)=>s+x.pax,0)}명</td></tr>`;
     }
     const headRow=`<tr ${teamRowAttrs(t,'accom')}>
       <td class="center">${caretFor(t)}${t.no}</td>
       <td><span class="tag tag-status-${t.status}">${t.status}</span></td>
-      <td class="center" style="font-family:var(--mono)">${t.eventNo}</td>
-      <td><b>${t.repName}</b></td>
+      <td class="center" style="font-family:var(--mono)">${esc(t.eventNo)}</td>
+      <td><b>${esc(t.repName)}</b></td>
       <td>${accomTag(t.accom)}${cityHotelCell(t)}</td>
-      <td>${t.roomType||'-'}</td>
-      <td class="center">${t.period}</td>
+      <td>${esc(t.roomType||'-')}</td>
+      <td class="center">${esc(t.period)}</td>
       <td class="num">${t.pax}</td>
-      <td>${t.dep}</td>
-      <td>${t.arr}</td>
+      <td>${esc(t.dep)}</td>
+      <td>${esc(t.arr)}</td>
       <td>${remarkCellFor(t,'accom')}</td>
     </tr>`;
     return header+headRow+paxAccordionRows(t,'accom',ACCOM_HDR.length);
@@ -3456,11 +3460,11 @@ function renderAccom(){
 /* 시내 호텔이면 숙소 칸 아래에 실제 호텔명 입력칸. 그 외 숙소는 빈 문자열 */
 function cityHotelCell(t){
   if(!isCityHotel(t.accom)) return '';
-  const v=actualHotelOf(t).replace(/"/g,'&quot;');
+  const v=esc(actualHotelOf(t));
   return `<div class="city-hotel-wrap">
     <span class="city-hotel-lab">실제 호텔명</span>
     <input class="city-hotel-input" type="text" value="${v}" placeholder="예: ANA홀리데이인"
-      onchange="updateActualHotel('${t.eventSeq}',this.value)"
+      onchange="updateActualHotel('${escJs(t.eventSeq)}',this.value)"
       onclick="event.stopPropagation()" onmousedown="event.stopPropagation()">
   </div>`;
 }
@@ -3476,22 +3480,22 @@ function renderGolf(){
   const byCourse={};
   golfTeams.forEach(t=>{ const c=t.golf||'-'; (byCourse[c]=byCourse[c]||{teams:0,pax:0}); byCourse[c].teams++; byCourse[c].pax+=t.pax; });
   document.getElementById('golf-summary').innerHTML=Object.entries(byCourse).sort((a,b)=>b[1].teams-a[1].teams).map(([c,v])=>
-    `<div class="sum-box"><div class="sum-label">${c}</div><div class="sum-val">${v.teams}건 · ${v.pax}명</div></div>`).join('');
+    `<div class="sum-box"><div class="sum-label">${esc(c)}</div><div class="sum-val">${v.teams}건 · ${v.pax}명</div></div>`).join('');
 
   document.getElementById('golf-tbody').innerHTML = golfTeams.map(t=>{
     const headRow=`<tr ${teamRowAttrs(t,'golf')}>
       <td class="center">${caretFor(t)}${t.no}</td>
       <td><span class="tag tag-status-${t.status}">${t.status}</span></td>
-      <td class="center" style="font-family:var(--mono)">${t.eventNo}</td>
-      <td><b>${t.repName}</b></td>
-      <td class="center">${t.apisOrigin||t.origin}</td>
-      <td class="center">${t.region||'-'}</td>
-      <td>${t.golf||'-'}</td>
-      <td class="muted" style="font-size:11px">${t.prodName}</td>
-      <td class="center">${t.period}</td>
+      <td class="center" style="font-family:var(--mono)">${esc(t.eventNo)}</td>
+      <td><b>${esc(t.repName)}</b></td>
+      <td class="center">${esc(t.apisOrigin||t.origin)}</td>
+      <td class="center">${esc(t.region||'-')}</td>
+      <td>${esc(t.golf||'-')}</td>
+      <td class="muted" style="font-size:11px">${esc(t.prodName)}</td>
+      <td class="center">${esc(t.period)}</td>
       <td class="num">${t.pax}</td>
-      <td>${t.dep}</td>
-      <td>${t.arr}</td>
+      <td>${esc(t.dep)}</td>
+      <td>${esc(t.arr)}</td>
       <td>${remarkCellFor(t,'golf')}</td>
     </tr>`;
     return headRow+paxAccordionRows(t,'golf',GOLF_HDR.length);
@@ -3518,13 +3522,13 @@ function renderDinner(){
     const headRow=`<tr ${teamRowAttrs(t,'dinner')}>
       <td class="center">${caretFor(t)}${t.no}</td>
       <td><span class="tag tag-status-${t.status}">${t.status}</span></td>
-      <td class="center" style="font-family:var(--mono)">${t.eventNo}</td>
-      <td><b>${t.repName}</b></td>
+      <td class="center" style="font-family:var(--mono)">${esc(t.eventNo)}</td>
+      <td><b>${esc(t.repName)}</b></td>
       <td>${accomTag(t.accom)}</td>
-      <td class="center">${t.period}</td>
+      <td class="center">${esc(t.period)}</td>
       <td class="num">${t.pax}</td>
-      <td>${t.dep}</td>
-      <td>${t.arr}</td>
+      <td>${esc(t.dep)}</td>
+      <td>${esc(t.arr)}</td>
       <td>${remarkCellFor(t,'dinner')}</td>
     </tr>`;
     return headRow+paxAccordionRows(t,'dinner',DINNER_HDR.length);
@@ -3692,19 +3696,19 @@ function renderVerify(){
     return `<tr>
       <td class="center">${t.no}</td>
       <td><span class="tag tag-status-${t.status}">${t.status}</span></td>
-      <td><b>${t.repName}</b>${agencyBadge(t)}</td>
+      <td><b>${esc(t.repName)}</b>${agencyBadge(t)}</td>
       <td>${accomTag(t.accom)} ${t.unit&&!c.unit.matched?'<span class="muted" style="font-size:9px">기본단가</span>':''} ${c.isPkg?`<span class="tag" style="background:var(--accent-dim);color:var(--accent);font-size:9px">패키지${c.pkgFromPreset?'·프리셋':''}</span>`:''}</td>
       <td class="center">${c.nights}박</td>
       <td class="num">${c.pax}</td>
       <td class="num"${c.isPkg?' style="opacity:.35"':''}>¥${c.stayTotal.toLocaleString()}</td>
       <td class="num"${c.isPkg?' style="opacity:.35"':''}>¥${c.transferTotal.toLocaleString()}</td>
-      <td class="num"><input type="text" inputmode="numeric" class="v-adj" value="${ad.yenEtc?Number(ad.yenEtc).toLocaleString():''}" placeholder="0" onchange="setVAdj('${t.eventSeq}','yenEtc',this.value)"${c.isPkg?' style="opacity:.35"':''}></td>
+      <td class="num"><input type="text" inputmode="numeric" class="v-adj" value="${ad.yenEtc?Number(ad.yenEtc).toLocaleString():''}" placeholder="0" onchange="setVAdj('${escJs(t.eventSeq)}','yenEtc',this.value)"${c.isPkg?' style="opacity:.35"':''}></td>
       <td class="num"${c.isPkg?' style="opacity:.35"':''}>${c.rate?c.rate.toLocaleString():'<span class="muted">미등록</span>'}</td>
       <td class="num"${c.isPkg?' style="opacity:.35"':''}>${c.rate?'₩'+c.yenKRW.toLocaleString():'-'}</td>
       <td class="num"${c.isPkg?' style="opacity:.35"':''}>${c.airTotal!=null?'₩'+c.airTotal.toLocaleString():'<span class="muted">미등록</span>'}</td>
       <td class="num"${c.isPkg?' style="opacity:.35"':''}>₩${c.mgmtTotal.toLocaleString()}</td>
-      <td class="num"><input type="text" inputmode="numeric" class="v-adj" value="${ad.krwEtc?Number(ad.krwEtc).toLocaleString():''}" placeholder="0" onchange="setVAdj('${t.eventSeq}','krwEtc',this.value)"${c.isPkg?' style="opacity:.35"':''}></td>
-      <td class="num"><input type="text" inputmode="numeric" class="v-adj" value="${ad.pkgPrice?Number(ad.pkgPrice).toLocaleString():''}" placeholder="${c.pkgFromPreset?'프리셋 '+c.pkgUnit.toLocaleString():'0'}" title="1인 패키지가(원). 비우면 마스터 프리셋(숙소+박수) 자동 적용. 직접 입력 시 이 값이 우선." onchange="setVAdj('${t.eventSeq}','pkgPrice',this.value)"></td>
+      <td class="num"><input type="text" inputmode="numeric" class="v-adj" value="${ad.krwEtc?Number(ad.krwEtc).toLocaleString():''}" placeholder="0" onchange="setVAdj('${escJs(t.eventSeq)}','krwEtc',this.value)"${c.isPkg?' style="opacity:.35"':''}></td>
+      <td class="num"><input type="text" inputmode="numeric" class="v-adj" value="${ad.pkgPrice?Number(ad.pkgPrice).toLocaleString():''}" placeholder="${c.pkgFromPreset?'프리셋 '+c.pkgUnit.toLocaleString():'0'}" title="1인 패키지가(원). 비우면 마스터 프리셋(숙소+박수) 자동 적용. 직접 입력 시 이 값이 우선." onchange="setVAdj('${escJs(t.eventSeq)}','pkgPrice',this.value)"></td>
       <td class="num">${c.expected!=null?'<b>₩'+c.expected.toLocaleString()+'</b>'+(c.isPkg?'<br><span class="muted" style="font-size:9px">₩'+c.pkgUnit.toLocaleString()+'×'+c.pax+'명</span>':''):'<span class="muted">산출 불가</span>'}</td>
       <td class="num">${won(t.sales)}</td>
       <td class="num">${diffCell}</td>
@@ -4038,14 +4042,14 @@ function renderFieldNotes(){
     const note=[x.roomNote,x.flightNote].filter(Boolean).join('<br>')
       || (x.unknown ? '<span class="muted">명단·성별이 들어오면 자동으로 분류됩니다</span>' : '');
     return `<tr>
-      <td>${eventNoOf(x.seq)}</td>
-      <td><b>${repNameOf(x.seq)||'-'}</b>${agencyBadge(teamOf(x.seq))}</td>
-      <td class="center">${x.status||'-'}</td>
+      <td>${esc(eventNoOf(x.seq))}</td>
+      <td><b>${esc(repNameOf(x.seq)||'-')}</b>${agencyBadge(teamOf(x.seq))}</td>
+      <td class="center">${esc(x.status||'-')}</td>
       <td class="center"><b>${x.pax}명</b></td>
-      <td class="center">${x.gender}</td>
+      <td class="center">${esc(x.gender)}</td>
       <td>${what}</td>
       <td style="font-size:12px;color:var(--text2);line-height:1.6">${note}</td>
-      <td class="center">${x.dep||'-'}</td>
+      <td class="center">${esc(x.dep||'-')}</td>
     </tr>`;
   }).join('');
   box.innerHTML=`<div class="tbl-wrap"><table>
@@ -4107,30 +4111,30 @@ function renderAudit(){
     </div>`;
   };
 
-  const colSeq={h:'행사번호',f:x=>eventNoOf(x.seq)};
-  const colRep={h:'대표고객',f:x=>'<b>'+(repNameOf(x.seq)||'-')+'</b>'+agencyBadge(teamOf(x.seq))};
+  const colSeq={h:'행사번호',f:x=>esc(eventNoOf(x.seq))};
+  const colRep={h:'대표고객',f:x=>'<b>'+esc(repNameOf(x.seq)||'-')+'</b>'+agencyBadge(teamOf(x.seq))};
   const colProd={h:'상품명',f:x=>{
     const t=teamOf(x.seq); const p=t&&t.prodName?String(t.prodName):'';
-    return p?'<div style="white-space:normal;max-width:200px;font-size:11px;color:var(--text3);line-height:1.4">'+p+'</div>':'<span class="muted">-</span>';
+    return p?'<div style="white-space:normal;max-width:200px;font-size:11px;color:var(--text3);line-height:1.4">'+esc(p)+'</div>':'<span class="muted">-</span>';
   }};
-  const colName={h:'손님',f:x=>x.name||'-'};
-  const colDep={h:'출발일',f:x=>x.dep||'-'};
+  const colName={h:'손님',f:x=>esc(x.name||'-')};
+  const colDep={h:'출발일',f:x=>esc(x.dep||'-')};
 
   const blocks=[];
   blocks.push(block('engSpace','영문명 공백·특수문자',
     '엠클릭 외교부 여권검수 후 다시 붙이지 않아 공백이 남은 건. 발권·온라인 체크인 안내(붙여서)와 어긋납니다. 엠클릭에서 공백 제거 후 저장하세요.',
     I.engSpace,
-    [colSeq,colRep,colProd,colName,{h:'위치',f:x=>x.field},{h:'현재 값',f:x=>'<span style="color:var(--red);font-weight:700">'+x.cur+'</span>'},{h:'권장(붙임)',f:x=>'<span style="color:var(--green)">'+x.rec+'</span>'},colDep],
+    [colSeq,colRep,colProd,colName,{h:'위치',f:x=>esc(x.field)},{h:'현재 값',f:x=>'<span style="color:var(--red);font-weight:700">'+esc(x.cur)+'</span>'},{h:'권장(붙임)',f:x=>'<span style="color:var(--green)">'+esc(x.rec)+'</span>'},colDep],
     'severe'));
   blocks.push(block('engCheck','영문명 재확인 필요',
     '한글명 대비 영문 표기를 점검합니다. 🔴 미입력·한글/숫자 섞임·성씨/이름 초성 불일치는 발권 전 수정이 필요합니다. 🟠 표기 변형은 여권에 그대로면 정상이니 참고만 하세요(로마자 표기는 사람마다 다를 수 있습니다). 이름 첫 글자가 모음(ㅇ)으로 시작하면 영문 첫 글자가 다양해 검증을 보류합니다.',
     I.engCheck,
-    [colSeq,colRep,colName,{h:'사유',f:x=>'<span style="color:'+(x.severe?'var(--red)':'var(--amber2,#D97706)')+';font-weight:600">'+x.reason+'</span>'},{h:'현재 (성/이름)',f:x=>'<span style="font-family:var(--mono)">'+x.cur+'</span>'},{h:'조치',f:x=>'<span style="color:var(--text3)">'+x.rec+'</span>'},colDep],
+    [colSeq,colRep,colName,{h:'사유',f:x=>'<span style="color:'+(x.severe?'var(--red)':'var(--amber2,#D97706)')+';font-weight:600">'+esc(x.reason)+'</span>'},{h:'현재 (성/이름)',f:x=>'<span style="font-family:var(--mono)">'+esc(x.cur)+'</span>'},{h:'조치',f:x=>'<span style="color:var(--text3)">'+esc(x.rec)+'</span>'},colDep],
     'severe'));
   blocks.push(block('expSoon','여권 만료 임박',
     '출발일 기준 잔여 6개월 미만(3개월 미만은 긴급). 손님께 여권 갱신 안내가 필요합니다.',
     I.expSoon,
-    [colSeq,colRep,colProd,colName,{h:'만료일',f:x=>'<span style="color:var(--red);font-weight:700">'+x.expiry+'</span>'},colDep,{h:'잔여',f:x=>x.days+'일'}],
+    [colSeq,colRep,colProd,colName,{h:'만료일',f:x=>'<span style="color:var(--red);font-weight:700">'+esc(x.expiry)+'</span>'},colDep,{h:'잔여',f:x=>x.days+'일'}],
     'severe'));
   blocks.push(block('expMiss','여권 만료일 누락','만료일이 비어 있는 건. 발권·체크인 전 입력이 필요합니다.',
     I.expMiss,[colSeq,colRep,colProd,colName,colDep],null));
@@ -4140,15 +4144,15 @@ function renderAudit(){
     '같은 사람이 <b>같은 팀 안에 두 번</b> 들어갔거나, <b>일정이 겹치는 다른 팀</b>에도 들어간 건입니다. 한쪽은 취소했어야 할 건이거나 명단을 잘못 붙여 넣은 것이며, 그대로 두면 <b>두 번 발권</b>됩니다. 엠클릭에서 어느 쪽이 맞는지 확인해 한쪽을 지우세요. ※ 동명이인을 부르지 않도록 <b>생년월일</b>(없으면 여권번호)까지 같을 때만 잡습니다 — 둘 다 비어 있으면 검사하지 않습니다.',
     I.dupPax,
     [colSeq,colRep,colName,
-     {h:'생년월일',f:x=>x.birth||'<span class="muted">-</span>'},
-     {h:'사유',f:x=>'<span style="color:var(--red);font-weight:600">'+x.kind+'</span>'},
-     {h:'이 건 일정',f:x=>x.span},
-     {h:'겹친 상대',f:x=>eventNoOf(x.other)+'<br><span style="font-size:11px;color:var(--text3)">'+(repNameOf(x.other)||'-')+' · '+x.otherSpan+'</span>'}],
+     {h:'생년월일',f:x=>esc(x.birth)||'<span class="muted">-</span>'},
+     {h:'사유',f:x=>'<span style="color:var(--red);font-weight:600">'+esc(x.kind)+'</span>'},
+     {h:'이 건 일정',f:x=>esc(x.span)},
+     {h:'겹친 상대',f:x=>esc(eventNoOf(x.other))+'<br><span style="font-size:11px;color:var(--text3)">'+esc((repNameOf(x.other)||'-')+' · '+x.otherSpan)+'</span>'}],
     null));
   blocks.push(block('ticketMix','발권-명단 점검 (발권 후 변경 의심)',
     '한 행사에서 PNR(발권)이 있는 손님과 없는 손님이 섞인 건입니다. 발권 이후 명단이 바뀌었거나 일부만 발권된 상태일 수 있어, 발권자↔명단 불일치로 취소수수료·재발권이 발생할 수 있습니다. 발권된 PNR과 현재 명단이 맞는지 확인하세요. (발권 진행 중이면 정상일 수 있습니다)',
     I.ticketMix,
-    [colSeq,colRep,colProd,{h:'미발권 손님',f:x=>'<b style="color:var(--amber2,#D97706)">'+x.name+'</b>'},{h:'팀 발권 PNR',f:x=>'<span style="font-family:var(--mono)">'+(x.teamPnr||'-')+'</span>'},{h:'발권된 손님',f:x=>'<span class="muted">'+(x.ticked||'-')+'</span>'},colDep],
+    [colSeq,colRep,colProd,{h:'미발권 손님',f:x=>'<b style="color:var(--amber2,#D97706)">'+esc(x.name)+'</b>'},{h:'팀 발권 PNR',f:x=>'<span style="font-family:var(--mono)">'+esc(x.teamPnr||'-')+'</span>'},{h:'발권된 손님',f:x=>'<span class="muted">'+esc(x.ticked||'-')+'</span>'},colDep],
     'severe'));
 
   const html=blocks.filter(Boolean).join('');
@@ -4199,7 +4203,7 @@ function initVcalControls(){
   const rsel=document.getElementById('vcal-resort');
   const cur=vcalResort;
   const opts=resortMaster.filter(r=>!r.sellStop);
-  rsel.innerHTML=opts.map(r=>`<option value="${r.name.replace(/"/g,'&quot;')}">${r.name}</option>`).join('');
+  rsel.innerHTML=opts.map(r=>`<option value="${esc(r.name)}">${r.name}</option>`).join('');
   if(cur && opts.some(r=>r.name===cur)){ rsel.value=cur; vcalResort=cur; }
   else { vcalResort = rsel.value || (opts[0]&&opts[0].name) || ''; rsel.value=vcalResort; }
   vcalSyncOrigins();
@@ -4210,7 +4214,7 @@ function vcalSyncOrigins(){
   const r=resortMaster.find(x=>x.name===vcalResort);
   const osel=document.getElementById('vcal-origin');
   const opts=(r&&r.airOut?r.airOut.split('/').map(s=>s.trim()).filter(Boolean):['인천']);
-  osel.innerHTML=opts.map(o=>`<option value="${o}">${o} 출발</option>`).join('');
+  osel.innerHTML=opts.map(o=>`<option value="${esc(o)}">${esc(o)} 출발</option>`).join('');
   if(opts.includes(vcalOrigin)) osel.value=vcalOrigin; else vcalOrigin=opts[0]||'';
 }
 function vcalOnResort(){
@@ -4437,10 +4441,10 @@ function renderVcalRegBar(){
     document.getElementById('vcal-reg-chips').innerHTML=ms.map(ym=>{
       const m=vcalMeta[ym]||{};
       const who=[m.by||'', m.at?vcalWhen(m.at):''].filter(Boolean).join(' · ');
-      return `<span class="blk-chip blk-chip-on" style="cursor:default" title="${MT.escHtml(who?'등록 '+who:'등록 정보 없음')}">`
-           + `${ym} ✓`
+      return `<span class="blk-chip blk-chip-on" style="cursor:default" title="${esc(who?'등록 '+who:'등록 정보 없음')}">`
+           + `${esc(ym)} ✓`
            + (who?` <span style="font-weight:400;opacity:.75;font-size:10px;margin-left:2px">${MT.escHtml(who)}</span>`:'')
-           + ` <span style="cursor:pointer;color:var(--red);font-weight:700;margin-left:4px" onclick="vcalUnregisterMonth('${ym}')" title="등록 해제 — 서버에서도 지워집니다">×</span></span>`;
+           + ` <span style="cursor:pointer;color:var(--red);font-weight:700;margin-left:4px" onclick="vcalUnregisterMonth('${escJs(ym)}')" title="등록 해제 — 서버에서도 지워집니다">×</span></span>`;
     }).join('');
   }
   // 현황 표가 떠 있으면 월 전환 네비도 갱신
@@ -4498,7 +4502,7 @@ function renderVcal(){
       const labels=dayPats.map(p=>p.label).join(' · ');
       html+=`<td class="vcal-cell has ${dowCls} ${selCls}" onclick="vcalSelect('${dateStr}')">
         <div class="vcal-daynum">${d}</div>
-        <div><span class="vcal-deplabel">${labels}</span>${hasBook?`<span class="vcal-bookbadge">${bookByDate[dateStr].length}팀</span>`:''}</div>
+        <div><span class="vcal-deplabel">${esc(labels)}</span>${hasBook?`<span class="vcal-bookbadge">${bookByDate[dateStr].length}팀</span>`:''}</div>
         ${spec&&spec.ready?`<div class="vcal-priceline">₩${spec.total.toLocaleString()}</div>`:(spec?'<div class="vcal-priceline" style="color:var(--amber2)">기준미등록</div>':'')}
         ${vcalAvailBadge(av)}</td>`;
     } else {
@@ -4539,8 +4543,8 @@ function renderVcalDetail(dateStr, bookings){
   const WK=['일','월','화','수','목','금','토'];
   let dayPats=isFree?[{free:true,nights:null,label:'자유(1박~)'}]:pats.filter(p=>p.dow===dow);
   const ym=vcalMonth;
-  let html=`<div class="vcal-detail-head">${dateStr} (${WK[dow]}) · ${vcalResort}</div>
-    <div class="vcal-detail-sub">${vcalOrigin} 출발 → ${r.airIn||r.arrCode||'-'}${r.arrCode?' ('+r.arrCode+')':''} · 안내 환율 기준 ${ym}</div>
+  let html=`<div class="vcal-detail-head">${dateStr} (${WK[dow]}) · ${esc(vcalResort)}</div>
+    <div class="vcal-detail-sub">${esc(vcalOrigin)} 출발 → ${esc(r.airIn||r.arrCode||'-')}${esc(r.arrCode?' ('+r.arrCode+')':'')} · 안내 환율 기준 ${ym}</div>
     ${!vcalHasBlock()?'<div class="vcal-avline vcal-avline-spill" style="margin:0 0 12px">⬜ 예약 가능여부는 「자료 불러오기」에서 호텔 블록표를 붙여넣으면 함께 표시됩니다. 여러 달을 올려 두면 월말 출발 연박도 끊김 없이 계산됩니다(현재 미등록).</div>':''}`;
 
   dayPats.forEach((p,pi)=>{
@@ -4549,8 +4553,8 @@ function renderVcalDetail(dateStr, bookings){
     const av=vcalAvail(vcalResort,dateStr,nights);
     html+=`<div class="vcal-pat">
       <div class="vcal-pat-head">
-        <span class="vcal-pat-title">${p.label}${isFree?` <input id="vcal-freenights" type="text" inputmode="numeric" value="${nights}" style="width:42px;padding:3px 6px;border:1px solid var(--border2);border-radius:6px;text-align:center" onchange="renderVcal()">박`:''}</span>
-        <span class="vcal-pat-route">${airportCode(vcalOrigin)||vcalOrigin} → ${r.arrCode||'-'} · ${nights}박</span>
+        <span class="vcal-pat-title">${esc(p.label)}${isFree?` <input id="vcal-freenights" type="text" inputmode="numeric" value="${nights}" style="width:42px;padding:3px 6px;border:1px solid var(--border2);border-radius:6px;text-align:center" onchange="renderVcal()">박`:''}</span>
+        <span class="vcal-pat-route">${esc(airportCode(vcalOrigin)||vcalOrigin)} → ${esc(r.arrCode||'-')} · ${nights}박</span>
         ${vcalAvailBadge(av)}
       </div>
       ${vcalAvailLine(av)}`;
@@ -4574,7 +4578,7 @@ function renderVcalDetail(dateStr, bookings){
         <div class="vcal-spec-grp">
           <div class="vcal-spec-label">원화 (₩/인)</div>
           <div class="vcal-spec-row"><span>엔화 환산분</span><span class="amt">₩${spec.yenKRW.toLocaleString()}</span></div>
-          <div class="vcal-spec-row"><span>항공요금 <span class="calc">${ym}·${airportCode(vcalOrigin)}→${r.arrCode}·${nights}박</span></span><span class="amt">₩${spec.airfare.toLocaleString()}</span></div>
+          <div class="vcal-spec-row"><span>항공요금 <span class="calc">${ym}·${esc(airportCode(vcalOrigin))}→${esc(r.arrCode)}·${nights}박</span></span><span class="amt">₩${spec.airfare.toLocaleString()}</span></div>
           <div class="vcal-spec-row"><span>회원관리비</span><span class="amt">₩${spec.mgmt.toLocaleString()}</span></div>
         </div>
         <div class="vcal-total"><span class="vcal-total-label">안내 투어피 (1인)</span><span class="vcal-total-val">₩${spec.total.toLocaleString()}</span></div>
@@ -4590,8 +4594,8 @@ function renderVcalDetail(dateStr, bookings){
         <div class="vcal-bookings">
           <div class="vcal-bookings-head">
             <span class="vcal-bookings-title">이 출발편 예약 ${gts.length}팀</span>
-            ${spec.ready?`<label class="vcal-preset-chk"><input type="checkbox" id="${gid}-preset" checked> 프리셋 등록(${vcalResort}·${nights}박)</label>
-            <button class="vcal-apply-btn" onclick="vcalApply('${gid}','${vcalResort.replace(/'/g,"\\'")}','${nights}',${spec.total})">체크 팀에 이 금액 적용</button>`:''}
+            ${spec.ready?`<label class="vcal-preset-chk"><input type="checkbox" id="${gid}-preset" checked> 프리셋 등록(${esc(vcalResort)}·${nights}박)</label>
+            <button class="vcal-apply-btn" onclick="vcalApply('${gid}','${escJs(vcalResort)}','${nights}',${spec.total})">체크 팀에 이 금액 적용</button>`:''}
           </div>
           <table class="vcal-tlist">
             <thead><tr>
@@ -4603,8 +4607,8 @@ function renderVcalDetail(dateStr, bookings){
         let diffCell='<span class="muted">-</span>';
         if(spec.ready){ const dff=unitSale-spec.total; const cls=Math.abs(dff)<=1?'vcal-diff-ok':(dff>0?'vcal-diff-pos':'vcal-diff-neg'); diffCell=`<span class="${cls}">${dff>0?'+':''}${won(dff)}</span>`; }
         html+=`<tr>
-          ${spec.ready?`<td class="center"><input type="checkbox" class="${gid}-chk" data-seq="${t.eventSeq}" onchange="vcalCheck('${t.eventSeq}',this.checked)" ${VCAL_CHK.has(String(t.eventSeq))?'checked':''}></td>`:''}
-          <td><b>${t.repName}</b></td>
+          ${spec.ready?`<td class="center"><input type="checkbox" class="${gid}-chk" data-seq="${esc(t.eventSeq)}" onchange="vcalCheck('${escJs(t.eventSeq)}',this.checked)" ${VCAL_CHK.has(String(t.eventSeq))?'checked':''}></td>`:''}
+          <td><b>${esc(t.repName)}</b></td>
           <td><span class="tag tag-status-${t.status}">${t.status}</span></td>
           <td class="num">${t.pax}</td>
           <td class="num">${won(unitSale)}</td>
@@ -4865,14 +4869,14 @@ function openDdayModal(){
     if(!arr.length) return `<div class="dday-sec"><div class="dday-sec-head ${cls}">${title} · 0건</div><div class="muted" style="padding:8px 4px;font-size:11px">해당 없음</div></div>`;
     return `<div class="dday-sec"><div class="dday-sec-head ${cls}">${title} · ${arr.length}건</div>`+
       arr.map(({t,d})=>{
-        const pnr=(t.pnrList&&t.pnrList.length)?`<span class="pnr-tag">${t.pnrList.join(', ')}</span>`:'<span class="muted">미발권</span>';
+        const pnr=(t.pnrList&&t.pnrList.length)?`<span class="pnr-tag">${esc(t.pnrList.join(', '))}</span>`:'<span class="muted">미발권</span>';
         const due=t.due>0?`<span style="color:var(--red);font-weight:700">미수 ${won(t.due)}</span>`:'';
         const tk='';   // 발권완료 도장은 값을 넣는 코드가 없어 폐기 — 아무도 못 지우는 유령이었다
         const checked=selectedSeqs.has(t.eventSeq)?'checked':'';
         return `<div class="dday-item">
-          <input type="checkbox" class="chk" ${checked} onchange="toggleSel('${t.eventSeq}',this.checked)">
+          <input type="checkbox" class="chk" ${checked} onchange="toggleSel('${escJs(t.eventSeq)}',this.checked)">
           <span class="dday-badge ${cls}">D-${d}</span>
-          <span class="dday-rep"><b>${t.repName}</b> <span class="muted">${t.pax}명 · ${t.dep}</span></span>
+          <span class="dday-rep"><b>${esc(t.repName)}</b> <span class="muted">${t.pax}명 · ${esc(t.dep)}</span></span>
           <span class="dday-info">${pnr} ${tk} ${due}</span>
         </div>`;
       }).join('')+'</div>';
@@ -4895,14 +4899,14 @@ function openTeamModal(seq){
   if(!t) return;
   const cur=teamAssign[seq]||t.teamAuto||'';
   document.getElementById('tm-row-info').innerHTML=
-    `<b>${t.repName}</b> · 행사번호 ${t.eventNo} · ${t.pax}명<br>`+
-    `${t.dep} ~ ${t.arr} · ${t.origin} · ${accomTag(t.accom)}<br>`+
-    `<span class="muted">비고 원문: ${t.remark||'(없음)'}</span>`;
+    `<b>${esc(t.repName)}</b> · 행사번호 ${esc(t.eventNo)} · ${t.pax}명<br>`+
+    `${esc(t.dep)} ~ ${esc(t.arr)} · ${esc(t.origin)} · ${accomTag(t.accom)}<br>`+
+    `<span class="muted">비고 원문: ${esc(t.remark||'(없음)')}</span>`;
   document.getElementById('tm-team-input').value=cur;
   // 기존 팀 칩
   const allTeams=[...new Set(teams.map(x=>teamAssign[x.eventSeq]||x.teamAuto).filter(Boolean))];
   document.getElementById('tm-existing-chips').innerHTML = allTeams.length
-    ? allTeams.map(nm=>{ const c=getTeamColor(nm); return `<span class="tm-chip" style="background:${c.bg};border-color:${c.border};color:${c.text}" onclick="document.getElementById('tm-team-input').value='${nm}'">팀:${nm}</span>`; }).join('')
+    ? allTeams.map(nm=>{ const c=getTeamColor(nm); return `<span class="tm-chip" style="background:${c.bg};border-color:${c.border};color:${c.text}" onclick="document.getElementById('tm-team-input').value='${escJs(nm)}'">팀:${esc(nm)}</span>`; }).join('')
     : '<span class="muted" style="font-size:11px">아직 지정된 팀이 없습니다.</span>';
   document.getElementById('team-modal-bg').classList.add('open');
   setTimeout(()=>document.getElementById('tm-team-input').focus(),50);
@@ -4926,7 +4930,7 @@ function clearTeam(){
 function openTeamColorLegend(){
   const allTeams=[...new Set(teams.map(x=>teamAssign[x.eventSeq]||x.teamAuto).filter(Boolean))];
   document.getElementById('legend-body').innerHTML = allTeams.length
-    ? allTeams.map(nm=>{ const c=getTeamColor(nm); const cnt=teams.filter(x=>(teamAssign[x.eventSeq]||x.teamAuto)===nm).length; return `<div style="display:flex;align-items:center;gap:10px;padding:6px 0"><span class="tag tag-team" style="background:${c.bg};border:1px solid ${c.border};color:${c.text}">팀:${nm}</span><span class="muted">${cnt}건</span></div>`; }).join('')
+    ? allTeams.map(nm=>{ const c=getTeamColor(nm); const cnt=teams.filter(x=>(teamAssign[x.eventSeq]||x.teamAuto)===nm).length; return `<div style="display:flex;align-items:center;gap:10px;padding:6px 0"><span class="tag tag-team" style="background:${c.bg};border:1px solid ${c.border};color:${c.text}">팀:${esc(nm)}</span><span class="muted">${cnt}건</span></div>`; }).join('')
     : '<div class="muted">아직 지정된 팀이 없습니다.</div>';
   document.getElementById('legend-modal-bg').classList.add('open');
 }
@@ -5649,7 +5653,7 @@ function rmRoomsRows(r){
   const meta = r.roomMeta||{};
   let html = keys.length
     ? keys.map((rt,i)=>`<div class="rm-room-row rm-room-grid">
-        <input class="rm-input text rmr-name" type="text" value="${rt.replace(/"/g,'&quot;')}" placeholder="룸타입"
+        <input class="rm-input text rmr-name" type="text" value="${esc(rt)}" placeholder="룸타입"
           onchange="rmRenameRoom('${r.key}',${i},this.value)"
           title="룸타입 이름 — 고치면 이 룸타입의 기간 예외도 함께 따라갑니다">
         <input class="rm-input rmr-qty" type="text" inputmode="numeric" value="${rooms[rt]?Number(rooms[rt]).toLocaleString():''}" placeholder="0"
@@ -5657,7 +5661,7 @@ function rmRoomsRows(r){
         <span class="rm-unit">객실</span>
         <span class="rmr-x">×</span>
         <input class="rm-input rmr-pax${(meta[rt]&&meta[rt].pax>0)?'':' rmr-need'}" type="text" inputmode="numeric"
-          value="${(meta[rt]&&meta[rt].pax>0)?meta[rt].pax:''}" placeholder="?"
+          value="${(meta[rt]&&meta[rt].pax>0)?esc(meta[rt].pax):''}" placeholder="?"
           onchange="rmSetRoomPax('${r.key}',${i},this.value,this)" title="1방에 몇 명이 자는가 (트윈 2 · 4인실 4 · 싱글 1)">
         <span class="rm-unit">인</span>
         <label class="rmr-on" title="온라인 예약에 이 룸타입을 노출할지 (홈페이지 연동 대비 · 지금은 대시보드 동작에 영향 없음)">
@@ -5687,19 +5691,19 @@ function rmRoomsRows(r){
   if(anyAlias){
     html += `<div class="rmr-alias-box"><div class="rmr-alias-hd">엠클릭 룸타입 표기 별칭 <span style="font-weight:400;color:var(--text3)">— 엠클릭 표에 이 이름으로 찍혀도 해당 룸타입으로 인식합니다</span></div>`
       + sortRoomTypes(Object.keys(rooms)).filter(rt=>aliasOf(rt).length).map(rt=>
-          `<div class="rmr-alias-row"><b>${rt}</b> ←　`
-          + aliasOf(rt).map(k=>`<span class="rmr-alias-chip">${k.replace(/</g,'&lt;')}<button title="이 별칭 삭제" onclick="rmDelRoomAlias('${r.key}','${k.replace(/'/g,"\\'")}')">✕</button></span>`).join('')
+          `<div class="rmr-alias-row"><b>${esc(rt)}</b> ←　`
+          + aliasOf(rt).map(k=>`<span class="rmr-alias-chip">${esc(k)}<button title="이 별칭 삭제" onclick="rmDelRoomAlias('${r.key}','${escJs(k)}')">✕</button></span>`).join('')
           + `</div>`).join('')
       + `</div>`;
   }
   html += `<div class="rm-room-row rm-room-grid rmr-add" style="margin-top:6px;border-top:0;padding-top:0">
     <input class="rm-input text" id="rm-newalias-${r.key}" placeholder="엠클릭 표기 (예: 패밀리룸)" style="width:100%;text-align:left">
     <select class="rm-input" id="rm-newaliasto-${r.key}" style="grid-column:2/7;width:100%;text-align:left;font-family:var(--sans)">
-      ${sortRoomTypes(Object.keys(rooms)).map(rt=>`<option value="${rt.replace(/"/g,'&quot;')}">→ ${rt}</option>`).join('')}
+      ${sortRoomTypes(Object.keys(rooms)).map(rt=>`<option value="${esc(rt)}">→ ${esc(rt)}</option>`).join('')}
     </select>
     <button class="btn-sm" style="grid-column:7/10;padding:4px 8px;font-size:11px" onclick="rmAddRoomAlias('${r.key}')">+ 별칭</button></div>`;
   const need = Object.keys(rooms).filter(rt=>!(meta[rt]&&meta[rt].pax>0));
-  if(need.length) html += `<div class="rmr-warn">▲ 정원 미입력: <b>${need.join(', ')}</b> — 인원을 객실 수로 환산할 수 없어 대기 전환 점검이 1인 1실로 보수적으로 잡힙니다.</div>`;
+  if(need.length) html += `<div class="rmr-warn">▲ 정원 미입력: <b>${esc(need.join(', '))}</b> — 인원을 객실 수로 환산할 수 없어 대기 전환 점검이 1인 1실로 보수적으로 잡힙니다.</div>`;
   html += `<div class="rm-hint" style="margin-top:6px">정원 = 1방에 몇 명이 자는가(트윈 2 · 4인실 4). 「온라인」은 홈페이지 예약에 노출할 룸타입 표시용입니다.</div>`;
   return html;
 }
@@ -5823,15 +5827,15 @@ function rmRoomExcRows(r){
     const sorted=exc.slice().sort((a,b)=> String(a.room).localeCompare(String(b.room),'ko') || String(a.from).localeCompare(String(b.from)));
     html+='<div class="rm-exc-list">'+sorted.map(e=>{
       const one=e.from===e.to;
-      const span=one?`${e.from} <b>하루</b>`:`${e.from} ~ ${(e.to||'').slice(0,4)===(e.from||'').slice(0,4)?e.to.slice(5):e.to}`;
+      const span=one?`${esc(e.from)} <b>하루</b>`:`${esc(e.from)} ~ ${esc((e.to||'').slice(0,4)===(e.from||'').slice(0,4)?e.to.slice(5):e.to)}`;
       const warn=bad.has(e.id)?' bad':'';
       return `<div class="rm-exc-item${warn}" ${warn?'title="같은 길이의 기간이 겹칩니다 — 나중에 등록한 쪽이 적용됩니다"':''}>
-        <span class="x-room">${e.room}</span>
+        <span class="x-room">${esc(e.room)}</span>
         <span class="x-span">${span}</span>
         <span class="x-qty">${Number(e.qty).toLocaleString()}실</span>
         ${warn?'<span class="x-warn">⚠ 겹침</span>':''}
-        <span class="x-memo">${(e.memo||'').replace(/</g,'&lt;')}</span>
-        <button class="x-del" title="이 예외 삭제" onclick="rmDelRoomExc('${r.key}','${e.id}')">✕</button>
+        <span class="x-memo">${esc(e.memo||'')}</span>
+        <button class="x-del" title="이 예외 삭제" onclick="rmDelRoomExc('${r.key}','${escJs(e.id)}')">✕</button>
       </div>`;
     }).join('')+'</div>';
     if(bad.size) html+='<div class="rm-exc-warn">⚠ 길이가 같은 기간이 겹쳐 있습니다. 어느 쪽이 적용될지 헷갈리니 한쪽을 줄이거나 지워주세요.</div>';
@@ -5839,7 +5843,7 @@ function rmRoomExcRows(r){
   const k=r.key;
   html+=`<div class="rm-exc-form">
     <span class="rmx-l">룸타입</span>
-    <select id="rmx-room-${k}">${sortRoomTypes(rooms).map(rt=>`<option value="${rt.replace(/"/g,'&quot;')}">${rt}</option>`).join('')}</select>
+    <select id="rmx-room-${k}">${sortRoomTypes(rooms).map(rt=>`<option value="${esc(rt)}">${esc(rt)}</option>`).join('')}</select>
     <span class="rmx-l">시작일</span>
     <input type="date" id="rmx-from-${k}" onchange="rmxSyncTo('${k}')">
     <span class="rmx-l">종료일</span>
@@ -5964,7 +5968,7 @@ function renderResortMaster(){
           <button class="btn-sm rm-sell-toggle" onclick="event.stopPropagation();toggleSellStop('${r.key}')" title="판매 상태 전환">${r.sellStop?'▶ 판매재개':'⏸ 판매중지'}</button>
           ${cap!=null?`<span class="rm-cap-badge" title="기본 보유 합계 · 기간 예외가 있는 날은 그날 값이 따로 적용됩니다">정원 ${cap}</span>`:''}
           ${nExc?`<span class="rm-cap-badge" style="background:var(--amber-dim);color:var(--amber2)" title="기간별 보유 예외 ${nExc}건">예외 ${nExc}</span>`:''}
-          ${r.depart?`<span class="rm-dep-badge">${r.depart}</span>`:''}
+          ${r.depart?`<span class="rm-dep-badge">${esc(r.depart)}</span>`:''}
           <span class="rm-saved" id="saved-${r.key}">✓ 저장됨</span>
         </div>
       </div>
@@ -6007,7 +6011,7 @@ function renderResortMaster(){
           <div class="rm-group">
             <div class="rm-group-label">엠클릭 표기 별칭</div>
             <div class="rm-row" style="flex-direction:column;align-items:stretch;gap:4px">
-              <input class="rm-input wide" type="text" value="${(r.aliases||[]).join(', ').replace(/"/g,'&quot;')}" placeholder="예: 14hills (쉼표로 여러 개)"
+              <input class="rm-input wide" type="text" value="${esc((r.aliases||[]).join(', '))}" placeholder="예: 14hills (쉼표로 여러 개)"
                 onchange="updateResort('${r.key}','aliases',this.value,this)">
               <span class="muted" style="font-size:10px">엠클릭 표에 이 이름으로 찍혀도 이 숙소로 인식</span>
             </div>
@@ -6023,7 +6027,7 @@ function renderResortMaster(){
         </div>
         <div class="rm-group" style="margin-top:12px">
           <div class="rm-group-label">비고</div>
-          <input class="rm-input wide" type="text" value="${(r.memo||'').replace(/"/g,'&quot;')}" placeholder="메모"
+          <input class="rm-input wide" type="text" value="${esc(r.memo||'')}" placeholder="메모"
             onchange="updateResort('${r.key}','memo',this.value,this)">
         </div>
       </div>
@@ -6117,9 +6121,9 @@ function renderMonthlyRates(){
   box.innerHTML = ents.length
     ? ents.map(([key,r])=>{
         const [m,cur]=key.split('|'); const c=cur||'JPY';
-        return `<div class="rm-row"><label>${m} · ${c==='JPY'?'엔':c==='USD'?'달러':'링깃'}</label><div style="display:flex;align-items:center;gap:6px">
+        return `<div class="rm-row"><label>${esc(m)} · ${c==='JPY'?'엔':c==='USD'?'달러':'링깃'}</label><div style="display:flex;align-items:center;gap:6px">
           <span style="font-family:var(--mono)">${MR_CUR_LABEL[c]} = ${Number(r).toLocaleString()}원</span>
-          <button class="btn-sm" style="padding:2px 8px;color:var(--red);border-color:var(--red)" onclick="delMonthlyRate('${key}')">삭제</button></div></div>`;
+          <button class="btn-sm" style="padding:2px 8px;color:var(--red);border-color:var(--red)" onclick="delMonthlyRate('${escJs(key)}')">삭제</button></div></div>`;
       }).join('')
     : '<div class="muted" style="font-size:11px">등록된 월별 환율이 없습니다.</div>';
 }
@@ -6159,11 +6163,11 @@ function renderMemberPax(){
   const keys=Object.keys(map).sort((a,b)=>a.localeCompare(b,'ko'));
   let html = keys.length
     ? '<div class="tbl-wrap"><table style="font-size:12px"><thead><tr><th style="width:220px">회원권구분</th><th style="width:110px">기본 인원</th><th></th></tr></thead><tbody>'
-      + keys.map(k=>`<tr><td><b>${k.replace(/</g,'&lt;')}</b></td>
+      + keys.map(k=>`<tr><td><b>${esc(k)}</b></td>
           <td><input class="rm-input" type="text" inputmode="numeric" style="width:64px;text-align:right" value="${Number(map[k])}"
-            onchange="setMemberPax('${k.replace(/'/g,"\\'")}',this.value)"> <span class="rm-unit">명</span></td>
+            onchange="setMemberPax('${escJs(k)}',this.value)"> <span class="rm-unit">명</span></td>
           <td style="text-align:right"><button class="btn-sm" style="padding:2px 8px;color:var(--red);border-color:var(--red)"
-            onclick="delMemberPax('${k.replace(/'/g,"\\'")}')">삭제</button></td></tr>`).join('')
+            onclick="delMemberPax('${escJs(k)}')">삭제</button></td></tr>`).join('')
       + '</tbody></table></div>'
     : '<div class="muted" style="font-size:11px">등록된 회원권구분이 없습니다.</div>';
   // 업로드 데이터에는 있는데 표에 없는 값 → 표기 불일치를 바로 잡을 수 있게
@@ -6171,7 +6175,7 @@ function renderMemberPax(){
   if(missing.length){
     html += `<div class="rmr-warn" style="margin-top:8px">▲ 업로드된 데이터에 있지만 표에 없는 회원권구분: `
       + missing.map(v=>`<button class="btn-sm" style="padding:1px 8px;margin:0 3px 3px 0" title="이 표기로 추가"
-          onclick="quickAddMemberPax('${v.replace(/'/g,"\\'")}')">${v.replace(/</g,'&lt;')} +</button>`).join('')
+          onclick="quickAddMemberPax('${escJs(v)}')">${esc(v)} +</button>`).join('')
       + `<br>엠클릭 표기와 표의 이름이 정확히 같아야 인원이 조회됩니다.</div>`;
   }
   box.innerHTML=html;
@@ -6221,9 +6225,9 @@ function renderAirfares(){
     ? '<div class="tbl-wrap" style="max-height:240px;overflow-y:auto"><table style="font-size:11px"><thead><tr><th>월</th><th>항공사</th><th>노선</th><th>박수</th><th>출국편</th><th>귀국편</th><th>구분</th><th>안내 요금</th><th class="af-cost-cell">발권원가(내부)</th><th>항공수익/인</th><th></th></tr></thead><tbody>'+
       arr.map((a,i)=>{
         const profit=(a.cost&&a.fare)?a.fare-a.cost:null;
-        return `<tr><td>${a.month}</td><td class="center">${a.airline||'-'}</td><td>${a.origin}→${a.dest}</td><td class="center">${a.nights}박</td>
-        <td class="center" style="font-family:var(--mono)">${a.flightOut||'-'}</td><td class="center" style="font-family:var(--mono)">${a.tripType==='편도'?'<span class="muted">편도</span>':(a.flightIn||'-')}</td>
-        <td class="center">${a.tripType||'왕복'}</td><td class="num">₩${Number(a.fare).toLocaleString()}</td>
+        return `<tr><td>${esc(a.month)}</td><td class="center">${esc(a.airline||'-')}</td><td>${esc(a.origin)}→${esc(a.dest)}</td><td class="center">${esc(a.nights)}박</td>
+        <td class="center" style="font-family:var(--mono)">${esc(a.flightOut||'-')}</td><td class="center" style="font-family:var(--mono)">${a.tripType==='편도'?'<span class="muted">편도</span>':esc(a.flightIn||'-')}</td>
+        <td class="center">${esc(a.tripType||'왕복')}</td><td class="num">₩${Number(a.fare).toLocaleString()}</td>
         <td class="num af-cost-cell">${a.cost?'₩'+Number(a.cost).toLocaleString():'<span class="muted">미입력</span>'}</td>
         <td class="num" style="${profit!=null?(profit<0?'color:var(--red2);font-weight:700':'color:var(--green2);font-weight:600'):''}">${profit!=null?'₩'+profit.toLocaleString():'-'}</td>
         <td class="center"><button class="btn-sm" style="padding:1px 7px;color:var(--red);border-color:var(--red)" onclick="delAirfare(${i})">×</button></td></tr>`;}).join('')+
@@ -6296,13 +6300,13 @@ function renderPkgPresets(){
   // 숙소 select 채우기 (리조트 마스터 숙소 목록)
   const sel=document.getElementById('pp-accom');
   if(sel){
-    sel.innerHTML='<option value="">숙소 선택</option>'+resortMaster.filter(r=>!r.sellStop).map(r=>`<option value="${r.name.replace(/"/g,'&quot;')}">${r.name}</option>`).join('');
+    sel.innerHTML='<option value="">숙소 선택</option>'+resortMaster.filter(r=>!r.sellStop).map(r=>`<option value="${esc(r.name)}">${r.name}</option>`).join('');
   }
   const box=document.getElementById('pkgpreset-rows'); if(!box) return;
   const arr=commonMaster.pkgPresets||[];
   box.innerHTML = arr.length
     ? '<div class="tbl-wrap" style="max-height:200px;overflow-y:auto"><table style="font-size:11px"><thead><tr><th>숙소</th><th>박수</th><th>1인 패키지가</th><th></th></tr></thead><tbody>'+
-      arr.map((p,i)=>`<tr><td>${p.accom}</td><td class="center">${p.nights}박</td><td class="num">₩${Number(p.price).toLocaleString()}</td>
+      arr.map((p,i)=>`<tr><td>${esc(p.accom)}</td><td class="center">${esc(p.nights)}박</td><td class="num">₩${Number(p.price).toLocaleString()}</td>
         <td class="center"><button class="btn-sm" style="padding:1px 7px;color:var(--red);border-color:var(--red)" onclick="delPkgPreset(${i})">×</button></td></tr>`).join('')+
       '</tbody></table></div>'
     : '<div class="muted" style="font-size:11px">등록된 패키지가 프리셋이 없습니다. 나가노·벳푸처럼 항공 포함 단일가 상품을 등록하면 요금 검증에 자동 적용됩니다.</div>';
@@ -6615,7 +6619,7 @@ function renderStats(){
   const years=MT.statsYears(rows);
   if(!statsYear || !years.includes(statsYear)) statsYear=years[0]||new Date().getFullYear();
   const sel=document.getElementById('stats-year');
-  sel.innerHTML=(years.length?years:[statsYear]).map(y=>`<option value="${y}"${y===statsYear?' selected':''}>${y}년 출발</option>`).join('');
+  sel.innerHTML=(years.length?years:[statsYear]).map(y=>`<option value="${esc(y)}"${y===statsYear?' selected':''}>${esc(y)}년 출발</option>`).join('');
 
   const monthsWith=[...new Set(rows.filter(r=>r.y===statsYear).map(r=>r.m))].sort((a,b)=>a-b);
   document.getElementById('stats-sumline').innerHTML =
@@ -6668,10 +6672,10 @@ function renderStatsDetail(rows){
     const me=statsMe(), list=statsAssignees(k), amI=list.some(a=>a.user_id===me), admin=statsIsAdmin();
     const chips=list.map(a=>{
       const canX=a.user_id===me||admin;
-      return `<span class="st-who${a.user_id===me?' me':''}">${statsEsc(a.user_name||'')}${canX?`<span class="x" title="담당에서 빼기" onclick="statsUnassign('${k}','${a.user_id}')">×</span>`:''}</span>`;
+      return `<span class="st-who${a.user_id===me?' me':''}">${statsEsc(a.user_name||'')}${canX?`<span class="x" title="담당에서 빼기" onclick="statsUnassign('${k}','${escJs(a.user_id)}')">×</span>`:''}</span>`;
     }).join('')||'<span style="color:var(--text3)">담당자 없음</span>';
-    const mineBtn = me ? `<button class="btn-sm" onclick="${amI?`statsUnassign('${k}','${me}')`:`statsAssignTo('${k}','${me}')`}">${amI?'내 담당에서 빼기':'내 담당으로 표시'}</button>` : '';
-    const adminSel = (admin && statsUsers && statsUsers.length) ? `<select id="stats-add-user"><option value="">담당자 추가…</option>${statsUsers.filter(u=>!list.some(a=>a.user_id===u.id)).map(u=>`<option value="${u.id}">${statsEsc(u.name||u.email)}</option>`).join('')}</select><button class="btn-sm" onclick="statsAssignSel('${k}')">추가</button>` : '';
+    const mineBtn = me ? `<button class="btn-sm" onclick="${amI?`statsUnassign('${k}','${escJs(me)}')`:`statsAssignTo('${k}','${escJs(me)}')`}">${amI?'내 담당에서 빼기':'내 담당으로 표시'}</button>` : '';
+    const adminSel = (admin && statsUsers && statsUsers.length) ? `<select id="stats-add-user"><option value="">담당자 추가…</option>${statsUsers.filter(u=>!list.some(a=>a.user_id===u.id)).map(u=>`<option value="${esc(u.id)}">${statsEsc(u.name||u.email)}</option>`).join('')}</select><button class="btn-sm" onclick="statsAssignSel('${k}')">추가</button>` : '';
     assignHtml=`<div class="st-assign">담당 ${chips} ${mineBtn} ${adminSel}</div>`;
   }
 
@@ -6695,9 +6699,9 @@ function renderStatsDetail(rows){
     const one=n=>{
       const can=n.author_id===me||admin;
       const when=(n.created_at||'').slice(0,10)+(n.updated_at&&n.updated_at.slice(0,16)!==n.created_at.slice(0,16)?' (고침 '+n.updated_at.slice(0,10)+')':'');
-      if(statsEditId===n.id) return `<div class="st-note st-noteform"><textarea id="stats-edit-body">${statsEsc(n.body)}</textarea><div class="row"><label><input type="checkbox" id="stats-edit-pin"${n.pinned?' checked':''}> 위에 고정</label><span><button class="btn-sm" onclick="statsEditId=null;renderStats()">취소</button> <button class="btn-sm" style="border-color:var(--accent);color:var(--accent)" onclick="statsSaveEdit(${n.id})">저장</button></span></div></div>`;
+      if(statsEditId===n.id) return `<div class="st-note st-noteform"><textarea id="stats-edit-body">${statsEsc(n.body)}</textarea><div class="row"><label><input type="checkbox" id="stats-edit-pin"${n.pinned?' checked':''}> 위에 고정</label><span><button class="btn-sm" onclick="statsEditId=null;renderStats()">취소</button> <button class="btn-sm" style="border-color:var(--accent);color:var(--accent)" onclick="statsSaveEdit(${Number(n.id)})">저장</button></span></div></div>`;
       return `<div class="st-note${n.pinned?' pin':''}"><div class="meta">${n.pinned?'<b style="color:#B45309">📌 고정</b>':''}<span>${statsEsc(n.author_name||'')}</span><span>${statsEsc(when)}</span>`
-        +(can?`<span class="acts"><button onclick="statsEditId=${n.id};renderStats()">고치기</button><button onclick="statsDelNote(${n.id})">지우기</button></span>`:'')+`</div><div class="body">${statsEsc(n.body)}</div></div>`;
+        +(can?`<span class="acts"><button onclick="statsEditId=${Number(n.id)};renderStats()">고치기</button><button onclick="statsDelNote(${Number(n.id)})">지우기</button></span>`:'')+`</div><div class="body">${statsEsc(n.body)}</div></div>`;
     };
     notesHtml=`<div class="st-notes"><h4>담당자 메모 <span style="font-weight:400;color:var(--text3);font-size:11px">현지 이슈 · 계약 조건 · 민원 · 특이사항 — 회원 성함 · 연락처는 적지 않습니다</span></h4>`
       + (notes.length?notes.map(one).join(''):'<div style="font-size:12px;color:var(--text3);margin-bottom:8px">아직 메모가 없습니다.</div>')
@@ -7491,11 +7495,11 @@ function blkRenderMonthNav(){
   let html=`<span style="font-size:12px;font-weight:700;color:var(--accent2)">보는 달</span>`;
   html+=all.map(ym=>{
     const sel=on.has(ym), unreg=(ms.indexOf(ym)<0);
-    return `<button class="btn-sm" onclick="blkToggleMonth('${ym}')"
+    return `<button class="btn-sm" onclick="blkToggleMonth('${escJs(ym)}')"
       title="${sel?'누르면 뺍니다':'누르면 이어서 봅니다'}${unreg?' (아직 안 올린 붙여넣기 원본)':''}"
       style="${sel?'background:var(--accent);color:#fff;border-color:var(--accent)':''}">${sel?'✓ ':''}${multiYear?yr(ym)+'.':''}${nl(ym)}월${unreg?'*':''}</button>`;
   }).join('');
-  html+=`<button class="btn-sm" onclick="blkPickMonths(${JSON.stringify(all).replace(/"/g,'&quot;')})"
+  html+=`<button class="btn-sm" onclick="blkPickMonths(${esc(JSON.stringify(all))})"
       title="올라와 있는 달을 전부 이어서 봅니다">전체</button>`;
   const view=blkViewMonths();
   if(view.length>1){
@@ -7547,15 +7551,15 @@ function blkFixInline(unit, room){
   const id=blkFixId(unit, room);
   const sel=types.length
     ? `<select class="blk-fix-sel" id="bfx-${id}" onclick="event.stopPropagation()">
-         ${types.map(t=>`<option value="${t.replace(/"/g,'&quot;')}">${t}에 합치기</option>`).join('')}
+         ${types.map(t=>`<option value="${esc(t)}">${esc(t)}에 합치기</option>`).join('')}
        </select><button class="blk-fix-go" title="이 표기를 위 룸타입에 합칩니다"
-         onclick="event.stopPropagation();blkFixAlias('${name.replace(/'/g,"\\'")}','${room.replace(/'/g,"\\'")}','${id}')">연결</button>`
+         onclick="event.stopPropagation();blkFixAlias('${escJs(name)}','${escJs(room)}','${id}')">연결</button>`
     : '';
   return `<span class="blk-fix-inline" onclick="event.stopPropagation()">
     <span class="blk-tag-type blk-tag-unmapped" title="① 리조트 마스터에 이 룸타입이 없습니다">보유미등록</span>
     ${sel}
     <button class="blk-fix-go alt" title="이 룸타입을 마스터에 새로 등록합니다"
-      onclick="event.stopPropagation();blkFixAddRoom('${name.replace(/'/g,"\\'")}','${room.replace(/'/g,"\\'")}')">마스터 추가</button>
+      onclick="event.stopPropagation();blkFixAddRoom('${escJs(name)}','${escJs(room)}')">마스터 추가</button>
   </span>`;
 }
 /* select id 용 안전한 키 (한글·공백 허용 안 되는 자리 대비) */
@@ -7590,7 +7594,7 @@ function blkCheckUnmapped(){
   if(!noHotel.length){ card.style.display='none'; return; }
   card.style.display='block';
   document.getElementById('blk-unmapped-list').innerHTML =
-    `<div>${noHotel.map(x=>`<span class="blk-tag-type blk-tag-unmapped">${x.hotel} · ${x.room}</span>`).join(' ')}</div>
+    `<div>${noHotel.map(x=>`<span class="blk-tag-type blk-tag-unmapped">${esc(x.hotel)} · ${esc(x.room)}</span>`).join(' ')}</div>
      <div class="muted" style="font-size:11px;margin-top:5px">① 리조트 마스터에 숙소를 등록하거나, 표기가 다르면 숙소 「엠클릭 표기 별칭」에 추가하세요.</div>`;
 }
 /* 미등록 룸타입을 마스터에 바로 추가 */
@@ -7619,9 +7623,9 @@ function blkFixHotelInline(unit, room){
   return `<span class="blk-fix-inline" onclick="event.stopPropagation()">
     <span class="blk-tag-type blk-tag-unmapped" title="① 리조트 마스터에서 이 숙소 표기를 찾지 못했습니다">숙소 미등록</span>
     <select class="blk-fix-sel" id="bfh-${id}" onclick="event.stopPropagation()">
-      ${opts.map(r=>`<option value="${r.name.replace(/"/g,'&quot;')}">${r.name}에 연결</option>`).join('')}
+      ${opts.map(r=>`<option value="${esc(r.name)}">${r.name}에 연결</option>`).join('')}
     </select><button class="blk-fix-go" title="이 표기를 위 숙소의 엠클릭 표기 별칭으로 등록합니다"
-      onclick="event.stopPropagation();blkFixHotelAlias('${String(unit).replace(/'/g,"\\'")}','${id}')">연결</button>
+      onclick="event.stopPropagation();blkFixHotelAlias('${escJs(unit)}','${id}')">연결</button>
   </span>`;
 }
 function blkFixHotelAlias(unit, idOrIdx){
@@ -7656,7 +7660,7 @@ function blkRenderHotelChips(){
   const units=blkDisplayUnits();
   const box=document.getElementById('blk-hotel-chips');
   box.innerHTML=`<span class="blk-chip ${blkHotelFilter.size===0?'on':''}" onclick="blkTogHotel(null)">전체</span>`+
-    units.map(u=>`<span class="blk-chip ${blkHotelFilter.has(u)?'on':''}" onclick="blkTogHotel('${u.replace(/'/g,"\\'")}')">${u}</span>`).join('');
+    units.map(u=>`<span class="blk-chip ${blkHotelFilter.has(u)?'on':''}" onclick="blkTogHotel('${escJs(u)}')">${esc(u)}</span>`).join('');
 }
 function blkTogHotel(u){
   if(u===null) blkHotelFilter.clear();
@@ -7856,7 +7860,7 @@ function blkRenderStatus(){
     if(reg!==curRegion){
       curRegion=reg;
       const cnt=units.filter(x=>blkRegionOf(x)===reg).length;
-      body+=`<tr class="blk-regrow"><td colspan="${colSpanAll}"><span class="reg-lbl">${reg} <span class="reg-cnt">${cnt}곳</span></span></td></tr>`;
+      body+=`<tr class="blk-regrow"><td colspan="${colSpanAll}"><span class="reg-lbl">${esc(reg)} <span class="reg-cnt">${cnt}곳</span></span></td></tr>`;
     }
     const stopTag=blkSellStopUnit(u)?'<span class="blk-tag-type blk-tag-stop">판매중지</span>':'';
     sortRoomTypes(Object.keys(rooms)).forEach((rm,ri)=>{
@@ -7874,7 +7878,7 @@ function blkRenderStatus(){
         });
       });
       const waitTag=waitSeq.size?` <span class="blk-tag-type blk-tag-wait" title="표시 기간 안의 구분=대기 예약 ${waitSeq.size}건 · 날짜 칸을 누르면 목록이 아래에 나옵니다">대기 ${waitSeq.size}</span>`:'';
-      body+=`<tr${blkSellStopUnit(u)?' style="opacity:.5"':''}><td class="rowhd">${ri===0?u:'<span class="muted" style="font-size:10px">└</span>'} <span class="rt-sub">${rm}</span> ${typeTag}${waitTag}${ri===0?stopTag:''}</td>`;
+      body+=`<tr${blkSellStopUnit(u)?' style="opacity:.5"':''}><td class="rowhd">${ri===0?esc(u):'<span class="muted" style="font-size:10px">└</span>'} <span class="rt-sub">${esc(rm)}</span> ${typeTag}${waitTag}${ri===0?stopTag:''}</td>`;
       days.forEach(d=>{
         const used=rooms[rm][d.ymd]||0;
         rowTot+=used; if(used>0) hasUse=true;
@@ -7883,7 +7887,7 @@ function blkRenderStatus(){
         // 예약이 있는 칸만 클릭 가능. wcls는 class 안, pick은 class 밖의 별도 속성이다.
         const wcls=(hasWait?' has-wait':'')+(dayTeams.length?' clickable':'');
         const pick=dayTeams.length
-          ? ` onclick="blkPickCell('${u.replace(/'/g,"\\'")}','${rm.replace(/'/g,"\\'")}','${d.ymd}')"`
+          ? ` onclick="blkPickCell('${escJs(u)}','${escJs(rm)}','${d.ymd}')"`
           : '';
         if(assign||blk==null){ // 보유를 모르는 행: 종전대로 사용수만
           body+= used===0
@@ -7900,7 +7904,7 @@ function blkRenderStatus(){
         const top = used===0 ? '·' : rem;
         const excT = (info&&info.exc) ? ` · 기간 예외 ${info.exc.from}~${info.exc.to}${info.exc.memo?' ('+info.exc.memo+')':''}` : '';
         const wt=dayTeams.length?` / 예약 ${dayTeams.length}건${hasWait?' (대기 포함)':''}`:'';
-        body+=`<td class="${used===0?'b-zero':blkClsRemain(rem)} b-2l${d.mfirst?' mbreak':''}${wcls}"${pick} title="${d.ym} ${parseInt(d.day)}일 · 보유 ${over?`${dayBlk}${over>0?'+'+over:'−'+Math.abs(over)}=${cap}`:cap}${excT} / 사용 ${used} / 잔여 ${rem}${wt}"><span class="cell-rem">${top}</span><span class="cell-cap${info&&info.exc?' cap-exc':''}">${cap}</span></td>`;
+        body+=`<td class="${used===0?'b-zero':blkClsRemain(rem)} b-2l${d.mfirst?' mbreak':''}${wcls}"${pick} title="${d.ym} ${parseInt(d.day)}일 · 보유 ${over?`${dayBlk}${over>0?'+'+over:'−'+Math.abs(over)}=${cap}`:cap}${esc(excT)} / 사용 ${used} / 잔여 ${rem}${wt}"><span class="cell-rem">${top}</span><span class="cell-cap${info&&info.exc?' cap-exc':''}">${cap}</span></td>`;
       });
       body+='</tr>';
     });
@@ -7957,8 +7961,8 @@ function blkTeamNote(usage, tidx){
     const shown=ms.slice(0,4).join(' · ')+(ms.length>4?` 외 ${ms.length-4}개월`:'');
     box.className='blk-team-note';
     box.innerHTML=`이 표의 날짜 칸에 걸리는 예약이 없습니다 — <b>칸을 눌러도 목록이 나오지 않고 대기 배지도 뜨지 않습니다.</b><br>`
-      +`표는 <b>${blkViewMonths().join(' · ')}</b> 인데, 분석된 예약은 <b>${shown||'(숙소가 연결된 건 없음)'}</b> 입니다.`
-      +(missKeys.length?`<br>숙소·룸타입이 표의 행과 안 맞는 건도 ${missKeys.reduce((a,k)=>a+miss[k],0)}건 있습니다 — ${missKeys.slice(0,4).join(' / ')}${missKeys.length>4?` 외 ${missKeys.length-4}종`:''}.`:'')
+      +`표는 <b>${esc(blkViewMonths().join(' · '))}</b> 인데, 분석된 예약은 <b>${esc(shown||'(숙소가 연결된 건 없음)')}</b> 입니다.`
+      +(missKeys.length?`<br>숙소·룸타입이 표의 행과 안 맞는 건도 ${missKeys.reduce((a,k)=>a+miss[k],0)}건 있습니다 — ${esc(missKeys.slice(0,4).join(' / '))}${missKeys.length>4?` 외 ${missKeys.length-4}종`:''}.`:'')
       +`<br><span class="muted">표와 같은 달의 엠클릭 파일로 ⑤ 예약 관리에서 다시 [통합 분석 실행]을 하시거나, 보시려는 달의 표를 붙여넣어 주세요.</span>`;
     return;
   }
@@ -7967,7 +7971,7 @@ function blkTeamNote(usage, tidx){
   box.className='blk-team-note';
   box.innerHTML=`예약 데이터가 표의 행과 연결되지 않은 건이 있습니다 — 그 숙소·룸타입은 <b>날짜 칸을 눌러도 목록이 나오지 않고 대기 배지도 뜨지 않습니다.</b><br>`
     +`연결됨 <b>${placed}건</b> · 연결 안 됨 <b>${missKeys.reduce((a,k)=>a+miss[k],0)}건</b> — `
-    +missKeys.slice(0,6).map(k=>`${k} <b>${miss[k]}</b>`).join(' / ')
+    +missKeys.slice(0,6).map(k=>`${esc(k)} <b>${miss[k]}</b>`).join(' / ')
     +(missKeys.length>6?` 외 ${missKeys.length-6}종`:'')
     +`<br><span class="muted">표에 그 숙소·룸타입 행이 없거나(그 달 사용 0) 표기가 달라서입니다. 표기가 다르면 해당 행의 「연결」로 맞추시면 됩니다.</span>`;
 }
@@ -7997,7 +8001,7 @@ function blkRenderPick(){
   const paxN=list.reduce((a,t)=>a+(Number(t.pax)||0),0);
   box.innerHTML=`<div class="blk-cellpick">
     <div class="cp-head">
-      <span class="cp-title">${unit} · ${room} · ${m}/${d}(${dow})</span>
+      <span class="cp-title">${esc(unit)} · ${esc(room)} · ${m}/${d}(${dow})</span>
       <span class="muted" style="font-size:11px">예약 ${list.length}건 · 인원 ${paxN}명${waitN?` · <b style="color:#6B21A8">대기 ${waitN}건</b>`:''}</span>
       <button class="btn-sm" onclick="blkClosePick()" style="margin-left:auto">닫기</button>
     </div>
@@ -8010,16 +8014,16 @@ function blkRenderPick(){
         const need=MT.roomsNeeded(Number(t.pax)||0, per);
         return `<tr>
         <td><span class="tag tag-status-${t.status||'견적'}">${t.status||'-'}</span></td>
-        <td>${t.eventNo||'-'}</td>
-        <td><b>${t.repName||'-'}</b>${typeof agencyBadge==='function'?agencyBadge(t):''}</td>
-        <td class="muted">${t.memberType||'-'}</td>
+        <td>${esc(t.eventNo||'-')}</td>
+        <td><b>${esc(t.repName||'-')}</b>${typeof agencyBadge==='function'?agencyBadge(t):''}</td>
+        <td class="muted">${esc(t.memberType||'-')}</td>
         <td>${t.pax||'-'}명</td>
         <td>${need!=null?need+'실':'<span class="muted" title="룸타입 정원 미등록">-</span>'}</td>
-        <td>${t.dep||'-'} → ${t.arr||'-'}</td>
-        <td>${t.period||(blkTeamNights(t)+'박')}</td>
+        <td>${esc(t.dep||'-')} → ${esc(t.arr||'-')}</td>
+        <td>${esc(t.period||(blkTeamNights(t)+'박'))}</td>
         <td>${t.listY?'<span class="tag tag-status-정산">완료</span>':'<span class="tag tag-status-견적">미확정</span>'}</td>
         <td style="text-align:right">${Number(t.due)>0?`<b style="color:var(--red)">${Number(t.due).toLocaleString()}</b>`:'-'}</td>
-        <td class="muted" style="white-space:normal;max-width:280px">${(t.remark||'').slice(0,60)||'-'}</td>
+        <td class="muted" style="white-space:normal;max-width:280px">${esc((t.remark||'').slice(0,60)||'-')}</td>
       </tr>`;}).join('')}
     </tbody></table>
   </div>`;
@@ -8194,7 +8198,7 @@ function blkRenderCart(){
     const blk=blkBlockOf(h,rm); // 전기카트 보유 (마스터에 없으면 기본 15는 별도)
     const cap=(blk!=null)?blk:15;
     let rowTot=0;
-    body+=`<tr><td class="rowhd">${h} <span class="rt-sub">${rm}</span> <span class="blk-tag-type blk-tag-cart">보유 ${cap}</span></td>`;
+    body+=`<tr><td class="rowhd">${esc(h)} <span class="rt-sub">${esc(rm)}</span> <span class="blk-tag-type blk-tag-cart">보유 ${cap}</span></td>`;
     days.forEach(d=>{
       const used=map[k][d.ymd]||0; rowTot+=used;
       const rem=cap-used;
@@ -8219,7 +8223,7 @@ function blkFillSimSelectors(){
   daySel.innerHTML=blkViewDays().map(d=>`<option value="${d.ymd}">${parseInt(d.ym.split('-')[1])}/${parseInt(d.day)}(${d.dow})</option>`).join('');
   const hotelSel=document.getElementById('blk-sim-hotel');
   const units=blkDisplayUnits().filter(u=>!blkIsAssignUnit(u)); // 블록형만 시뮬레이션
-  hotelSel.innerHTML='<option value="">전체</option>'+units.map(u=>`<option value="${u}">${u}</option>`).join('');
+  hotelSel.innerHTML='<option value="">전체</option>'+units.map(u=>`<option value="${esc(u)}">${esc(u)}</option>`).join('');
 }
 function blkRenderSim(){
   if(!blkParsed){ document.getElementById('blk-sim-grid').innerHTML=''; return; }
@@ -8244,8 +8248,8 @@ function blkRenderSim(){
       const overFlag=used>dayBlk;
       const blkPct=cap>dayBlk?Math.round(dayBlk/cap*100):100;
       html+=`<div class="blk-sim-card">
-        <h4>${u} · ${rm}</h4>
-        <div class="sim-sub">${day.slice(5).replace('-','/')} · 보유 ${dayBlk}${info&&info.exc?` <span style="color:var(--accent2)" title="기간 예외 ${info.exc.from}~${info.exc.to}${info.exc.memo?' · '+info.exc.memo:''} (기본 ${blk})">(기간예외)</span>`:''}${over?` (+오버 ${over})`:''} · 사용 ${used} · 잔여 <b style="color:${rem<=0?'var(--red)':rem<=3?'var(--amber2)':'var(--green2)'}">${rem}</b></div>
+        <h4>${esc(u)} · ${esc(rm)}</h4>
+        <div class="sim-sub">${day.slice(5).replace('-','/')} · 보유 ${dayBlk}${info&&info.exc?` <span style="color:var(--accent2)" title="기간 예외 ${esc(info.exc.from+'~'+info.exc.to+(info.exc.memo?' · '+info.exc.memo:''))} (기본 ${blk})">(기간예외)</span>`:''}${over?` (+오버 ${over})`:''} · 사용 ${used} · 잔여 <b style="color:${rem<=0?'var(--red)':rem<=3?'var(--amber2)':'var(--green2)'}">${rem}</b></div>
         <div class="blk-bar-row">
           <div class="blk-bar-label"><span>사용률</span><span>${pct}%${overFlag?' ⚠ 오버부킹':''}</span></div>
           <div class="blk-bar-track">
@@ -8255,7 +8259,7 @@ function blkRenderSim(){
         </div>
         <div style="display:flex;align-items:center;gap:8px;font-size:11px;color:var(--text2)">
           <label>웹오픈 수량</label>
-          <input class="blk-over-input" type="text" inputmode="numeric" value="${cap}" onchange="blkSetOver('${u.replace(/'/g,"\\'")}','${rm.replace(/'/g,"\\'")}','${day}',this.value,${dayBlk})">
+          <input class="blk-over-input" type="text" inputmode="numeric" value="${cap}" onchange="blkSetOver('${escJs(u)}','${escJs(rm)}','${day}',this.value,${dayBlk})">
           <span class="muted">(보유 ${dayBlk})</span>
         </div>
       </div>`;
@@ -8291,7 +8295,7 @@ function blkRenderDepartChips(){
   if(!blkDepInited){ pools.forEach(p=>blkDepPoolSel.add(p.name)); blkDepInited=true; } // 최초 1회만 기본 전체
   const box=document.getElementById('blk-dep-pool-chips');
   box.innerHTML=`<span class="blk-chip ${pools.length>0&&pools.every(p=>blkDepPoolSel.has(p.name))?'on':''}" onclick="blkDepTogAll()">전체</span>`+
-    pools.map(p=>`<span class="blk-chip ${blkDepPoolSel.has(p.name)?'on':''}" onclick="blkDepTog('${p.name.replace(/'/g,"\\'")}')">${p.name}</span>`).join('');
+    pools.map(p=>`<span class="blk-chip ${blkDepPoolSel.has(p.name)?'on':''}" onclick="blkDepTog('${escJs(p.name)}')">${esc(p.name)}</span>`).join('');
 }
 function blkDepTog(n){ if(blkDepPoolSel.has(n)) blkDepPoolSel.delete(n); else blkDepPoolSel.add(n); blkRenderDepartChips(); blkRenderDepart(); }
 function blkDepTogAll(){ const pools=blkPools.filter(p=>!p.exclude && !blkSellStopUnit(p.name)); const allOn=pools.length>0 && pools.every(p=>blkDepPoolSel.has(p.name)); if(allOn) blkDepPoolSel.clear(); else { blkDepPoolSel.clear(); pools.forEach(p=>blkDepPoolSel.add(p.name)); } blkRenderDepartChips(); blkRenderDepart(); }
@@ -8350,9 +8354,9 @@ function blkRenderDepart(){
     // 헤더 + 출발 가능 일정
     html+=`<div class="card" style="margin-bottom:1rem;padding:1rem 1.25rem">
       <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px;flex-wrap:wrap">
-        <b style="color:var(--navy);font-size:13px">${pool.name}</b>
+        <b style="color:var(--navy);font-size:13px">${esc(pool.name)}</b>
         ${assign?'<span class="blk-tag-type blk-tag-assign">임의배정(잔여계산 제외)</span>':`<span class="blk-tag-type blk-tag-block" title="리조트 마스터의 기본 정원 · 기간 예외가 있는 날은 아래 일자별 잔여가 그날 정원으로 계산됩니다">정원 ${cap!=null?cap:'—'}</span>`}
-        <span class="muted" style="font-size:11px">출발: ${dep.depart||'미설정'}${dep.airOut?' · '+dep.airOut:''}${dep.airIn?' → '+dep.airIn:''}</span>
+        <span class="muted" style="font-size:11px">출발: ${esc(dep.depart||'미설정')}${esc((dep.airOut?' · '+dep.airOut:'')+(dep.airIn?' → '+dep.airIn:''))}</span>
       </div>`;
     if(assign){
       html+='<div class="muted" style="font-size:12px">임의배정형 — 그때그때 객실을 까는 방식이라 잔여 계산 대신 일자별 사용수만 아래 현황에서 확인하세요.</div>';
@@ -8364,7 +8368,7 @@ function blkRenderDepart(){
       html+='<div style="display:flex;flex-wrap:wrap;gap:6px">'+departs.map(x=>{
         const cls=x.rem<=2?'b-a':'b-g';
         const color=x.rem<=2?'var(--amber2)':'var(--green2)';
-        return `<span style="font-size:11px;padding:4px 10px;border-radius:6px;background:${x.rem<=2?'var(--amber-dim)':'var(--green-dim)'};color:${color};font-weight:600;border:1px solid ${x.rem<=2?'var(--amber)':'var(--green)'}">${m}/${parseInt(x.day)}(${x.dow}) ${x.label} · ${x.rem}실</span>`;
+        return `<span style="font-size:11px;padding:4px 10px;border-radius:6px;background:${x.rem<=2?'var(--amber-dim)':'var(--green-dim)'};color:${color};font-weight:600;border:1px solid ${x.rem<=2?'var(--amber)':'var(--green)'}">${m}/${parseInt(x.day)}(${x.dow}) ${esc(x.label)} · ${x.rem}실</span>`;
       }).join('')+'</div>';
     }
     // 달을 넘어가는데 그 달 블록이 없어 판단을 못 한 출발편 — 조용히 빼지 않고 드러낸다
@@ -8374,7 +8378,7 @@ function blkRenderDepart(){
         ⚠ 아래 출발편은 숙박이 <b>${ms}</b>로 이어지는데 그 달 블록이 등록되지 않아 판단을 보류했습니다 —
         그 달 표를 붙여넣고 「요금 달력에 이 달 등록」하면 계산됩니다.
         <div style="margin-top:4px;display:flex;flex-wrap:wrap;gap:5px">${spills.map(x=>
-          `<span style="padding:3px 9px;border-radius:6px;background:var(--amber-dim);border:1px solid var(--amber);font-weight:600">${m}/${x.day}(${x.dow}) ${x.label}</span>`).join('')}</div></div>`;
+          `<span style="padding:3px 9px;border-radius:6px;background:var(--amber-dim);border:1px solid var(--amber);font-weight:600">${m}/${x.day}(${x.dow}) ${esc(x.label)}</span>`).join('')}</div></div>`;
     }
     // 일자별 잔여 (막힌 출발편도 그날 잔여 확인용)
     if(!assign && cap!=null){
@@ -8426,7 +8430,7 @@ function blkRenderWait(){
       else if(cap==null){ verdict='확인 필요(정원없음)'; vcolor='var(--amber2)'; }
       else if(!day || blkUsedOn(pool, dep)===null){
         // 그 달 블록이 없으면 판정 불가. 등록해두면 다른 달 팀도 판정된다.
-        verdict='확인 필요(그 달 미등록)'; vcolor='var(--text3)'; remCell=dep?dep.slice(0,7)+' 미등록':'-';
+        verdict='확인 필요(그 달 미등록)'; vcolor='var(--text3)'; remCell=dep?esc(dep.slice(0,7))+' 미등록':'-';
       }
       else {
         const dcap=blkPoolCapOn(pool, dep);   // 출발일 정원(기간 예외 반영)
@@ -8449,14 +8453,14 @@ function blkRenderWait(){
       }
     }
     const btn = canConvert
-      ? `<button class="btn-sm" style="padding:3px 9px;border-color:var(--accent);color:var(--accent)" onclick="openConvertNotice('${t.eventSeq}')">🎫 안내문</button>`
+      ? `<button class="btn-sm" style="padding:3px 9px;border-color:var(--accent);color:var(--accent)" onclick="openConvertNotice('${escJs(t.eventSeq)}')">🎫 안내문</button>`
       : '<span class="muted">-</span>';
     html+=`<tr>
-      <td class="rowhd"><b>${t.repName||'-'}</b></td>
-      <td>${accom||'<span class="muted">미확인</span>'} <span class="muted">${room}</span></td>
-      <td>${dep||'-'}</td>
+      <td class="rowhd"><b>${esc(t.repName||'-')}</b></td>
+      <td>${esc(accom)||'<span class="muted">미확인</span>'} <span class="muted">${esc(room)}</span></td>
+      <td>${esc(dep||'-')}</td>
       <td class="center">${t.pax}</td>
-      <td style="font-size:11px">${poolCell}</td>
+      <td style="font-size:11px">${esc(poolCell)}</td>
       <td class="center">${remCell}</td>
       <td class="center" style="color:${vcolor};font-weight:700">${verdict}</td>
       <td class="center">${btn}</td>
@@ -8537,7 +8541,7 @@ function renderNotice(){
   } else {
     list.forEach(sec=>{
       const route=[sec.airOut,sec.airIn].filter(Boolean).join(' → ');
-      body+=`<div class="np-sec"><div class="np-sec-hd"><span class="np-sec-name">${sec.pool}</span>${route?`<span class="np-sec-route">${route}</span>`:''}</div><div class="np-cards">`;
+      body+=`<div class="np-sec"><div class="np-sec-hd"><span class="np-sec-name">${esc(sec.pool)}</span>${route?`<span class="np-sec-route">${esc(route)}</span>`:''}</div><div class="np-cards">`;
       sec.departs.forEach(x=>{
         const soon=x.rem<=3;
         const stat=soon?'<span class="np-st np-soon">임박</span>':'<span class="np-st np-ok">가능</span>';
@@ -8600,7 +8604,7 @@ function renderTicketNotice(){
       const u=resortUnitFor(t.accom);
       const dest=t.airIn || (resortMaster.find(r=>r.name===t.accom)||{}).airIn || '';
       const m=String(t.period||'').match(/(\d+)박/); const nights=m?m[1]+'박':'';
-      return `<tr><td>${t.repName||'-'}</td><td>${t.prodName||t.accom||'-'}</td><td>${t.dep||'-'}</td><td class="tn-c">${nights}</td></tr>`;
+      return `<tr><td>${esc(t.repName||'-')}</td><td>${esc(t.prodName||t.accom||'-')}</td><td>${esc(t.dep||'-')}</td><td class="tn-c">${nights}</td></tr>`;
     }).join('');
     teamBox=`<div class="tn-teambox">
       <div class="tn-teambox-hd">대상 행사</div>
@@ -8618,7 +8622,7 @@ function renderTicketNotice(){
       ${teamBox}
       <div class="tn-datebox">
         <div class="tn-datebox-lbl">발권 예정일</div>
-        <div class="tn-datebox-val">${dateLabel}</div>
+        <div class="tn-datebox-val">${esc(dateLabel)}</div>
         <div class="tn-datebox-note">위 일자에 항공권 발권이 일괄 진행됩니다.</div>
       </div>
 
@@ -8707,12 +8711,12 @@ function renderConvertNotice(){
       <div class="tn-sub">기다려 주신 예약이 확정 가능 상태가 되었습니다</div>
     </div>
     <div class="tn-bd">
-      <p class="cn-greet"><b>${t.repName||'고객'}님</b>, 오래 기다려 주셔서 진심으로 감사드립니다.<br>
+      <p class="cn-greet"><b>${esc(t.repName||'고객')}님</b>, 오래 기다려 주셔서 진심으로 감사드립니다.<br>
       신청해 주신 아래 일정의 <b>대기 예약이 확정으로 전환 가능</b>해졌음을 안내드립니다.</p>
 
       <div class="cn-infobox">
-        <div class="cn-info-row"><span class="cn-info-lbl">상품</span><span class="cn-info-val">${prod}</span></div>
-        <div class="cn-info-row"><span class="cn-info-lbl">출발일</span><span class="cn-info-val">${depLabel}</span></div>
+        <div class="cn-info-row"><span class="cn-info-lbl">상품</span><span class="cn-info-val">${esc(prod)}</span></div>
+        <div class="cn-info-row"><span class="cn-info-lbl">출발일</span><span class="cn-info-val">${esc(depLabel)}</span></div>
         ${span?`<div class="cn-info-row"><span class="cn-info-lbl">일정</span><span class="cn-info-val">${span}</span></div>`:''}
         <div class="cn-info-row"><span class="cn-info-lbl">인원</span><span class="cn-info-val">${t.pax||'-'}명</span></div>
       </div>
@@ -8883,8 +8887,15 @@ function PAGE_TEMPLATE(d){
     "kindLabel":d.kindLabel||"확 정 서", "docKind":d.docKind||"confirm",
     "docSub":({confirm:"예약이 확정되었습니다 · 출발 전 아래 내용을 확인해 주세요",quote:"예상 일정과 금액을 안내드립니다 · 예약금 입금 시 확정됩니다",itinerary:"여행 일정과 안내사항입니다 · 출발 전 확인해 주세요"})[d.docKind]||""
   };
-  for(const k in map){ html = html.split("{{"+k+"}}").join(map[k]); }
-  return html;
+  /* 손님 이름·상품명은 글자 그대로 들어가야 한다. 본문 자리는 docEsc, 따옴표 안(복사 버튼·맨 아래 스크립트)은 escJs.
+     먼저 조각내 두고 채운다 — 채운 값 속 글자를 다시 자리로 읽지 않게. */
+  const cut = html.indexOf("<script"), HTML_PART = new Set(["itinHTML","extraHTML","emergencyBlock"]);
+  return html.replace(/\{\{([^{}]+)\}\}/g, (m,k,at)=>{
+    if(!(k in map)) return m;
+    if(HTML_PART.has(k)) return map[k];
+    const inJs = (cut>=0 && at>cut) || html.slice(Math.max(0,at-2),at)===",'";
+    return inJs ? escJs(map[k]) : docEsc(map[k]);
+  });
 }
 
 
@@ -9033,7 +9044,7 @@ function renderDocTeams(){
   if(accomBox){
     const accoms=[...new Set(base.map(t=>t.accom).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'ko'));
     accomBox.innerHTML = accoms.length
-      ? accoms.map(a=>`<span class="bk-chip ${docFilter.accom.includes(a)?'on':''}" onclick="docSetAccom(this.dataset.v)" data-v="${a.replace(/"/g,'&quot;')}">${a}</span>`).join('')
+      ? accoms.map(a=>`<span class="bk-chip ${docFilter.accom.includes(a)?'on':''}" onclick="docSetAccom(this.dataset.v)" data-v="${esc(a)}">${esc(a)}</span>`).join('')
       : '<span class="muted" style="font-size:11px">전체</span>';
   }
   const readyBox=document.getElementById('doc-ready-chips');
@@ -9089,20 +9100,20 @@ function renderDocTeams(){
       const phone=t.repPhone||'';
       const link=_docLinks[t.eventSeq];
       const linkCell = link
-        ? `<a href="${link}" target="_blank" style="color:var(--accent)">열기</a> · <span style="cursor:pointer;color:var(--text3)" onclick="docCopyLink('${t.eventSeq}')">복사</span>`
+        ? `<a href="${esc(link)}" target="_blank" style="color:var(--accent)">열기</a> · <span style="cursor:pointer;color:var(--text3)" onclick="docCopyLink('${escJs(t.eventSeq)}')">복사</span>`
         : '<span class="muted">-</span>';
       return `<tr>
-      <td class="center"><input type="checkbox" class="doc-chk" data-seq="${t.eventSeq}" ${matched?'':'disabled'} onclick="docUpdateCount()"></td>
+      <td class="center"><input type="checkbox" class="doc-chk" data-seq="${esc(t.eventSeq)}" ${matched?'':'disabled'} onclick="docUpdateCount()"></td>
       <td class="center"><span style="font-weight:700;color:${stColor[t.status]||'var(--text3)'}">${t.status}</span></td>
-      <td class="center" style="font-family:var(--mono);font-size:11px">${t.eventNo}</td>
-      <td style="font-weight:600">${t.repName}${agencyBadge(t)}</td>
-      <td class="center" style="font-size:11px;color:${phone?'var(--text2)':'#DC2626'}">${phone||'없음'}</td>
-      <td class="center">${t.dep}</td><td class="center">${t.period}</td><td class="center">${t.pax}명</td>
-      <td class="st-accom">${t.accom||'-'}</td>
-      <td style="font-size:11px;color:var(--text3)">${t.prodName||'-'}</td>
+      <td class="center" style="font-family:var(--mono);font-size:11px">${esc(t.eventNo)}</td>
+      <td style="font-weight:600">${esc(t.repName)}${agencyBadge(t)}</td>
+      <td class="center" style="font-size:11px;color:${phone?'var(--text2)':'#DC2626'}">${esc(phone||'없음')}</td>
+      <td class="center">${esc(t.dep)}</td><td class="center">${esc(t.period)}</td><td class="center">${t.pax}명</td>
+      <td class="st-accom">${esc(t.accom||'-')}</td>
+      <td style="font-size:11px;color:var(--text3)">${esc(t.prodName||'-')}</td>
       <td class="center">${matched?'<span style="color:#059669;font-weight:700">●</span>':'<span style="color:#DC2626">미매칭</span>'}</td>
       <td class="center" style="font-size:11px">${linkCell}</td>
-      <td class="center"><button class="btn-sm" ${matched?'':'disabled'} onclick="docOpenModal('${t.eventSeq}')">미리보기</button></td></tr>`;
+      <td class="center"><button class="btn-sm" ${matched?'':'disabled'} onclick="docOpenModal('${escJs(t.eventSeq)}')">미리보기</button></td></tr>`;
     }).join('')+
     '</tbody></table></div>'
     : '<div class="muted" style="font-size:12px;padding:16px;text-align:center">검색 결과가 없습니다.</div>';
@@ -9250,7 +9261,7 @@ function docOpenModal(seq){
   _docModalHtml=docBuildHtmlV7(t,_docKind);
   docRenderToCanvas(_docModalHtml,(canvas,err)=>{
     if(_docModalSeq!==seq) return;                 // 그 사이 다른 팀 열림
-    if(err||!canvas){ wrap.innerHTML='<div style="padding:40px;text-align:center;color:#DC2626">이미지 생성 실패: '+(err||'')+'</div>'; return; }
+    if(err||!canvas){ wrap.innerHTML='<div style="padding:40px;text-align:center;color:#DC2626">이미지 생성 실패: '+esc(err||'')+'</div>'; return; }
     _docModalCanvas=canvas;
     const im=document.createElement('img');
     im.src=canvas.toDataURL('image/jpeg',0.92);
@@ -9262,7 +9273,7 @@ function docRenderModalLink(seq){
   const box=document.getElementById('doc-modal-link'); if(!box) return;
   const u=_docLinks[seq];
   box.innerHTML=u
-    ? `<span style="color:var(--text3)">링크 </span><a href="${u}" target="_blank">${u}</a> <button class="btn-sm" onclick="docCopyLink('${seq}')">복사</button>`
+    ? `<span style="color:var(--text3)">링크 </span><a href="${esc(u)}" target="_blank">${esc(u)}</a> <button class="btn-sm" onclick="docCopyLink('${escJs(seq)}')">복사</button>`
     : '<span class="muted">아직 링크 없음 — [링크 생성]을 누르면 공유 URL이 만들어집니다</span>';
 }
 
@@ -9341,7 +9352,7 @@ async function docMakeLink(){
     await docUploadSupabase(t, blob);
     docRenderModalLink(t.eventSeq);
     renderDocTeams();
-  }catch(e){ box.innerHTML='<span style="color:#DC2626">'+e.message+'</span>'; }
+  }catch(e){ box.innerHTML='<span style="color:#DC2626">'+esc(e.message)+'</span>'; }
 }
 function docCopyLink(seq){
   const u=_docLinks[seq]; if(!u) return;
@@ -9754,7 +9765,7 @@ function renderSettleOriginChips(){
   [...stOriginSel].forEach(o=>{ if(!origins.includes(o)) stOriginSel.delete(o); });
   const allOn = stOriginSel.size===0;
   box.innerHTML=`<button class="st-chip ${allOn?'active':''}" onclick="stOriginSel.clear();renderSettleAll()">전체</button>`+
-    origins.map(o=>`<button class="st-chip ${stOriginSel.has(o)?'active':''}" onclick="stToggleOrigin('${String(o).replace(/'/g,"\\'")}')">${o}</button>`).join('');
+    origins.map(o=>`<button class="st-chip ${stOriginSel.has(o)?'active':''}" onclick="stToggleOrigin('${escJs(o)}')">${esc(o)}</button>`).join('');
 }
 function renderSettleAll(){
   renderSettleStatusChips();
@@ -9782,7 +9793,7 @@ function stFillSelects(){
   const fill=(id,arr,label)=>{
     const sel=document.getElementById(id); if(!sel) return;
     const cur=sel.value;
-    sel.innerHTML='<option value="">'+label+'</option>'+arr.map(v=>`<option value="${String(v).replace(/"/g,'&quot;')}">${v}</option>`).join('');
+    sel.innerHTML='<option value="">'+label+'</option>'+arr.map(v=>`<option value="${esc(v)}">${esc(v)}</option>`).join('');
     if(arr.includes(cur)) sel.value=cur;
   };
   fill('st-p-month',months,'출발월 전체');
@@ -9801,7 +9812,7 @@ function renderSettleLocal(){
   const allSel = accoms.length>0 && accoms.every(a=>stLocalFilter.has(a));
   document.getElementById('st-local-filter').innerHTML=
     `<button class="st-chip ${allSel?'active':''}" onclick="stLocalChip('ALL')">${allSel?'전체 해제':'전체 선택'}</button>`+
-    accoms.map(a=>`<button class="st-chip ${stLocalFilter.has(a)?'active':''}" onclick="stLocalChip('${a.replace(/'/g,"\\'")}')">${a}</button>`).join('');
+    accoms.map(a=>`<button class="st-chip ${stLocalFilter.has(a)?'active':''}" onclick="stLocalChip('${escJs(a)}')">${esc(a)}</button>`).join('');
   // 미선택: 안내만 표시하고 표 생성 생략 (첫 진입 렌더 부하 방지)
   if(stLocalFilter.size===0){
     document.getElementById('st-local-summary').innerHTML='';
@@ -9862,7 +9873,7 @@ function renderSettleLocal(){
       const grp=tRows.filter(r=>r.t.accom===a); if(!grp.length) return '';
       const s=grp.reduce((x,r)=>x+r.stay,0), tr=grp.reduce((x,r)=>x+r.trans,0);
       const u=resortUnitFor(a);
-      return `<div class="st-card"><div class="sc-name">${a}</div>
+      return `<div class="st-card"><div class="sc-name">${esc(a)}</div>
         <div class="sc-row"><span>단가</span><span class="v">¥${(u.localRate||0).toLocaleString()}/인/박</span></div>
         <div class="sc-row"><span>건수</span><span class="v">${grp.length}건 / ${grp.reduce((x,r)=>x+r.pax,0)}명</span></div>
         <div class="sc-row"><span>숙박비</span><span class="v">¥${s.toLocaleString()}</span></div>
@@ -9879,12 +9890,12 @@ function renderSettleLocal(){
     if(r.t.accom!==prev){
       prev=r.t.accom;
       const grp=sorted.filter(x=>x.t.accom===r.t.accom);
-      html+=`<tr class="st-sec-row"><td colspan="${HDR.length}">◎ ${r.t.accom} — ${grp.length}건 · ${grp.reduce((s,x)=>s+x.pax,0)}명 · ¥${grp.reduce((s,x)=>s+x.total,0).toLocaleString()}</td></tr>`;
+      html+=`<tr class="st-sec-row"><td colspan="${HDR.length}">◎ ${esc(r.t.accom)} — ${grp.length}건 · ${grp.reduce((s,x)=>s+x.pax,0)}명 · ¥${grp.reduce((s,x)=>s+x.total,0).toLocaleString()}</td></tr>`;
     }
     const annCell = r.annAir!=null?'₩'+r.annAir.toLocaleString():'<span class="muted">미등록</span>';
     const costCell = r.costNull
-      ? `<input class="st-cellin st-aircost" data-seq="${r.t.eventSeq}" placeholder="원가 입력" value="" oninput="settleAirCostInput('${r.t.eventSeq}',this.value)">`
-      : `<input class="st-cellin st-aircost" data-seq="${r.t.eventSeq}" value="${r.airCost}" oninput="settleAirCostInput('${r.t.eventSeq}',this.value)">`;
+      ? `<input class="st-cellin st-aircost" data-seq="${esc(r.t.eventSeq)}" placeholder="원가 입력" value="" oninput="settleAirCostInput('${escJs(r.t.eventSeq)}',this.value)">`
+      : `<input class="st-cellin st-aircost" data-seq="${esc(r.t.eventSeq)}" value="${esc(r.airCost)}" oninput="settleAirCostInput('${escJs(r.t.eventSeq)}',this.value)">`;
     const profitCell = r.airProfit!=null
       ? `<span style="color:${r.airProfit>=0?'#059669':'var(--red2)'}">₩${r.airProfit.toLocaleString()}</span>`
       : '<span class="muted">-</span>';
@@ -9892,11 +9903,11 @@ function renderSettleLocal(){
       ? `<span style="font-weight:700;color:#059669">₩${r.totalProfit.toLocaleString()}</span>`
       : '<span class="muted">-</span>';
     html+=`<tr><td class="center" style="font-family:var(--mono)">${i+1}</td>
-      <td class="center" style="font-family:var(--mono)">${r.t.eventNo}</td>
+      <td class="center" style="font-family:var(--mono)">${esc(r.t.eventNo)}</td>
       <td class="center"><span class="tag tag-status-${r.t.status}">${r.t.status}</span></td>
-      <td>${r.t.repName}${r.t.isAgency?' <span class="tag tag-agency" title="여행사 B2B">여행사</span>':''}</td><td class="center">${r.t.dep}</td>
+      <td>${esc(r.t.repName)}${r.t.isAgency?' <span class="tag tag-agency" title="여행사 B2B">여행사</span>':''}</td><td class="center">${esc(r.t.dep)}</td>
       <td class="center">${r.nights}</td><td class="center">${r.pax}</td>
-      <td class="st-accom">${r.t.accom}</td>
+      <td class="st-accom">${esc(r.t.accom)}</td>
       <td class="num">¥${(r.localRate||0).toLocaleString()}</td>
       <td class="num">¥${r.stay.toLocaleString()}</td><td class="num">¥${r.trans.toLocaleString()}</td>
       <td class="num" style="color:#0369A1">¥${r.marginYen.toLocaleString()}</td>
@@ -10036,12 +10047,12 @@ function renderSettleDed(gross){
   const box=document.getElementById('st-ded-rows');
   box.innerHTML = settleDed.length ? settleDed.map(d=>`
     <div class="st-dedrow">
-      <select class="rm-input" style="width:140px;text-align:left;font-family:var(--sans)" onchange="settleEditDed('${d.id}','type',this.value)">
+      <select class="rm-input" style="width:140px;text-align:left;font-family:var(--sans)" onchange="settleEditDed('${escJs(d.id)}','type',this.value)">
         ${SETTLE_DED_TYPES.map(t=>`<option${d.type===t?' selected':''}>${t}</option>`).join('')}</select>
-      <input class="st-cellin" style="width:100px" value="${d.amount?Number(d.amount).toLocaleString():''}" placeholder="차감 금액(¥)" onchange="settleEditDed('${d.id}','amount',this.value)">
-      <input class="rm-input text" style="width:220px;text-align:left" value="${(d.label||'').replace(/"/g,'&quot;')}" placeholder="항목 내용 (예: 봄 시즌 쿠폰)" onchange="settleEditDed('${d.id}','label',this.value)">
-      <input class="rm-input text" style="width:170px;text-align:left" value="${(d.group||'').replace(/"/g,'&quot;')}" placeholder="대상 행사번호/고객명" onchange="settleEditDed('${d.id}','group',this.value)">
-      <button class="btn-sm" style="padding:1px 8px;color:var(--red);border-color:var(--red)" onclick="settleDelDed('${d.id}')">×</button>
+      <input class="st-cellin" style="width:100px" value="${d.amount?Number(d.amount).toLocaleString():''}" placeholder="차감 금액(¥)" onchange="settleEditDed('${escJs(d.id)}','amount',this.value)">
+      <input class="rm-input text" style="width:220px;text-align:left" value="${esc(d.label||'')}" placeholder="항목 내용 (예: 봄 시즌 쿠폰)" onchange="settleEditDed('${escJs(d.id)}','label',this.value)">
+      <input class="rm-input text" style="width:170px;text-align:left" value="${esc(d.group||'')}" placeholder="대상 행사번호/고객명" onchange="settleEditDed('${escJs(d.id)}','group',this.value)">
+      <button class="btn-sm" style="padding:1px 8px;color:var(--red);border-color:var(--red)" onclick="settleDelDed('${escJs(d.id)}')">×</button>
     </div>`).join('')
     : '<div class="muted" style="font-size:11px;padding:6px 0">차감 항목이 없습니다. [＋ 항목 추가]를 눌러 추가하세요.</div>';
   const ded=settleDed.reduce((s,d)=>s+(Number(d.amount)||0),0);
@@ -10069,9 +10080,9 @@ function renderSettleProfit(){
   document.getElementById('st-profit-tbody').innerHTML=list.map((r,i)=>`
     <tr>
       <td class="center" style="font-family:var(--mono)">${i+1}</td>
-      <td class="center" style="font-family:var(--mono)">${r.t.eventNo}</td>
-      <td>${r.t.repName}</td><td class="st-accom">${r.t.accom||'-'}</td>
-      <td class="center">${r.t.dep}</td><td class="center">${r.ps[0].nights}</td><td class="center">${r.pax}</td>
+      <td class="center" style="font-family:var(--mono)">${esc(r.t.eventNo)}</td>
+      <td>${esc(r.t.repName)}</td><td class="st-accom">${esc(r.t.accom||'-')}</td>
+      <td class="center">${esc(r.t.dep)}</td><td class="center">${r.ps[0].nights}</td><td class="center">${r.pax}</td>
       <td class="num">${stWon(r.t.sales)}</td>
       <td class="num">${r.annTotal!=null?stWon(r.annTotal):'<span class="muted">'+(r.missAnn?'기준 미등록':'-')+'</span>'}</td>
       <td class="num">${r.costTotal!=null?stWon(r.costTotal):'<span class="st-diff-bad">미입력</span>'}</td>
@@ -10153,24 +10164,24 @@ function renderSettlePerson(){
   document.getElementById('st-person-tbody').innerHTML=rows.map((r,i)=>{
     const airProfit=(r.annAir!=null&&r.airCost!=null)? r.annAir-r.airCost : null;
     return `<tr${r.localEx?' style="background:var(--surface3)" title="현지정산 제외(항공조인·구마모토 시내·숙소 미매칭)"':''}>
-      <td class="center"><input type="checkbox" ${settleSel.has(r.key)?'checked':''} onclick="settleChk(event,${i},'${r.key}',this.checked)"></td>
+      <td class="center"><input type="checkbox" ${settleSel.has(r.key)?'checked':''} onclick="settleChk(event,${i},'${escJs(r.key)}',this.checked)"></td>
       <td class="center" style="font-family:var(--mono)">${i+1}</td>
-      <td class="center" style="font-family:var(--mono);font-size:10px">${r.t.eventNo}</td>
-      <td style="font-size:11px">${r.t.repName}</td>
-      <td>${r.p.isRep?'★ ':''}${r.p.name||'-'}${r.p.virtual?' <span class="st-badge b-land">가상</span>':''}</td>
-      <td class="center" style="font-size:10px">${r.t.dep}</td><td class="center">${r.nights}</td>
-      <td class="st-accom">${r.t.accom||'-'}</td>
-      <td class="num"><input class="st-cellin yen" value="${r.localRate?Number(r.localRate).toLocaleString():''}" placeholder="0" onchange="settleEdit('${r.key}','localRate',this.value)">${r.ad.localRate!=null?'<span class="st-badge b-edit">개별</span>':''}</td>
+      <td class="center" style="font-family:var(--mono);font-size:10px">${esc(r.t.eventNo)}</td>
+      <td style="font-size:11px">${esc(r.t.repName)}</td>
+      <td>${r.p.isRep?'★ ':''}${esc(r.p.name||'-')}${r.p.virtual?' <span class="st-badge b-land">가상</span>':''}</td>
+      <td class="center" style="font-size:10px">${esc(r.t.dep)}</td><td class="center">${r.nights}</td>
+      <td class="st-accom">${esc(r.t.accom||'-')}</td>
+      <td class="num"><input class="st-cellin yen" value="${r.localRate?Number(r.localRate).toLocaleString():''}" placeholder="0" onchange="settleEdit('${escJs(r.key)}','localRate',this.value)">${r.ad.localRate!=null?'<span class="st-badge b-edit">개별</span>':''}</td>
       <td class="num">${stYen(r.stayYen)}</td>
-      <td class="num"><input class="st-cellin yen" value="${r.transFee?Number(r.transFee).toLocaleString():''}" placeholder="0" onchange="settleEdit('${r.key}','transFee',this.value)">${r.ad.transFee!=null?'<span class="st-badge b-edit">개별</span>':''}</td>
+      <td class="num"><input class="st-cellin yen" value="${r.transFee?Number(r.transFee).toLocaleString():''}" placeholder="0" onchange="settleEdit('${escJs(r.key)}','transFee',this.value)">${r.ad.transFee!=null?'<span class="st-badge b-edit">개별</span>':''}</td>
       <td class="center" style="white-space:nowrap;font-size:10px">
-        <label title="체재비 면제(이용권 등) — 체재마진도 0"><input type="checkbox" ${r.ad.exStay?'checked':''} onchange="settleEx('${r.key}','exStay',this.checked)">체</label>
-        <label title="송영비 면제"><input type="checkbox" ${r.ad.exTrans?'checked':''} onchange="settleEx('${r.key}','exTrans',this.checked)">송</label>
-        <label title="회원관리비 면제"><input type="checkbox" ${r.ad.exMgmt?'checked':''} onchange="settleEx('${r.key}','exMgmt',this.checked)">관</label></td>
+        <label title="체재비 면제(이용권 등) — 체재마진도 0"><input type="checkbox" ${r.ad.exStay?'checked':''} onchange="settleEx('${escJs(r.key)}','exStay',this.checked)">체</label>
+        <label title="송영비 면제"><input type="checkbox" ${r.ad.exTrans?'checked':''} onchange="settleEx('${escJs(r.key)}','exTrans',this.checked)">송</label>
+        <label title="회원관리비 면제"><input type="checkbox" ${r.ad.exMgmt?'checked':''} onchange="settleEx('${escJs(r.key)}','exMgmt',this.checked)">관</label></td>
       <td class="num">${r.annAir!=null?stWon(r.annAir):'<span class="muted">기준?</span>'}</td>
-      <td class="num"><input class="st-cellin" value="${r.ad.airCost!=null?Number(r.ad.airCost).toLocaleString():(r.airCost!=null&&r.airSrc==='테이블'?Number(r.airCost).toLocaleString():'')}" placeholder="${r.airSrc==='지상만'?'0(지상만)':'원'}" onchange="settleEdit('${r.key}','airCost',this.value)">${badge(r.airSrc)}</td>
+      <td class="num"><input class="st-cellin" value="${r.ad.airCost!=null?Number(r.ad.airCost).toLocaleString():(r.airCost!=null&&r.airSrc==='테이블'?Number(r.airCost).toLocaleString():'')}" placeholder="${r.airSrc==='지상만'?'0(지상만)':'원'}" onchange="settleEdit('${escJs(r.key)}','airCost',this.value)">${badge(r.airSrc)}</td>
       <td class="num" style="${airProfit!=null?(airProfit<0?'color:var(--red2)':'color:var(--green2)'):''}">${airProfit!=null?stWon(airProfit):'-'}</td>
-      <td class="num"><input class="st-cellin" value="${r.ins!=null?Number(r.ins).toLocaleString():''}" placeholder="원" onchange="settleEdit('${r.key}','ins',this.value)">${r.ins!=null?badge(r.insSrc):'<span class="st-badge b-none">미입력</span>'}</td>
+      <td class="num"><input class="st-cellin" value="${r.ins!=null?Number(r.ins).toLocaleString():''}" placeholder="원" onchange="settleEdit('${escJs(r.key)}','ins',this.value)">${r.ins!=null?badge(r.insSrc):'<span class="st-badge b-none">미입력</span>'}</td>
       <td class="num">${stWon(r.mgmt)}</td>
     </tr>`;
   }).join('');
@@ -10338,9 +10349,9 @@ function settleInsPdfUpload(input){
     box.style.display='';
     box.className='note';
     box.innerHTML=`<b>📄 보험료 PDF 결과</b> — ${total.files}개 파일 · 명세 ${total.rows}명 중 <b style="color:var(--green2)">${total.applied}명 적용</b>`+
-      (total.unmatched.length?`<br>· <b style="color:var(--red2)">미매칭 ${total.unmatched.length}명</b> (업로드한 예약에 없음): <span style="font-size:10px">${total.unmatched.join(', ')}</span>`:'')+
-      (total.ambiguous.length?`<br>· <b style="color:var(--amber2,#D97706)">모호 ${total.ambiguous.length}명</b> (동명이인·생년월일 누락으로 특정 불가 — 개별 입력 필요): <span style="font-size:10px">${total.ambiguous.join(', ')}</span>`:'')+
-      (total.exclConflict.length?`<br>· <b style="color:var(--amber2,#D97706)">확인 필요 ${total.exclConflict.length}명</b> (보험 탭에서 제외 표시였는데 가입증명서에 있음): <span style="font-size:10px">${total.exclConflict.join(', ')}</span>`:'');
+      (total.unmatched.length?`<br>· <b style="color:var(--red2)">미매칭 ${total.unmatched.length}명</b> (업로드한 예약에 없음): <span style="font-size:10px">${esc(total.unmatched.join(', '))}</span>`:'')+
+      (total.ambiguous.length?`<br>· <b style="color:var(--amber2,#D97706)">모호 ${total.ambiguous.length}명</b> (동명이인·생년월일 누락으로 특정 불가 — 개별 입력 필요): <span style="font-size:10px">${esc(total.ambiguous.join(', '))}</span>`:'')+
+      (total.exclConflict.length?`<br>· <b style="color:var(--amber2,#D97706)">확인 필요 ${total.exclConflict.length}명</b> (보험 탭에서 제외 표시였는데 가입증명서에 있음): <span style="font-size:10px">${esc(total.exclConflict.join(', '))}</span>`:'');
     showToast(`보험료 ${total.applied}명 자동 입력 완료`);
     renderSettlePerson();
   }).catch(e=>{ alert('보험료 PDF 처리 실패: '+e.message); })
@@ -10402,8 +10413,8 @@ function renderSettleMclick(){
     if(rowDiff) diff++; else same++;
     if(diffOnly && !rowDiff) return;
     rowsHtml.push(`<tr>
-      <td class="center" style="font-family:var(--mono);font-size:10px">${no}</td>
-      <td>${String(m['예약자명']||o.t.repName)}</td><td class="center">${o.pax}</td>
+      <td class="center" style="font-family:var(--mono);font-size:10px">${esc(no)}</td>
+      <td>${esc(String(m['예약자명']||o.t.repName))}</td><td class="center">${o.pax}</td>
       ${cells.map(c=>`<td class="num" style="font-size:10px;line-height:1.5">
         ${stWon(c.mv)}<br><span class="${c.isDiff?'st-diff-bad':'st-diff-ok'}">${c.ov!=null?stWon(c.ov):'산출불가'}${c.d!=null&&Math.abs(c.d)>TOL?' (Δ'+stWon(c.d).replace('₩','')+')':c.d!=null?' ✓':''}</span></td>`).join('')}
       <td class="center">${rowDiff?'<span class="st-diff-bad">차이</span>':'<span class="st-diff-ok">일치</span>'}</td></tr>`);
@@ -10419,8 +10430,8 @@ function renderSettleMclick(){
   tbody.innerHTML=rowsHtml.join('')||'<tr><td colspan="11" class="muted" style="padding:14px;text-align:center">표시할 행이 없습니다.</td></tr>';
   if(mcOnly.length||ourOnly.length){
     tbody.innerHTML+=`<tr><td colspan="11" style="font-size:10px;color:var(--text3);padding:8px 12px">
-      ${mcOnly.length?'엠클릭에만 있는 행사(업로드 파일에 예약 없음): '+mcOnly.join(', ')+'<br>':''}
-      ${ourOnly.length?'도구에만 있는 행사(엠클릭 정산 미입력 추정): '+ourOnly.join(', '):''}</td></tr>`;
+      ${mcOnly.length?'엠클릭에만 있는 행사(업로드 파일에 예약 없음): '+esc(mcOnly.join(', '))+'<br>':''}
+      ${ourOnly.length?'도구에만 있는 행사(엠클릭 정산 미입력 추정): '+esc(ourOnly.join(', ')):''}</td></tr>`;
   }
   try{ attachTopScrollbars(); }catch(e){}
 }

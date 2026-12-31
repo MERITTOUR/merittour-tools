@@ -23,6 +23,11 @@
   MT.escAttr = s => String(s == null ? '' : s)
     .replace(/["&<>]/g, c => ({ '"': '&quot;', '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]));
 
+  // onclick="f('…')" 의 따옴표 안에 넣을 글자. 따옴표·꺾쇠·줄바꿈을 \uXXXX 로 바꿔
+  // 속성과 JS 문자열 어느 쪽도 끊지 않는다 — 받는 함수에는 원래 글자가 그대로 들어간다.
+  MT.escJs = s => String(s == null ? '' : s)
+    .replace(/[\\'"`&<>\r\n\u2028\u2029]/g, c => '\\u' + c.charCodeAt(0).toString(16).padStart(4, '0'));
+
   // 숫자 파싱: 콤마·공백·기호 제거 후 Number. 실패 시 0.
   MT.num = v => {
     if (v == null || v === '') return 0;
