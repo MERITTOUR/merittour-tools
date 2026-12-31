@@ -153,6 +153,7 @@ html, body {
   font-family: var(--mt-sans); font-size: 13px; font-weight: 500;
   padding: 8px 16px; border-radius: var(--mt-radius); cursor: pointer;
   background: var(--mt-surface); border: 1px solid var(--mt-border2); color: var(--mt-text2);
+  text-decoration: none;   /* 링크(<a>)로 만든 버튼도 밑줄 없이 — 다른 버튼과 같은 모양 */
   transition: all .15s;
 }
 .mt-btn:hover { border-color: var(--mt-accent); color: var(--mt-accent); }
