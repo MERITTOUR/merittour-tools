@@ -49,6 +49,7 @@
      계산하게 하면 새 도구를 넣을 때 틀린다. */
   var self = document.currentScript;
   var SHARED = (self && self.src ? self.src : '').replace(/[^/]*$/, '');   // .../shared/
+  var VER = ((self && self.src || '').match(/\?v=\d+$/) || [''])[0];         // 뒤이어 부르는 파일도 같은 판으로
   var BASE = SHARED.replace(/[^/]*\/$/, '');                                // .../ (저장소 루트)
   var LOGIN = BASE + 'login/';
 
@@ -326,7 +327,7 @@
   }
   function need(globalName, file) {
     if (window[globalName]) return Promise.resolve();
-    return loadScript(SHARED + file);
+    return loadScript(SHARED + file + VER);
   }
 
   /* ── 본 흐름 ─────────────────────────────────────────────────── */

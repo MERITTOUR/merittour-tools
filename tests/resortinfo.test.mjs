@@ -42,7 +42,7 @@ test('섹션 resortinfo — SECTIONS · 기본 역할 · 허브 카드 · 화면
   const item = SHELL.find('resortinfo');
   assert.ok(item && item.sec === 'resortinfo', '왼쪽 메뉴에 리조트 정보가 없다');
   assert.equal(item.label, sec[1], '메뉴 이름과 섹션 label 이 다르다');
-  assert.match(read('tools/resortinfo/index.html'), /guard\.js" data-section="resortinfo"/, '화면이 섹션 가드를 안 건다');
+  assert.match(read('tools/resortinfo/index.html'), /guard\.js(?:\?v=\d+)?" data-section="resortinfo"/, '화면이 섹션 가드를 안 건다');
 });
 
 test('31 — resort_info 는 운영진 전원(air 포함)에게 열고 anon 은 닫으며, 전 계정에 섹션을 넣는다', () => {
@@ -73,7 +73,7 @@ test('일본 입국 안내 문안(tools/entry) — 리조트 목록 = 리조트 
   const enList = list(en);
   assert.ok(enList.length >= 15, '입국 안내 화면의 RESORTS 를 못 읽었다');
   assert.deepEqual(enList, riList, '입국 안내 화면과 리조트 정보 화면의 리조트 목록이 다르다');
-  assert.match(en, /guard\.js" data-section="resortinfo"/, '입국 안내 화면이 resortinfo 섹션 가드를 안 건다');
+  assert.match(en, /guard\.js(?:\?v=\d+)?" data-section="resortinfo"/, '입국 안내 화면이 resortinfo 섹션 가드를 안 건다');
   for (const k of ['entry_name_en', 'entry_postal', 'entry_address', 'entry_phone']) {
     assert.match(ri, new RegExp("\\{\\s*k:\\s*'" + k + "',"), '리조트 정보 화면에 ' + k + ' 항목이 없다');
     assert.ok(en.includes("k:'" + k + "'"), '입국 안내 화면이 ' + k + ' 를 안 읽는다');

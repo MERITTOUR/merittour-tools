@@ -146,7 +146,7 @@ test('섹션 배선 — access.js(SECTIONS · 역할 기본값 sales·manage) ·
   assert.ok(item && item.sec === 'nilai', '왼쪽 메뉴에 닐라이가 없다');
   assert.equal(item.label, sec[1], '메뉴 이름과 섹션 label 이 다르다');
   const page = read('tools/nilai/index.html');
-  assert.match(page, /guard\.js" data-section="nilai"/, '화면이 섹션 가드를 안 건다');
+  assert.match(page, /guard\.js(?:\?v=\d+)?" data-section="nilai"/, '화면이 섹션 가드를 안 건다');
   assert.match(page, /<script src="nilai-logic\.js"><\/script>/, '화면이 계산 모듈을 안 부른다');
   assert.match(page, /id="nlKind">\s*<label class="on"><input type="radio" name="kind" value="quote" checked> 견적서<\/label>\s*<label><input type="radio" name="kind" value="confirm"> 확정서/, '토글은 견적서가 먼저(2026-10-01 · Min)');
   assert.match(page, /data-k="eventNo"/, '행사번호 입력 칸이 없다');

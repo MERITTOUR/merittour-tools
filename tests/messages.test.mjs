@@ -36,7 +36,7 @@ test('자료실 — 카드마다 문안 줄이 있고, 문안 데이터(MSG)에 
   for (const k of rows) assert.match(html, new RegExp('^\\s+' + k + ': \\{', 'm'), 'MSG 에 ' + k + ' 가 없다');
   const pairs = [...html.matchAll(/class="dl-row" data-pair="([a-z0-9_]+)"/g)].map(m => m[1]);
   for (const k of pairs) assert.ok(rows.includes(k), '원본 양식 카드 ' + k + ' 에 문안 줄이 없다');
-  assert.match(html, /<script src="\.\.\/\.\.\/shared\/copybox\.js"><\/script>/, '복사 상자를 안 부른다');
+  assert.match(html, /<script src="\.\.\/\.\.\/shared\/copybox\.js(?:\?v=\d+)?"><\/script>/, '복사 상자를 안 부른다');
 });
 
 test('자료실 문안 — 카드에 적힌 계좌·금액과 같은 값을 말한다', () => {

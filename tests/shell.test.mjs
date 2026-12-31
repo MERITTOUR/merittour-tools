@@ -44,7 +44,7 @@ test('화면 — 메뉴가 있어야 할 화면은 모두 data-shell 로 자기 
   for (const k of ['imgtoolkit', 'weather', 'insurance', 'library', 'resortinfo', 'nilai', 'entry']) pages['tools/' + k + '/index.html'] = k;
   for (const [f, k] of Object.entries(pages)) {
     const src = read(f);
-    assert.match(src, new RegExp('guard\\.js"[^>]* data-shell="' + k + '"'), f + ' 에 data-shell 이 없다');
+    assert.match(src, new RegExp('guard\\.js(?:\\?v=\\d+)?"[^>]* data-shell="' + k + '"'), f + ' 에 data-shell 이 없다');
     assert.ok(SHELL.find(k), k);
     assert.ok(!/class="(?:mt-header|header|nav|brand-logo)"/.test(src), f + ' 에 화면만의 머리나 메뉴가 남아 있다');
   }
@@ -99,4 +99,13 @@ test('예약 관리 — 보기 세 가지의 열이 모두 정의돼 있고, 왼
     const m = src.match(new RegExp(`#booking-table \\.p${i}\\{left:(\\d+)(?:px)?;width:(\\d+)px;min-width:(\\d+)px;max-width:(\\d+)px`));
     assert.ok(m, 'p' + i); assert.equal(+m[1], left); assert.ok(m[2] === m[3] && m[3] === m[4]); left += +m[2];
   }
+});
+
+test('공통 파일의 판 번호 — 모든 화면이 같은 ?v= 로 부른다(옛 파일과 새 파일이 섞이지 않게)', () => {
+  const dirs = ['.', 'login', 'sales', 'manage', 'air', 'admin/users', 'tools', ...fs.readdirSync(path.join(ROOT, 'tools')).map(d => 'tools/' + d), 'tools/library/archive'];
+  const refs = dirs.map(d => d + '/index.html').filter(f => fs.existsSync(path.join(ROOT, f)))
+    .flatMap(f => [...read(f).matchAll(/(?:src|href)="((?:[./]*shared\/[a-z-]+\.(?:js|css)|home-logic\.js)[^"]*)"/g)].map(m => f + ' ' + m[1]));
+  assert.ok(refs.length > 40);
+  assert.equal(new Set(refs.map(r => (r.match(/\?v=(\d+)$/) || [])[1])).size, 1, refs.filter(r => !/\?v=\d+$/.test(r)).join('\n'));
+  assert.match(read('shared/guard.js'), /loadScript\(SHARED \+ file \+ VER\)/);
 });
