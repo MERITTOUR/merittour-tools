@@ -3047,6 +3047,7 @@ function renderAir(){
     sortTh('구분','status','air')+
     sortTh('행사번호','eventNo','air')+
     sortTh('대표고객','repName','air')+
+    sortTh('상품명','prodName','air')+
     sortTh('출발지','origin','air')+
     sortTh('항공사','airline','air')+
     sortTh('출발편','depFlight','air')+
@@ -3148,10 +3149,10 @@ function renderAir(){
             <td class="center" style="font-family:var(--mono);font-size:11px">${bd}</td>
             <td colspan="2" style="font-family:var(--mono);font-size:11px">${pass} <span class="muted">${exp}</span> ${cntry}</td>
             <td class="center">${seat}</td>
-            <td colspan="3"></td>
+            <td colspan="4"></td>
           </tr>`;
         }).join('')
-      : `<tr class="air-pax-row pax-hidden" data-pax="${key}"><td colspan="4"></td><td colspan="12" class="muted">명단 없음 (일행별예약 미연동)</td></tr>`;
+      : `<tr class="air-pax-row pax-hidden" data-pax="${key}"><td colspan="4"></td><td colspan="13" class="muted">명단 없음 (일행별예약 미연동)</td></tr>`;
     return headRow+paxRows;
   }).join('');
   attachTopScrollbars();
