@@ -6,11 +6,11 @@
 <title>MERITTOUR 사내 도구함</title>
 <!-- 예전에는 여기서 모두를 ./sales/ 로 보냈다. 섹션 권한이 생긴 뒤로는
      그러면 영업 허브 권한이 없는 사람(예: 항공)이 문 앞에서 막힌다.
-     각자 볼 수 있는 허브로 보낸다. meta refresh 를 쓰지 않는 이유도 이것 —
+     지금은 허브를 홈 하나로 합쳐(2026-12-31) 셋 중 하나라도 있으면 홈으로 보낸다. meta refresh 를 쓰지 않는 이유도 이것 —
      권한을 확인하기 전에 먼저 튀어 버린다. -->
 <script src="./shared/supabase-config.js"></script>
 <script src="./shared/access.js"></script>
-<link rel="stylesheet" href="./shared/core.css?v=2">
+<link rel="stylesheet" href="./shared/core.css?v=3">
 <style>
 body{display:flex;align-items:center;justify-content:center;min-height:100vh;padding:20px}
 .box{text-align:center;max-width:420px}
@@ -28,13 +28,13 @@ body{display:flex;align-items:center;justify-content:center;min-height:100vh;pad
   <p id="say">MERITTOUR 사내 도구함으로 이동합니다…</p>
   <p class="why" id="why"></p>
   <p class="links" id="links">
-    <a href="./sales/">영업</a><a href="./manage/">관리</a><a href="./air/">항공</a><a href="./admin/users/">권한 관리</a><a href="./login/">로그인</a>
+    <a href="./sales/">홈</a><a href="./admin/users/">권한 관리</a><a href="./login/">로그인</a>
   </p>
 </div>
 <script>
 (function () {
   'use strict';
-  var HUBS = ['sales', 'manage', 'air'];     // 우선순위 — 위에서부터 열리는 곳으로 보낸다
+  var HOME = ['sales', 'manage', 'air'];     // 이 가운데 하나라도 있으면 홈이 열린다(sales/ 의 guard 와 같은 목록)
   function go(p) { location.replace('./' + p + '/'); }
   function stuck(msg) {
     document.getElementById('say').textContent = '이동할 화면을 찾지 못했습니다.';
@@ -54,16 +54,16 @@ body{display:flex;align-items:center;justify-content:center;min-height:100vh;pad
     /* 예전에는 owner·admin 을 admin/ 으로 보냈다. 관리자 허브는 권한 관리로
        가는 통로일 뿐이라 한 단계가 헛돌았다 — 권한 관리는 허브 카드로 간다.
        마스터도 남들과 같은 일하는 화면에서 시작한다. */
-    for (var i = 0; i < HUBS.length; i++) {
-      if (MT_AUTH.canReadArea(u, HUBS[i])) { go(HUBS[i]); return; }
+    for (var i = 0; i < HOME.length; i++) {
+      if (MT_AUTH.canReadArea(u, HOME[i])) { go('sales'); return; }
     }
     /* 마스터가 자기 섹션을 전부 꺼 놓으면 여기로 온다. 「마스터에게 요청하라」고
        하면 본인이 본인에게 요청하는 꼴이라, 되돌릴 문을 바로 열어 준다. */
     if (u.role === 'owner') {
-      stuck('열 수 있는 허브가 없습니다. 권한 관리에서 본인 섹션을 다시 켜 주세요.');
+      stuck('홈을 열 권한이 꺼져 있습니다. 권한 관리에서 본인 섹션을 다시 켜 주세요.');
       return;
     }
-    stuck('계정에 열 수 있는 허브가 없습니다. 마스터에게 섹션 권한을 요청해 주세요.');
+    stuck('계정에 홈을 열 권한이 없습니다. 마스터에게 섹션 권한을 요청해 주세요.');
   }).catch(function () { clearTimeout(slow); go('sales'); });
 })();
 </script>

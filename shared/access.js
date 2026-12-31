@@ -51,10 +51,12 @@
      「대시보드」를 켰는데 허브에는 「통합 업무 허브」가 뜨면, 무엇을 켠 것인지
      매번 맞춰 보게 된다. 카드 이름을 바꾸면 여기도 같이 바꿀 것.
      (guard.js 의 차단 안내문도 이 label 을 그대로 쓴다) */
+  /* sales·manage·air 는 홈 하나로 합쳤다(2026-12-31) — 셋 중 하나라도 있으면 홈이 열린다.
+     외부 시스템 링크는 예전처럼 sales 가 있는 계정에만 보인다. 키는 서버 정책이 쓰므로 그대로 둔다. */
   var SECTIONS = [
-    { key: 'sales',      label: '영업 허브',        path: 'sales/' },
-    { key: 'manage',     label: '관리 허브',        path: 'manage/' },
-    { key: 'air',        label: '항공 허브',        path: 'air/' },
+    { key: 'sales',      label: '홈 (영업)',        path: 'sales/' },
+    { key: 'manage',     label: '홈 (관리)',        path: 'manage/' },
+    { key: 'air',        label: '홈 (항공)',        path: 'air/' },
     { key: 'dashboard',  label: '통합 업무 허브',   path: 'tools/dashboard/' },
     { key: 'booking',    label: '2027 예약 화면',   path: 'tools/booking/' },
     { key: 'insurance',  label: '보험코드매칭',     path: 'tools/insurance/' },

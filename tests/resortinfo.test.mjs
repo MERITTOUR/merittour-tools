@@ -10,6 +10,8 @@ import { fileURLToPath } from 'node:url';
 
 const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 const read = f => fs.readFileSync(path.join(ROOT, f), 'utf8');
+import { createRequire } from 'node:module';
+const SHELL = createRequire(import.meta.url)(path.join(ROOT, 'shared/shell.js'));
 const RE = /\{\s*key:\s*'([a-z0-9_]+)',\s*name:\s*'([^']+)',\s*region:\s*'([^']+)'/g;
 const list = src => [...src.matchAll(RE)].map(m => [m[1], m[2]]);
 
@@ -37,10 +39,9 @@ test('섹션 resortinfo — SECTIONS · 기본 역할 · 허브 카드 · 화면
   for (const role of ['manage', 'sales', 'air']) {
     assert.match(acc, new RegExp(role + ':\\s*\\{ areas: \\[[^\\]]*\'resortinfo\''), role + ' 기본 섹션에 resortinfo 가 없다');
   }
-  const hub = read('sales/index.html');
-  const card = hub.match(/data-section="resortinfo"[\s\S]{0,300}?tool-card-title">([^<]+)</);
-  assert.ok(card, '영업 허브에 리조트 정보 카드가 없다');
-  assert.equal(card[1].trim(), sec[1], '허브 카드 이름과 섹션 label 이 다르다');
+  const item = SHELL.find('resortinfo');
+  assert.ok(item && item.sec === 'resortinfo', '왼쪽 메뉴에 리조트 정보가 없다');
+  assert.equal(item.label, sec[1], '메뉴 이름과 섹션 label 이 다르다');
   assert.match(read('tools/resortinfo/index.html'), /guard\.js" data-section="resortinfo"/, '화면이 섹션 가드를 안 건다');
 });
 
@@ -77,10 +78,9 @@ test('일본 입국 안내 문안(tools/entry) — 리조트 목록 = 리조트 
     assert.match(ri, new RegExp("\\{\\s*k:\\s*'" + k + "',"), '리조트 정보 화면에 ' + k + ' 항목이 없다');
     assert.ok(en.includes("k:'" + k + "'"), '입국 안내 화면이 ' + k + ' 를 안 읽는다');
   }
-  const hub = read('sales/index.html');
-  const card = hub.match(/href="\.\.\/tools\/entry\/"[^>]*data-section="resortinfo"[\s\S]{0,300}?tool-card-title">([^<]+)</);
-  assert.ok(card, '영업 허브에 입국 안내 카드가 없다(또는 resortinfo 섹션이 아니다)');
-  assert.equal(card[1].trim(), '일본 입국 안내 문안');
+  const item = SHELL.find('entry');
+  assert.ok(item && item.path === 'tools/entry/' && item.sec === 'resortinfo', '왼쪽 메뉴에 입국 안내가 없다(또는 resortinfo 섹션이 아니다)');
+  assert.equal(item.label, '일본 입국 안내 문안');
   for (const s of ['■ 일본 입국 안내', 'Visit Japan Web 사전 등록을 권장드립니다', 'https://www.vjw.digital.go.jp/', '일본 도착 공항에서 종이 신고서 작성이 가능합니다',
                    '■ 일본 입국 신고용 숙소 정보', "'우편번호 : '", "'주소 : '", "'전화 : '"]) {
     assert.ok(en.includes(s), '문안에 「' + s + '」 가 없다');

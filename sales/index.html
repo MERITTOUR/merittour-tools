@@ -3,207 +3,139 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>MERITTOUR · SALES</title>
-<script src="../shared/guard.js" data-section="sales"></script>
+<title>MERITTOUR · 홈</title>
+<!-- 홈은 하나다(2026-12-31). 예전 영업·관리·항공 허브를 합쳤고 manage/ · air/ 주소는 여기로 온다.
+     셋 중 하나라도 권한이 있으면 열리고, 안에 보이는 것은 계정 권한대로 거른다. -->
+<script src="../shared/guard.js" data-section="sales,manage,air" data-shell="home"></script>
 <script src="../shared/ui.js"></script>
-<link rel="stylesheet" href="../shared/core.css?v=2">
+<link rel="stylesheet" href="../shared/core.css?v=3">
 <meta name="robots" content="noindex, nofollow" />
 <style>
-.hidden { display: none !important; }
-.container { max-width: 1200px; margin: 0 auto; padding: 32px 24px 80px; }
-.header { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding-bottom: 24px; margin-bottom: 28px; border-bottom: 1px solid var(--mt-border); }
-.brand-wrap { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
-.brand { font-size:20px; font-weight: 700; color: var(--mt-brand); letter-spacing: -0.02em; }
-.brand-logo { height: 28px; width: auto; display: block; }
-.brand-sub { font-size:12px; color: var(--mt-text3); font-family: var(--mt-mono); letter-spacing: 0.08em; }
-.header-actions { display: flex; gap: 8px; align-items: center; }
-.user-info { display: flex; align-items: center; gap: 8px; padding: 6px 12px; background: var(--mt-surface); border: 1px solid var(--mt-border); border-radius:999px; font-size:12px; color: var(--mt-text2); }
-.user-info img { width: 24px; height: 24px; border-radius: 50%; }
-.tool-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 12px; }
-.tool-card { background: var(--mt-surface); border: 1px solid var(--mt-border); border-left: 3px solid transparent; border-radius:8px; padding: 16px 16px 14px; box-shadow: var(--mt-shadow); cursor: pointer; transition: border-color .15s, background-color .15s, box-shadow .15s; display: flex; flex-direction: column; gap: 8px; text-decoration: none; color: inherit; position: relative; min-height: 0; }
-.tool-card:hover { border-color: var(--mt-border); border-left-color: var(--mt-accent); background: var(--mt-accent-dim); box-shadow: var(--mt-shadow); }
-.tool-card.disabled { opacity: 0.5; cursor: not-allowed; }
-.tool-card.disabled:hover { border-left-color: transparent; background: var(--mt-surface); }
-.tool-card.disabled::after { content: '준비 중'; position: absolute; top: 12px; right: 12px; font-size:12px; font-family: var(--mt-mono); color: var(--mt-text3); background: var(--mt-surface3); padding: 2px 7px; border-radius:12px; letter-spacing: 0.04em; }
-/* 준비 중 표시 — 열려는 있지만 아직 담당자들이 쓰지 않을 카드(2026-12-09 · 통합 업무 허브). 표시만 하고 막지는 않는다. */
-.tool-card.wip { border-color: var(--mt-amber); border-left-color: var(--mt-amber); background: var(--mt-amber-dim); }
-.tool-card.wip:hover { border-left-color: var(--mt-amber); background: var(--mt-amber-dim); }
-.tool-card-head { display: flex; align-items: center; gap: 10px; }
-.tool-card-title { font-size:14px; font-weight: 600; color: var(--mt-brand); }
-.tool-card-desc { font-size:12px; color: var(--mt-text2); flex: 1; }
-.tool-card-meta { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; margin-top: 2px; }
-.notes-section { margin-top: 36px; background: var(--mt-surface); border: 1px solid var(--mt-border); border-radius:12px; padding: 20px 22px; box-shadow: var(--mt-shadow); }
-.notes-section h3 { font-size:13px; color: var(--mt-brand); margin-bottom: 14px; display: flex; align-items: center; gap: 8px; font-weight: 700; }
-.notes-section h3::before { content: ''; width: 3px; height: 13px; background: var(--mt-point); border-radius:2px; }
-.notes-section h3:not(:first-child) { margin-top: 22px; }
-.notes-section ul { list-style: none; padding-left: 0; }
-.notes-section li { font-size:13px; color: var(--mt-text2); padding: 6px 0 6px 16px; position: relative; line-height: 1.6; }
-.notes-section li::before { content: '·'; position: absolute; left: 4px; color: var(--mt-accent); font-weight: 700; }
-.notes-section li .date { display: inline-block; font-family: var(--mt-mono); font-size:12px; color: var(--mt-text3); background: var(--mt-surface3); padding: 1px 6px; border-radius:8px; margin-right: 6px; letter-spacing: 0.04em; }
-.notes-section li strong { color: var(--mt-text); font-weight: 600; }
-.notes-section code { font-family: var(--mt-mono); background: var(--mt-surface3); padding: 1px 5px; border-radius:3px; font-size:12px; }
-.footer-tip { text-align: center; color: var(--mt-text3); font-size:12px; margin-top: 48px; font-family: var(--mt-mono); letter-spacing: 0.06em; }
+.hm-date { font-size: 13px; color: var(--mt-text3); }
+.hm-today { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; align-items: start; }
+.hm-today:has(> .mt-card:only-child) { grid-template-columns: minmax(0, 640px); }
+.hm-today .mt-card { padding: 18px 20px 14px; margin: 0; }
+.hm-h { display: flex; align-items: center; gap: 8px; margin-bottom: 4px; }
+.hm-h h2 { white-space: nowrap; font-size: 14px; font-weight: 700; color: var(--mt-brand); }
+.hm-h a { margin-left: auto; font-size: 12px; color: var(--mt-text2); }
+.hm-sub { font-size: 12px; color: var(--mt-text3); margin-bottom: 8px; }
+.hm-row { display: flex; align-items: baseline; gap: 10px; padding: 9px 0; border-top: 1px solid var(--mt-border); font-size: 13px; color: var(--mt-text); text-decoration: none; }
+.hm-row b { flex: none; font-weight: 600; white-space: nowrap; }
+.hm-row span { font-size: 12px; color: var(--mt-text3); min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.hm-row em { margin-left: auto; flex: none; font-style: normal; font-size: 13px; font-variant-numeric: tabular-nums; }
+.hm-row em.due { color: var(--mt-red); font-weight: 700; }
+a.hm-row:hover b { text-decoration: underline; }
+.hm-none { padding: 10px 0; border-top: 1px solid var(--mt-border); font-size: 13px; color: var(--mt-text2); }
+.hm-none a { color: var(--mt-accent); font-weight: 600; }
+.hm-tools { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 10px; }
+.hm-tool { display: flex; align-items: center; gap: 10px; min-height: 48px; padding: 8px 14px; border: 1px solid var(--mt-border); border-radius: var(--mt-radius); background: var(--mt-surface); font-size: 13px; font-weight: 600; color: var(--mt-text); text-decoration: none; }
+.hm-tool:hover { border-color: var(--mt-accent); } .hm-tool .mt-ic { color: var(--mt-text3); }
+.hm-links { display: flex; flex-wrap: wrap; gap: 2px 20px; }
+.hm-links a { display: inline-flex; align-items: center; gap: 6px; padding: 5px 0; font-size: 13px; color: var(--mt-text2); text-decoration: none; white-space: nowrap; }
+.hm-links a:hover { color: var(--mt-brand); text-decoration: underline; } .hm-links span { font-size: 12px; color: var(--mt-text3); }
+.hm-hint { font-size: 12px; font-weight: 400; color: var(--mt-text3); margin-left: 8px; }
+@media (max-width: 1100px) { .hm-today { grid-template-columns: minmax(0, 1fr); } }
 </style>
 </head>
 <body>
+<main class="mt-container">
+  <div class="mt-page-head"><h1>오늘 처리할 것</h1><span class="hm-date" id="hmDate"></span></div>
+  <div class="hm-today" id="hmToday"></div>
 
-<div class="container">
-  <div class="header">
-    <div class="brand-wrap">
-      <a href="./" title="홈으로" style="display:inline-flex;align-items:center;text-decoration:none"><img src="../assets/logo-merittour-horizontal.svg" alt="MERITTOUR" class="brand-logo"></a>
-      <div class="brand-sub">INTERNAL TOOLS</div>
-    </div>
-    <div class="header-actions">
-
-    </div>
+  <h2 class="mt-section-title">즐겨찾기<span class="hm-hint">화면 위쪽 별표를 누르면 여기에 모입니다</span></h2>
+  <div class="hm-tools" id="hmFav"></div>
+  <div id="hmRecentBox" hidden>
+    <h2 class="mt-section-title">최근 사용</h2>
+    <div class="hm-tools" id="hmRecent"></div>
   </div>
 
-
-  <div class="mt-section-title">영업 도구</div>
-  <div class="tool-grid">
-    <!-- 통합 업무 허브 카드 숨김(2026-12-22 · Min 「준비중인거는 카드 숨김 처리」). 다시 열 때는 이 주석만 푼다 · 주소(tools/dashboard/)와 섹션 권한은 그대로.
-    <a href="../tools/dashboard/" class="tool-card wip" data-section="dashboard">
-      <div class="mt-badge warn wip-tag">준비 중</div>
-      <div class="tool-card-title">통합 업무 허브</div>
-      <div class="tool-card-desc"><strong>엠클릭 파일 업로드부터</strong> 한 화면에서 — 예약·항공·보험·송영·숙소·골프·식사 점검, 출국 임박(D-30/7/1), 알리고 PNR 안내 양식, 요금 검증, <strong>호텔 블록 현황·출발가능일자·대기 전환 점검</strong>, <strong>담당 상품 통계·담당자 메모</strong>까지 한 화면에서</div>
-      <div class="tool-card-meta">
-        <span class="mt-badge">v2.0</span>
-        <span class="mt-badge line">영업</span>
-      </div>
-    </a>
-    -->
-    <a href="../tools/imgtoolkit/" class="tool-card" data-section="imgtoolkit">
-      <div class="tool-card-title">이미지 툴킷</div>
-      <div class="tool-card-desc">엠클릭에 올릴 사진 줄이기 · WebP 변환</div>
-    </a>
-
-    <a href="../tools/weather/" class="tool-card" data-section="weather">
-      <div class="tool-card-title">리조트 날씨</div>
-      <div class="tool-card-desc">리조트별 3시간 예보 · 손님 안내문 복사</div>
-    </a>
-    <!-- 일본 달력(2026-10-07 · Min 「일본 달력 링크도 sales 쪽 웹사이트에 연동해줘」) — 해마다 주소의 연도를 갈아 끼운다 · 2026-10-15 Min 「일본 날씨 보기 오른쪽에 카드 옮겨줘」로 외부 링크 묶음에서 리조트 날씨 바로 옆으로 -->
-    <a href="https://uic.io/ko/calendar/jp/2027/" target="_blank" rel="noopener" class="tool-card">
-      <div class="tool-card-title">일본 달력 보기</div>
-      <div class="tool-card-desc">2027년 일본 공휴일·대체휴일(uic.io)</div>
-      <div class="tool-card-meta"><span class="mt-badge">외부</span></div>
-    </a>
-    <a href="../tools/insurance/" class="tool-card" data-section="insurance">
-      <div class="tool-card-title">보험코드매칭</div>
-      <div class="tool-card-desc">보험사 PDF와 예약 엑셀로 보험료 맞추기</div>
-    </a>
-    <a href="../tools/library/" class="tool-card" data-section="library">
-      <div class="tool-card-title">가입 서류 자료실</div>
-      <div class="tool-card-desc">EWRC II · 장기숙박 가입 서류와 작성 방법</div>
-    </a>
-    <a href="../tools/resortinfo/" class="tool-card" data-section="resortinfo">
-      <div class="tool-card-title">리조트 정보</div>
-      <div class="tool-card-desc">리조트별 담당·항공편·식사·요금·유의사항을 담당자가 입력</div>
-    </a>
-    <!-- 일본 입국 안내 문안(2026-10-17 · Min 「sales에 각 리조트 별 주소도 바로 손님한테 안내 나갈 수 있게 양식」) — 리조트 정보의 「일본 입국 신고용 숙소 정보」를 읽는 화면이라 섹션은 resortinfo 그대로 -->
-    <a href="../tools/entry/" class="tool-card" data-section="resortinfo">
-      <div class="tool-card-title">일본 입국 안내 문안</div>
-      <div class="tool-card-desc">리조트를 고르면 입국 신고용 숙소 정보가 든 손님 안내 글을 복사</div>
-    </a>
-    <a href="../tools/nilai/" class="tool-card" data-section="nilai">
-      <div class="tool-card-title">닐라이 견적·확정서</div>
-      <div class="tool-card-desc">말레이시아 닐라이스프링스 견적서·확정서 만들고 알림톡 보내기</div>
-    </a>
+  <div id="hmLinkBox" hidden>
+    <h2 class="mt-section-title">외부 시스템</h2>
+    <div class="hm-links" id="hmLinks"></div>
   </div>
+</main>
 
-  <div class="mt-section-title">2027 우선예약</div>
-  <div class="tool-grid">
-    <!-- 「2027 예약 화면 (프로토타입)」(merittour.github.io/reserve/) 카드는 2026-11-16 Min 「메뉴 빼줘」로 뺐다. 화면 자체는 그대로. -->
-    <a href="https://merittour.github.io/2027/" class="tool-card" target="_blank" rel="noopener">
-      <div class="tool-card-title">2027 예약 안내문</div>
-      <div class="tool-card-desc">2027 시즌 전 지역 예약 안내 · <b>merittour.github.io/2027/</b></div>
-      <div class="tool-card-meta">
-        <span class="mt-badge line">손님용</span>
-      </div>
-    </a>
-    <!-- 발송 문안 카드(2027 예약 안내 · 쿠쥬 프라이빗 타운 희망 일정 접수)는 2026-09-17 발송 뒤 지웠다 — 보낸 글은 git 이력에 -->
-  </div>
-
-  <div class="mt-section-title" data-group=".mt-admin-card">관리 · 마스터</div>
-  <div class="tool-grid">
-    <a href="../admin/users/" class="tool-card mt-admin-card" data-role="owner">
-      <div class="tool-card-title">권한 관리</div>
-      <div class="tool-card-desc">담당자 역할과 볼 수 있는 화면 · 가입 요청 처리</div>
-      <div class="tool-card-meta">
-        <span class="mt-badge line">마스터</span>
-      </div>
-    </a>
-  </div>
-
-  <div class="mt-section-title">외부 시스템·시트</div>
-  <div class="tool-grid">
-    <a href="https://webmail.merittour.co.kr/intro.php" target="_blank" class="tool-card">
-      <div class="tool-card-title">웹메일</div>
-      <div class="tool-card-desc">영업 공용 계정 <strong>golf@merittour.co.kr</strong></div>
-      <div class="tool-card-meta"><span class="mt-badge">외부</span></div>
-    </a>
-    <a href="https://merit.toursoft.co.kr/erp/login" target="_blank" class="tool-card">
-      <div class="tool-card-title">엠클릭 관리자 시스템</div>
-      <div class="tool-card-desc">예약·수배·정산 로그인</div>
-      <div class="tool-card-meta"><span class="mt-badge">외부</span></div>
-    </a>
-    <a href="https://smartsms.aligo.in/" target="_blank" class="tool-card">
-      <div class="tool-card-title">알리고 문자발송 페이지</div>
-      <div class="tool-card-desc">알림톡·문자 발송 로그인</div>
-      <div class="tool-card-meta"><span class="mt-badge">외부</span></div>
-    </a>
-    <a href="https://business.kakao.com/_dxhWus/chats" target="_blank" class="tool-card">
-      <div class="tool-card-title">카카오톡 비즈니스 관리자</div>
-      <div class="tool-card-desc">채널 상담·메시지 관리</div>
-      <div class="tool-card-meta"><span class="mt-badge">외부</span></div>
-    </a>
-    <a href="https://docs.google.com/spreadsheets/d/16QJ5d6KB5g4gnyAqZwyuBRAePf_1gDsnsJfhzp6aqb0/edit?gid=2112156070#gid=2112156070" target="_blank" class="tool-card">
-      <div class="tool-card-title">항공 블럭 구글 시트</div>
-      <div class="tool-card-desc">항공팀 좌석 블록 현황</div>
-      <div class="tool-card-meta"><span class="mt-badge">시트</span></div>
-    </a>
-    <a href="https://docs.google.com/spreadsheets/d/1s1kUDYPuePUCknlajn_7XwhSrZVZwEBd4ROCmoljb58/edit?gid=481665842#gid=481665842" target="_blank" class="tool-card">
-      <div class="tool-card-title">리조트 정보 시트</div>
-      <div class="tool-card-desc">옛 시트(참고용) — 입력은 위 「리조트 정보」에</div>
-      <div class="tool-card-meta"><span class="mt-badge">시트</span></div>
-    </a>
-  </div>
-
-
-  <div class="mt-section-title">참고 자료</div>
-  <div class="tool-grid">
-    <!-- 명함 QR = https://merittour.github.io/about (주소 그대로 · 입구가 열린다). 손님께 보내는 주소는 회사소개든 무엇이든 이 주소 하나로 통일(2026-12-10 · Min 「회사소개든 뭐든 그냥 about 링크로 통일하자」) -->
-    <a href="https://merittour.github.io/about/" target="_blank" class="tool-card">
-      <div class="tool-card-title">명함QR연결</div>
-      <div class="tool-card-desc">회원권 안내 · 2027 예약 안내</div>
-      <div class="tool-card-meta"><span class="mt-badge line">손님용</span></div>
-    </a>
-    <a href="https://www.merittour.co.kr/main" target="_blank" class="tool-card">
-      <div class="tool-card-title">메리트투어 예약 홈페이지</div>
-      <div class="tool-card-desc">merittour.co.kr 예약 페이지</div>
-      <div class="tool-card-meta"><span class="mt-badge line">손님용</span></div>
-    </a>
-  </div>
-
-
-  <div class="footer-tip">MERITTOUR · 02-365-9800 · MAPO-GU SEOUL</div>
-</div>
-
+<script src="../shared/util.js?v=2"></script>
+<script src="../shared/supabase-config.js"></script>
+<script src="../shared/access.js"></script>
+<script src="../shared/store.js"></script>
+<script src="home-logic.js"></script>
 <script>
-/* 「준비 중」 카드(.tool-card.wip) — 마스터(owner)만 들어가고, 그 밖의 계정은 누르면 「준비중입니다.」 알림만(2026-12-09 · Min).
-   카드 표시만 막는다 — 주소를 직접 치는 것까지 막지는 않는다. 담당자들에게 열 때는 카드의 wip 클래스와 .wip-tag 줄을 뺀다. */
-document.addEventListener('click', function (e) {
-  var card = e.target.closest && e.target.closest('a.tool-card.wip');
-  if (!card) return;
-  var role = (window.MT_USER && MT_USER.role) ? MT_USER.role() : '';
-  if (role === 'owner') return;
-  e.preventDefault();
-  MT_UI.notice('준비중입니다.');
-});
-</script>
+(function () {
+  'use strict';
+  var H = MT_HOME, esc = MT.escHtml, started = false;
+  function $(id) { return document.getElementById(id); }
+  function won(n) { return '₩' + Number(n).toLocaleString(); }
+  var today = new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 10);   // 한국 날짜
 
-<!-- 구글 로그인 잔재는 없앴다. 네 파일 모두 script 태그가 주석 처리돼 로드되지 않았고
-     (이 주석에 script 태그를 글자 그대로 적지 않는다 — scripts/check-syntax.mjs 가 다음 닫는 태그까지를 스크립트로 읽는다)
-     auth.js 의 CONFIG.ENABLED 도 false 라 이중으로 죽어 있었다.
-     실제 로그인은 Supabase Auth(shared/access.js)와 로그인 문지기(shared/guard.js)가 한다. -->
+  function card(id, title, link) {
+    var c = document.createElement('section'); c.className = 'mt-card'; c.id = id;
+    c.innerHTML = '<div class="hm-h"><h2>' + title + '</h2><span class="mt-count" hidden></span>' + (link || '') + '</div><div class="hm-body"><div class="hm-none">불러오는 중입니다…</div></div>';
+    $('hmToday').appendChild(c); return c;
+  }
+  /* 개수 — 바로 움직여야 하는 것만 빨강, 나머지는 회색 */
+  function count(c, n, act) { var b = c.querySelector('.mt-count'); b.hidden = false; b.textContent = n; b.className = 'mt-count' + (act && n ? ' act' : ''); }
+  function body(c, html) { c.querySelector('.hm-body').innerHTML = html; }
+  function none(t) { return '<div class="hm-none">' + t + '</div>'; }
+  function more(n) { return n > 5 ? '<div class="hm-none">그 밖에 ' + (n - 5) + '건</div>' : ''; }
+
+  function drawTeams(cDue, cSoon) {
+    MT_STORE.loadTeamRows(H.periods(today)).then(function (regs) {
+      var s = H.summary(regs, today), hub = MT_SHELL.base() + 'tools/dashboard/';
+      if (!s.total) {
+        var t = none(s.months.join('월 · ') + '월에 출발하는 예약 자료가 아직 등록되지 않았습니다. <a href="' + hub + '#upload">자료 불러오기</a>');
+        body(cDue, t); body(cSoon, t); return;
+      }
+      var sub = '<div class="hm-sub">' + s.months.join('월 · ') + '월 출발 · 자료 등록 ' + H.md(new Date(Date.parse(s.updatedAt) + 9 * 3600e3).toISOString().slice(0, 10)) + '</div>';
+      function row(t, right) { return '<a class="hm-row" href="' + hub + '#booking" data-no="' + esc(t.no) + '"><b>' + esc(t.name || t.no) + '</b><span>' + H.md(t.dep) + ' 출발 · ' + t.pax + '명</span>' + right + '</a>'; }
+      count(cDue, s.due.length, true);
+      body(cDue, sub + (s.due.slice(0, 5).map(function (t) { return row(t, '<em class="due">' + won(t.due) + '</em>'); }).join('') + more(s.due.length) || none('미수가 남은 팀이 없습니다.')));
+      count(cSoon, s.soon.length, false);
+      body(cSoon, sub + (s.soon.slice(0, 5).map(function (t) { return row(t, '<em>' + (t.d ? 'D-' + t.d : '오늘') + '</em>'); }).join('') + more(s.soon.length) || none('7일 안에 출국하는 팀이 없습니다.')));
+    }).catch(function (e) { var t = none(esc((e && e.message) || '불러오지 못했습니다.')); body(cDue, t); body(cSoon, t); });
+  }
+  function drawResorts(c) {
+    MT_STORE.loadResortInfo().then(function (rows) {
+      var list = MT_RESORTS.todo(rows, today), url = MT_SHELL.base() + 'tools/resortinfo/#';
+      count(c, list.length, false);
+      body(c, '<div class="hm-sub">핵심 칸이 비었거나 확인한 지 ' + MT_RESORTS.STALE_DAYS + '일이 지난 곳</div>' + (list.slice(0, 5).map(function (r) {
+        var right = r.missing.length ? '빈칸 ' + r.missing.length : r.days === null ? '미확인' : r.days + '일 전 확인';
+        return '<a class="hm-row" href="' + url + r.key + '"><b>' + esc(r.name) + '</b><span>' + esc(r.missing.length ? r.missing.join(' · ') : r.region) + '</span><em>' + right + '</em></a>';
+      }).join('') + more(list.length) || none('확인할 리조트가 없습니다.')));
+    }).catch(function (e) { body(c, none(esc((e && e.message) || '불러오지 못했습니다.'))); });
+  }
+  function tools(id, keys, u) {
+    var S = MT_SHELL, can = MT_AUTH.canReadArea;
+    var items = keys.map(S.find).filter(function (it) { return it && it.key !== 'home' && S.visible(u, it, can); });
+    $(id).innerHTML = items.map(function (it) { return '<a class="hm-tool" href="' + S.base() + it.path + '">' + MT_UI.icon(it.icon) + '<span>' + esc(it.label) + '</span></a>'; }).join('')
+      || '<div class="hm-hint" style="margin:0">아직 없습니다.</div>';
+    return items.length;
+  }
+  function start(u) {
+    if (started || !u || !window.MT_SHELL || !window.MT_RESORTS) return; started = true;
+    var S = MT_SHELL, can = MT_AUTH.canReadArea;
+    $('hmDate').textContent = H.md(today);
+    if (S.visible(u, S.find('hub-booking'), can)) {
+      var base = S.base() + 'tools/dashboard/#booking';
+      drawTeams(card('hmDue', '미수 있는 팀', '<a href="' + base + '/due">모두 보기</a>'), card('hmSoon', '출국 임박 · 7일 안', '<a href="' + base + '">예약 관리</a>'));
+    }
+    if (can(u, 'resortinfo')) drawResorts(card('hmResort', '확인할 리조트', '<a href="' + S.base() + 'tools/resortinfo/">리조트 정보</a>'));
+    if (!$('hmToday').children.length) $('hmToday').innerHTML = '<div class="mt-note">이 계정에 표시할 할 일이 없습니다. 왼쪽 메뉴에서 쓰실 화면을 고르세요.</div>';
+    tools('hmFav', S.favs(u), u);
+    $('hmRecentBox').hidden = !tools('hmRecent', S.recents(u).filter(function (k) { return S.favs(u).indexOf(k) < 0; }).slice(0, 5), u);
+    if (can(u, 'sales')) {
+      $('hmLinkBox').hidden = false;
+      $('hmLinks').innerHTML = S.LINKS.map(function (l) { return '<a href="' + esc(l.url) + '" target="_blank" rel="noopener">' + esc(l.label) + ' <span>' + esc(l.note) + '</span></a>'; }).join('');
+    }
+  }
+  /* 팀을 누르면 예약 관리에서 그 행사번호를 찾은 채로 연다 — 번호는 주소에 싣지 않는다 */
+  document.addEventListener('click', function (e) {
+    var a = e.target.closest && e.target.closest('a[data-no]'); if (!a) return;
+    try { sessionStorage.setItem('mt-find', a.getAttribute('data-no')); } catch (x) {}
+  });
+  window.addEventListener('mt-user-change', function (e) { start(e.detail.user); });
+  if (window.MT_USER && MT_USER.user()) start(MT_USER.user());
+})();
+</script>
 </body>
 </html>

@@ -4,10 +4,10 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>MERITTOUR · 닐라이 견적·확정서</title>
-<script src="../../shared/guard.js" data-section="nilai"></script>
+<script src="../../shared/guard.js" data-section="nilai" data-shell="nilai"></script>
 <script src="../../shared/ui.js"></script>
 <meta name="robots" content="noindex, nofollow" />
-<link rel="stylesheet" href="../../shared/core.css?v=2">
+<link rel="stylesheet" href="../../shared/core.css?v=3">
 <style>
 /* ── 닐라이 견적·확정서 고유 스타일 (색은 core.css 토큰) ── */
 .nl-intro { font-size:13px; color: var(--mt-text2); margin: 0 0 14px; line-height: 1.65; }
@@ -44,7 +44,7 @@
 .nl-sum { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 8px; }
 .nl-sum div { background: var(--mt-surface2); border-radius:8px; padding: 7px 10px; font-size:12px; color: var(--mt-text2); }
 .nl-sum b { display: block; font-size:14px; color: var(--mt-brand); font-family: var(--mt-mono); }
-.nl-side { position: sticky; top: 12px; display: grid; gap: 10px; }
+.nl-side { position: sticky; top: calc(var(--mt-top, 0px) + 12px); display: grid; gap: 10px; }
 .nl-actions { display: flex; flex-wrap: wrap; gap: 6px; }
 .nl-actions .mt-btn { font-size:13px; }
 .nl-status { font-size:12px; color: var(--mt-text2); background: var(--mt-surface); border: 1px solid var(--mt-border); border-radius:8px; padding: 8px 10px; line-height: 1.6; }
@@ -91,16 +91,11 @@
 <body>
 
 <div class="mt-container">
-  <div class="mt-header">
-    <div class="mt-brand-wrap">
-      <a href="../../sales/" class="mt-brand-link" title="영업 도구 홈으로"><img src="../../assets/logo-merittour-horizontal.svg" alt="MERITTOUR" class="mt-brand-logo"></a>
-      <div class="mt-brand-sub">INTERNAL TOOLS</div>
-      <span class="mt-dept-badge">닐라이 견적·확정서</span>
-    </div>
-    <div class="mt-header-actions">
+  <div class="mt-page-head">
+    <h1>닐라이 견적·확정서</h1>
+    <div class="mt-page-actions">
       <button type="button" class="mt-btn" id="btnList">보낸 문서 목록</button>
       <button type="button" class="mt-btn mt-btn-primary" id="btnNew">＋ 새 문서</button>
-      <a class="mt-btn mt-btn-ghost" href="../../sales/" title="영업 도구 홈"><svg class="mt-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9v11a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V9"/><path d="M10 21v-6h4v6"/></svg> 홈</a>
     </div>
   </div>
 

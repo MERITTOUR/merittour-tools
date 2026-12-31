@@ -139,6 +139,15 @@
     return rest(q).then(function (rows) { return (rows || []).map(shape); });
   }
 
+  /* 홈의 「오늘 처리할 것」용 — 예약 행만 받는다. 일행 명단(여권·생년월일)과 블록 표는 받지 않는다. */
+  function loadTeamRows(periods) {
+    var list = (periods || []).filter(function (p) { return /^\d{4}-\d{2}$/.test(p); });
+    if (!list.length) return Promise.resolve([]);
+    return rest('/data_registry?period=in.(' + list.join(',') + ')&select=period,updated_at,res_json').then(function (rows) {
+      return (rows || []).map(function (r) { return { period: r.period, updatedAt: r.updated_at, rows: r.res_json || [] }; });
+    });
+  }
+
   /* 저장 = 그 달을 통째 교체(업서트).
      opts.expect 에 불러올 때의 updated_at 을 주면, 그 사이 누가 올렸을 때 막는다.
      막지 않으면 두 사람이 같은 달을 올릴 때 나중 것이 조용히 이긴다. */
@@ -599,7 +608,7 @@
     saveResortInfo: saveResortInfo,
     loadResortInfoHistory: loadResortInfoHistory,
     load: load,
-    loadMany: loadMany,
+    loadMany: loadMany, loadTeamRows: loadTeamRows,
     loadBlock: loadBlock,
     save: save,
     remove: remove,

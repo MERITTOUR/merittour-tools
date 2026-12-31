@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>MERITTOUR 통합 업무 허브</title>
-<script src="../../shared/guard.js" data-section="dashboard" data-wip></script>
+<script src="../../shared/guard.js" data-section="dashboard" data-wip data-shell="hub-upload"></script>
 <script src="../../shared/ui.js"></script>
 <script src="../../shared/util.js?v=2"></script>
 <script src="../../shared/supabase-config.js"></script>
@@ -13,7 +13,7 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
-<link rel="stylesheet" href="../../shared/core.css?v=2">
+<link rel="stylesheet" href="../../shared/core.css?v=3">
 <style>
 /* 색·글자·단추·입력칸·배지·칩·표·창은 shared/core.css 것을 쓴다. 여기에는 이 화면만의 배치만 둔다. */
 a{color:inherit}
@@ -27,28 +27,9 @@ a{color:inherit}
 .yn.n{color:var(--mt-text3)}
 .st-src{margin-left:3px}
 .mt-ic.warn{color:var(--mt-amber-dark)}
-/* HEADER */
-.header{background:var(--mt-surface);border-bottom:2px solid var(--mt-brand);padding:0 1.5rem;display:flex;align-items:center;justify-content:space-between;height:52px;position:sticky;top:0;z-index:200}
-.logo-bar{width:4px;height:30px;background:var(--mt-brand);border-radius:2px;margin-right:2px}
-.logo{display:flex;align-items:center;gap:12px}
-.logo:hover{opacity:.7;transition:opacity .15s}
-.logo-img{height:26px;width:auto;display:block}
-.logo-img path,.logo-img polygon,.logo-img rect{fill:var(--mt-brand)}
-.logo-divider{width:1px;height:22px;background:var(--mt-border2)}
-.logo-text{font-size:14px;font-weight:700;letter-spacing:.01em;color:var(--mt-brand)}
-.logo-sub{font-size:12px;color:var(--mt-text2);font-weight:500}
-.header-right{display:flex;align-items:center;gap:6px}
-
-/* NAV TABS */
-.nav{background:var(--mt-surface2);border-bottom:1px solid var(--mt-border);padding:0 1.5rem;display:flex;gap:0;position:sticky;top:52px;z-index:190;overflow-x:auto}
-.nav-tab{box-sizing:border-box;padding:0 16px;height:44px;display:flex;align-items:center;justify-content:center;gap:7px;font-size:12px;font-weight:500;line-height:1;color:var(--mt-text3);cursor:pointer;border-bottom:2px solid transparent;transition:all .2s;white-space:nowrap}
-.nav-tab:hover{color:var(--mt-text2)}
-.nav-tab.active{color:var(--mt-accent);border-bottom-color:var(--mt-accent)}
-.nav-tab .nav-dot{flex-shrink:0;width:6px;height:6px;border-radius:50%;background:var(--mt-text3);transition:background .2s}
-.nav-tab.active .nav-dot{background:var(--mt-accent)}
-.nav-tab.locked{opacity:.4;cursor:not-allowed}
-.nav-sep{flex-shrink:0;align-self:center;width:1px;height:22px;background:var(--mt-text3);opacity:.3;margin:0 8px}
-.nav-soon{flex-shrink:0;font-size:11px;font-weight:600;line-height:1;padding:2px 5px;border-radius:8px;background:var(--mt-text3);color:#fff;opacity:.7}
+/* 상단 바 — 자료 범위와 초기화 단추(왼쪽 메뉴·상단 바 자체는 shared/shell.js) */
+.hub-soon,.hub-empty{margin-bottom:12px}
+@media(max-width:900px){.mt-top #session-badge,.mt-top [onclick^="resetAll"]{display:none}}
 
 /* LAYOUT */
 .wrap{max-width:1400px;margin:0 auto;padding:1.5rem}
@@ -677,41 +658,15 @@ th.af-cost-cell{color:var(--mt-text2);background:var(--mt-surface2)}
 </head>
 <body>
 
-<!-- HEADER -->
-<div class="header">
-  <a class="logo" href="../../sales/" title="영업 도구 홈으로" style="text-decoration:none;cursor:pointer">
-    <svg class="logo-img" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 539.49 67.31" height="26" aria-label="MERITTOUR"><g><polygon points="146.69 51.4 146.54 51.4 134.83 9.89 118.23 9.89 118.23 58.23 127.38 58.23 127.07 13.73 127.22 13.73 140.89 58.23 151.87 58.23 165.61 13.45 165.77 13.45 165.46 58.23 174.92 58.23 174.92 9.89 158.63 9.89 146.69 51.4"/><polygon points="196.74 35.48 214.89 35.48 214.89 31.07 196.74 31.07 196.74 14.38 217.38 14.38 217.38 9.89 187.05 9.89 187.05 58.23 218.94 58.23 218.94 53.74 196.74 53.74 196.74 35.48"/><rect x="277.51" y="9.89" width="9.7" height="48.33"/><polygon points="296.11 14.47 311.12 14.47 311.12 58.23 320.81 58.23 320.81 14.47 335.9 14.47 335.9 9.89 296.11 9.89 296.11 14.47"/><polygon points="343.94 14.5 358.95 14.5 358.95 58.23 368.65 58.23 368.65 14.5 383.74 14.5 383.74 9.89 343.94 9.89 343.94 14.5"/><path d="M434.24,15.86a26.37,26.37,0,0,0-8.84-5.25,28.41,28.41,0,0,0-10.48-1.85,27.81,27.81,0,0,0-10.4,1.88A26.51,26.51,0,0,0,395.69,16a24.24,24.24,0,0,0-5.83,8.1,24.86,24.86,0,0,0-2.07,10.2,23.92,23.92,0,0,0,3.56,13,24.44,24.44,0,0,0,9.89,8.85,28.57,28.57,0,0,0,13.68,3.19,28,28,0,0,0,10.48-1.88,27.07,27.07,0,0,0,8.84-5.26,23.57,23.57,0,0,0,5.82-8,24.55,24.55,0,0,0,2.08-10.16,24.55,24.55,0,0,0-2.08-10.16A24.12,24.12,0,0,0,434.24,15.86ZM429.67,44.7a16.86,16.86,0,0,1-6.22,6.9,14.88,14.88,0,0,1-8.53,2.47,14.54,14.54,0,0,1-8.45-2.51,17,17,0,0,1-6.21-7.06A23.36,23.36,0,0,1,398,34.06a23.27,23.27,0,0,1,2.23-10.48,17,17,0,0,1,6.21-7A14.68,14.68,0,0,1,415,14.05a14.17,14.17,0,0,1,8.41,2.55,17.59,17.59,0,0,1,6.22,7.14,23.51,23.51,0,0,1,2.26,10.56A22.93,22.93,0,0,1,429.67,44.7Z"/><path d="M481.23,43.93a10.81,10.81,0,0,1-2.51,7.36c-1.66,1.92-4.4,2.88-8.2,2.88s-6.48-1-8.18-3a11.12,11.12,0,0,1-2.54-7.46V9.89h-9.69V41.67A18.24,18.24,0,0,0,452.42,51a15.4,15.4,0,0,0,6.84,6.18,25.62,25.62,0,0,0,11.26,2.2,24.89,24.89,0,0,0,11.25-2.27,15.82,15.82,0,0,0,6.85-6.29,18.52,18.52,0,0,0,2.3-9.35V9.89h-9.69Z"/><path d="M257.1,37.12a15.52,15.52,0,0,0,6.84-4.94,12.39,12.39,0,0,0,2.46-7.72,12.78,12.78,0,0,0-2.35-7.67,15.12,15.12,0,0,0-6.6-5.08,25.07,25.07,0,0,0-9.89-1.82h-18V58.23h9.7v-44H247c2.76,0,5,.23,6.78,1.6s3.85,3.35,3.32,8.93a8.25,8.25,0,0,1-2.32,5A10.28,10.28,0,0,1,250,32.32a25.34,25.34,0,0,1-6.29.74h-3.6L253.91,53h0l.44.62a12,12,0,0,0,3.14,3,13.5,13.5,0,0,0,2.6,1,41.48,41.48,0,0,0,8.05.67h.68L253.88,38.06A22.35,22.35,0,0,0,257.1,37.12Z"/><path d="M84.43,0s-25-.23-42.24,18.8a17.14,17.14,0,0,0-1.73,2.37v-.06c-7,9.81-8,18.06-8,21.41,0,8.74,2.3,12.21,2.3,12.21,0-1.56.08-3.06.15-4.44a40.71,40.71,0,0,1,3.77-14.21q1.11-2,2.26-3.8c.22-.33.45-.66.62-.94,14.07-21,32.4-19.09,32.4-19.09s3,19-4.06,32.94S45.54,67.31,45.54,67.31H47C63.37,66,72.61,54,73.37,52.91,89.74,30,84.43,0,84.43,0Z"/><path d="M15.38,45.19c-7-14-4.06-32.94-4.06-32.94S23.5,11,35.62,21.89a29.79,29.79,0,0,1,4.51-6.06C23.15-.19.82,0,.82,0S-4.49,30,11.88,52.91c.76,1,10,13.13,26.43,14.4h1.41S22.44,59.16,15.38,45.19Z"/><path d="M527.76,37.12a15.4,15.4,0,0,0,6.84-4.94,12.34,12.34,0,0,0,2.47-7.72,12.85,12.85,0,0,0-2.35-7.67,15.15,15.15,0,0,0-6.61-5.08,25,25,0,0,0-9.89-1.82h-18V58.23h9.7v-44h7.74c2.76,0,5,.23,6.78,1.6s3.85,3.35,3.31,8.93a8.24,8.24,0,0,1-2.31,5,10.28,10.28,0,0,1-4.77,2.56,25.42,25.42,0,0,1-6.3.74H510.8L524.58,53h0l.43.62a12.05,12.05,0,0,0,3.15,3,13.5,13.5,0,0,0,2.6,1,41.42,41.42,0,0,0,8,.67h.68L524.55,38.06A22.21,22.21,0,0,0,527.76,37.12Z"/></g></svg>
-    <div class="logo-divider"></div>
-    <div class="logo-sub">통합 업무 허브 <span style="font-size:12px;color:var(--mt-text3);font-weight:400">· 엠클릭 보조</span></div>
-  </a>
-  <div class="header-right">
-    <a class="mt-btn mt-btn-sm" href="../../sales/" style="text-decoration:none"><svg class="mt-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9v11a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V9"/><path d="M10 21v-6h4v6"/></svg> 홈</a>
-    <span class="mt-badge" id="session-badge">세션 대기중</span>
-    <button class="mt-btn mt-btn-sm" onclick="resetAll()">초기화</button>
-  </div>
-</div>
-
-<!-- NAV -->
-<div class="nav" id="nav">
-  <div class="nav-tab active" id="nav-upload" onclick="gotoSection('upload')"><div class="nav-dot"></div> 자료 불러오기</div>
-  <div class="nav-tab" id="nav-resort" onclick="gotoSection('resort')"><div class="nav-dot"></div> 리조트 마스터</div>
-  <div class="nav-tab" id="nav-block" onclick="gotoSection('block')"><div class="nav-dot"></div> 호텔 블록</div>
-  <div class="nav-tab" id="nav-audit" onclick="gotoSection('audit')"><div class="nav-dot"></div> 데이터 검수</div>
-  <div class="nav-tab" id="nav-verify" onclick="gotoSection('verify')"><div class="nav-dot"></div> 요금 관리</div>
-  <div class="nav-tab" id="nav-booking" onclick="gotoSection('booking')"><div class="nav-dot"></div> 예약 관리</div>
-  <div class="nav-tab" id="nav-air" onclick="gotoSection('air')"><div class="nav-dot"></div> 항공 정보</div>
-  <div class="nav-tab" id="nav-stats" onclick="gotoSection('stats')"><div class="nav-dot"></div> 담당 상품 통계</div>
-  <div class="nav-sep" title="준비 중 — 추후 활성화"></div>
-  <div class="nav-tab locked" id="nav-doc" onclick="gotoSection('doc')"><div class="nav-dot"></div> 확정서 생성 <span class="nav-soon">준비중</span></div>
-  <div class="nav-tab locked" id="nav-settle" onclick="gotoSection('settle')"><div class="nav-dot"></div> 정산 <span class="nav-soon">준비중</span></div>
-  <div class="nav-tab locked" id="nav-insurance" onclick="gotoSection('insurance')"><div class="nav-dot"></div> 보험 정보 <span class="nav-soon">준비중</span></div>
-  <div class="nav-tab locked" id="nav-transfer" onclick="gotoSection('transfer')"><div class="nav-dot"></div> 송영 정보 <span class="nav-soon">준비중</span></div>
-  <div class="nav-tab locked" id="nav-accom" onclick="gotoSection('accom')"><div class="nav-dot"></div> 숙소 정보 <span class="nav-soon">준비중</span></div>
-  <div class="nav-tab locked" id="nav-golf" onclick="gotoSection('golf')"><div class="nav-dot"></div> 골프 정보 <span class="nav-soon">준비중</span></div>
-  <div class="nav-tab locked" id="nav-dinner" onclick="gotoSection('dinner')"><div class="nav-dot"></div> 식사 정보 <span class="nav-soon">준비중</span></div>
+<!-- 껍데기가 그려지면 상단 바 오른쪽으로 옮긴다(hubMountTop) -->
+<div id="hub-top" hidden>
+  <span class="mt-badge" id="session-badge">세션 대기중</span>
+  <button class="mt-btn mt-btn-sm" onclick="resetAll()">초기화</button>
 </div>
 
 <div class="wrap">
+<div class="mt-note warn hub-soon" id="hub-soon" hidden>준비 중인 화면입니다. 내용과 계산이 바뀔 수 있으니 확정 자료로 쓰지 마세요.</div>
+<div class="mt-note hub-empty" id="hub-empty" hidden>불러온 예약 자료가 없습니다. <a href="#upload" onclick="gotoSection('upload');return false">자료 불러오기</a>에서 출발월을 고르거나 파일을 올리면 이 화면이 채워집니다.</div>
 
 <!-- ════════ 업로드 ════════ -->
 <div class="section active" id="sec-upload">
@@ -2470,9 +2425,8 @@ function analyze(){
   });
   cancelledTeams.forEach((t,i)=>t.no=i+1);
 
-  // 탭 해제
-  ['booking','insurance','air','transfer','accom','golf','dinner','verify','audit','doc','settle','stats'].forEach(s=>
-    document.getElementById('nav-'+s).classList.remove('locked'));
+  // 자료가 생겼다 — 빈 화면 안내를 거두고 메뉴에서 넘겨받은 찾는 말을 넣는다
+  hubReady=true; hubNotes();
 
   // 세션 배지
   const deps=teams.map(t=>t.dep).filter(Boolean).sort();
@@ -2489,6 +2443,8 @@ function analyze(){
   // 못한 채 검수로 튕긴다 — 어느 달이 켜져 있는지, 올린 결과가 어떤지 적어 둔
   // 자리가 바로 그 화면이다. 보고 있던 탭만 다시 그린다.
   secRender(secCurrent);
+  if(secCurrent==='settle' && typeof renderSettleAll==='function') renderSettleAll();   // 정산은 위 표에 없다 — 자료가 늦게 와도 채운다
+  hubTakeFind();
 
   // 분석 직후 자동 동기화 (연동 설정이 되어 있으면 조용히 실행 — D-7 자동발송 데이터 최신화)
   if(docCfgReady()) docSyncSupabase(true);
@@ -6631,20 +6587,45 @@ function secRefreshAll(){
   secRender(secCurrent);
 }
 
+/* 화면 전환 — 메뉴는 shared/shell.js 의 표에 있다. 주소 끝(#booking)으로도 바로 연다. */
+const HUB_SOON=new Set(['doc','settle','insurance','transfer','accom','golf','dinner']);          // 다듬는 중 — 메뉴에서 흐리게
+const HUB_NEED=new Set([...HUB_SOON,'booking','air','audit']);                                     // 예약 자료가 있어야 채워지는 화면
+let hubReady=false;
+function hubNotes(){
+  document.getElementById('hub-soon').hidden=!HUB_SOON.has(secCurrent);
+  document.getElementById('hub-empty').hidden=hubReady||!HUB_NEED.has(secCurrent);
+}
 function gotoSection(name){
-  const nav=document.getElementById('nav-'+name);
-  if(nav && nav.classList.contains('locked')) return;
+  const sec=document.getElementById('sec-'+name); if(!sec) return;
   document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));
-  document.querySelectorAll('.nav-tab').forEach(t=>t.classList.remove('active'));
-  document.getElementById('sec-'+name).classList.add('active');
-  if(nav) nav.classList.add('active');
+  sec.classList.add('active');
   secCurrent=name;
-  if(name==='stats') secDirty.add('stats');  // ⑦ 은 자료 없이도 열린다 — 들어올 때마다 다시 그린다(담당 · 메모는 서버에서)
+  if(window.MT_SHELL && document.getElementById('mtSide')) MT_SHELL.mark('hub-'+name);
+  try{ history.replaceState(null,'','#'+name); }catch(e){}
+  hubNotes();
+  if(name==='stats') secDirty.add('stats');  // 담당 상품 통계는 자료 없이도 열린다 — 들어올 때마다 다시 그린다(담당 · 메모는 서버에서)
   secRender(name);
-  if(name==='settle' && typeof renderSettleAll==='function') renderSettleAll();
+  if(name==='settle' && hubReady && typeof renderSettleAll==='function') renderSettleAll();
   window.scrollTo(0,0);
   setTimeout(()=>{ try{ attachTopScrollbars(); }catch(e){} }, 50);
 }
+/* 주소 끝: #booking · #booking/due(미수 있는 팀만) */
+function hubFromHash(){
+  const m=(location.hash||'').match(/^#([a-z]+)(?:\/([a-z]+))?$/); if(!m || !document.getElementById('sec-'+m[1])) return false;
+  if(m[1]==='booking' && m[2]==='due') bkFilter.quick='due';
+  secDirty.add(m[1]==='booking'&&hubReady?'booking':secCurrent);
+  gotoSection(m[1]); return true;
+}
+function hubTakeFind(){ if(!window.MT_SHELL) return; const q=MT_SHELL.takeQuery(); if(q) bkFindText(q); }
+function bkFindText(q){ const el=document.getElementById('bk-search'); el.value=q; if(hubReady) renderBooking(); }
+window.addEventListener('hashchange',hubFromHash);
+function hubMountTop(){
+  const act=document.querySelector('.mt-top .header-actions'), top=document.getElementById('hub-top');
+  if(act && top){ while(top.lastElementChild) act.insertBefore(top.lastElementChild,act.firstChild); top.remove(); }
+  if(!hubFromHash() && window.MT_SHELL) MT_SHELL.mark('hub-'+secCurrent);
+}
+window.addEventListener('mt-user-change',hubMountTop);
+if(document.getElementById('mtSide')) hubMountTop();   // 로그인 확인이 이 줄보다 먼저 끝났을 때
 
 /* ⑦ 확정서 생성 — v7 인터랙티브 HTML 은 ⑧정산 앞 단일 블록으로 통합됨 */
 async function resetAll(){
@@ -7906,7 +7887,7 @@ function blkFixHeadSync(rebuild){
   const tbl=document.getElementById('blk-mtx');
   const bar=blkFixHeadBar();
   if(!wrap || !tbl || !tbl.tHead || !tbl.rows.length || !wrap.offsetParent){ bar.style.display='none'; return; }
-  const topOff=(document.querySelector('.header')?.offsetHeight||0)+(document.querySelector('.nav')?.offsetHeight||0);
+  const topOff=document.getElementById('mtTop')?.offsetHeight||0;   // 상단 바 아래에 붙인다
   const wr=wrap.getBoundingClientRect();
   const headH=tbl.tHead.getBoundingClientRect().height||28;
   // 헤더가 상단 고정선 위로 올라갔고, 표가 아직 화면에 남아 있을 때만 노출

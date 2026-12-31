@@ -4,9 +4,9 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>MERITTOUR · 이미지 툴킷</title>
-<script src="../../shared/guard.js" data-section="imgtoolkit"></script>
+<script src="../../shared/guard.js" data-section="imgtoolkit" data-shell="imgtoolkit"></script>
 <script src="../../shared/ui.js"></script>
-<link rel="stylesheet" href="../../shared/core.css?v=2">
+<link rel="stylesheet" href="../../shared/core.css?v=3">
 <script>window.__libErrors = [];</script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"
         onerror="window.__libErrors.push('JSZip')"></script>
@@ -20,18 +20,12 @@
     background: var(--mt-bg);
     color: var(--mt-text);
     line-height: 1.6;
-    padding: 2rem 1rem;
     min-height: 100vh;
   }
   body, body * { transition: background-color .25s, border-color .25s, color .15s; }
-  .container { max-width: 960px; margin: 0 auto; }
+  .container { max-width: 960px; margin: 0 auto; padding: 28px 24px 80px; }
 
-  header {
-    text-align: center;
-    margin-bottom: 2rem;
-    padding-bottom: 1.5rem;
-    border-bottom: 1px solid var(--mt-border);
-  }
+  .container > header { margin-bottom: 16px; }
   header h1 {
     font-size:20px;
     font-weight: 600;
@@ -585,18 +579,7 @@
 <body>
 
 <div class="container mt-form">
-  <div class="mt-header">
-    <div class="mt-brand-wrap">
-      <a href="../../sales/" class="mt-brand-link" title="영업 도구 홈으로"><img src="../../assets/logo-merittour-horizontal.svg" alt="MERITTOUR" class="mt-brand-logo"></a>
-      <div class="mt-brand-sub">INTERNAL TOOLS</div>
-      <span class="mt-dept-badge">이미지 툴킷</span>
-    </div>
-    <div class="mt-header-actions">
-      <a class="mt-btn mt-btn-ghost" href="../../sales/" title="영업 도구 홈"><svg class="mt-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9v11a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V9"/><path d="M10 21v-6h4v6"/></svg> 홈</a>
-    </div>
-  </div>
   <header>
-    <span class="mt-badge">MERITTOUR INTERNAL TOOL</span>
     <h1>이미지 툴킷</h1>
     <p>Mclick 권장 용량 가이드 반영 · 실시간 미리보기 · <b>ZIP 통째로 넣고 ZIP으로 받기</b></p>
   </header>

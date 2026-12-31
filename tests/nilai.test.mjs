@@ -12,6 +12,7 @@ import { fileURLToPath } from 'node:url';
 const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 const read = f => fs.readFileSync(path.join(ROOT, f), 'utf8');
 const N = createRequire(import.meta.url)(path.join(ROOT, 'tools/nilai/nilai-logic.js'));
+const SHELL = createRequire(import.meta.url)(path.join(ROOT, 'shared/shell.js'));
 
 const sample = () => Object.assign(N.blank('confirm', new Date(2026, 9, 1)), {
   eventNo: '24-0001', repName: '홍길동', phone: '010-1234-5678', pax: 4,
@@ -141,10 +142,9 @@ test('섹션 배선 — access.js(SECTIONS · 역할 기본값 sales·manage) ·
     assert.match(acc, new RegExp(role + ':\\s*\\{ areas: \\[[^\\]]*\'nilai\''), role + ' 기본 섹션에 nilai 가 없다');
   }
   assert.ok(!/air:\s*\{ areas: \[[^\]]*'nilai'/.test(acc), '항공팀 기본 섹션에는 넣지 않는다');
-  const hub = read('sales/index.html');
-  const card = hub.match(/data-section="nilai"[\s\S]{0,300}?tool-card-title">([^<]+)</);
-  assert.ok(card, '영업 허브에 닐라이 카드가 없다');
-  assert.equal(card[1].trim(), sec[1], '허브 카드 이름과 섹션 label 이 다르다');
+  const item = SHELL.find('nilai');
+  assert.ok(item && item.sec === 'nilai', '왼쪽 메뉴에 닐라이가 없다');
+  assert.equal(item.label, sec[1], '메뉴 이름과 섹션 label 이 다르다');
   const page = read('tools/nilai/index.html');
   assert.match(page, /guard\.js" data-section="nilai"/, '화면이 섹션 가드를 안 건다');
   assert.match(page, /<script src="nilai-logic\.js"><\/script>/, '화면이 계산 모듈을 안 부른다');
