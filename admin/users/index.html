@@ -543,8 +543,8 @@
     /* status 값은 'invited' 그대로 둔다 — 표의 check 제약과 mt_apply_access_request()
        가 이 값을 본다. 화면에 보이는 말만 「발급」이다. */
     el.querySelector('.rq-done').addEventListener('click', function () { resolve('invited', '발급'); });
-    el.querySelector('.rq-no').addEventListener('click', function () {
-      if (!window.confirm(r.name + ' 님의 신청을 반려하시겠습니까?')) return;
+    el.querySelector('.rq-no').addEventListener('click', async function () {
+      if (!await MT_UI.confirm(r.name + ' 님의 신청을 반려하시겠습니까?')) return;
       resolve('rejected', '반려');
     });
   }

@@ -58,19 +58,74 @@ a{color:inherit}
    높이 제한이 없어 세로 넘침이 생기지 않아 스크롤바가 나타나지 않는다. */
 .blk-mtx-wrap{max-height:none}
 /* 예약관리 검색·필터 바 */
+/* 예약 관리 — 한 화면 안에 요약 · 찾기 · 표가 들어가고 표만 안에서 움직인다 */
+.wrap:has(>#sec-booking.active){max-width:none}
+.bk-screen{display:flex;flex-direction:column;gap:10px;height:calc(100vh - var(--mt-top,0px) - 40px);min-height:520px}
+.bk-screen>*{flex:none;margin-bottom:0;margin-top:0}
+.bk-strip{display:flex;align-items:baseline;gap:6px 22px;flex-wrap:wrap;padding:9px 16px;border:1px solid var(--mt-border);border-radius:var(--mt-radius);background:var(--mt-surface);font-size:12px;color:var(--mt-text2)}
+.bk-strip>*{white-space:nowrap}
+.bk-strip b{margin-left:5px;font-size:14px;font-weight:700;color:var(--mt-brand);font-variant-numeric:tabular-nums}
+.bk-strip b.red{color:var(--mt-red)}
+.bk-strip button{border:0;background:none;font:inherit;color:inherit;cursor:pointer;padding:0}
+.bk-strip button:hover{text-decoration:underline}
+.bk-bar{display:flex;align-items:center;gap:8px}
+.bk-active{flex:1;min-width:0;display:flex;gap:5px;overflow:hidden}
+.bk-active .mt-chip{flex:none}
+.bk-filters{display:flex;align-items:center;gap:8px 20px;flex-wrap:wrap;padding:10px 14px;border:1px solid var(--mt-border);border-radius:var(--mt-radius);background:var(--mt-surface)}
+.bk-filters[hidden],.bk-cols[hidden],.bk-panel[hidden]{display:none}
+.bk-colwrap{position:relative}
+.bk-cols{position:absolute;right:0;top:calc(100% + 6px);z-index:40;width:300px;padding:12px;border:1px solid var(--mt-border);border-radius:var(--mt-radius-lg);background:var(--mt-surface);box-shadow:var(--mt-shadow-lg)}
+.bk-cols .g{display:grid;grid-template-columns:1fr 1fr;gap:2px 8px;margin:8px 0 10px}
+.bk-cols label{display:flex;align-items:center;gap:7px;padding:4px 2px;font-size:13px;cursor:pointer}
+.bk-cols .t{font-size:12px;color:var(--mt-text3)}
+.bk-main{flex:1!important;min-height:0;display:flex;gap:12px}
+.bk-box{flex:1;min-width:0;overflow:auto;border-radius:var(--mt-radius)}
+.bk-box:focus-visible{outline:2px solid var(--mt-accent);outline-offset:-1px}
+#booking-table{border-collapse:separate;border-spacing:0}
+#booking-table th{z-index:2}
+#booking-table td{background:var(--mt-surface);padding-top:6px;padding-bottom:6px}
+#booking-table tbody tr{cursor:pointer}
+#booking-table tr:hover td{background:var(--mt-surface2)}
+#booking-table tr.sel td{background:var(--mt-accent-dim)}
+/* 고정 열 — 폭을 정해 두어야 다음 열의 왼쪽 자리(left)가 맞는다 */
+#booking-table .pin{position:sticky;z-index:1;overflow:hidden;text-overflow:ellipsis}
+#booking-table th.pin{z-index:3}
+#booking-table .p1{left:0;width:44px;min-width:44px;max-width:44px}
+#booking-table .p2{left:44px;width:72px;min-width:72px;max-width:72px}
+#booking-table .p3{left:116px;width:112px;min-width:112px;max-width:112px}
+#booking-table .p4{left:228px;width:116px;min-width:116px;max-width:116px;border-right:1px solid var(--mt-border2)}
+.bk-name{border:0;background:none;padding:0;font:700 13px/1.5 var(--mt-sans);color:var(--mt-text);cursor:pointer;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bk-name:hover{text-decoration:underline}
+.bk-panel{flex:0 0 340px;overflow:auto;border:1px solid var(--mt-border);border-radius:var(--mt-radius-lg);background:var(--mt-surface);padding:16px 18px}
+.bk-panel .hd{display:flex;align-items:center;gap:8px}
+.bk-panel .hd h2{font-size:16px;font-weight:700;color:var(--mt-brand)}
+.bk-panel .hd .mt-btn{margin-left:auto}
+.bk-panel .sub{font-size:12px;color:var(--mt-text3);margin-bottom:12px}
+.bk-panel h3{font-size:12px;font-weight:700;color:var(--mt-text2);margin:16px 0 6px}
+.bk-next{display:flex;flex-direction:column;gap:6px}
+.bk-next .mt-btn{justify-content:flex-start}
+.bk-todo{display:flex;align-items:center;gap:7px;font-size:13px}
+.bk-todo.due{color:var(--mt-red);font-weight:700}
+.bk-panel dl{display:grid;grid-template-columns:76px 1fr;gap:6px 10px;font-size:13px}
+.bk-panel dt{color:var(--mt-text3);font-size:12px;line-height:1.65}
+.bk-panel dd{margin:0;min-width:0;overflow-wrap:anywhere}
+.bk-help{margin-top:14px;font-size:12px;color:var(--mt-text2)}
+.bk-help summary{cursor:pointer;margin-bottom:8px}
+@media(max-width:1180px){.bk-bar{flex-wrap:wrap}.bk-active{order:9;flex-basis:100%}.bk-active:empty{display:none}
+  .bk-panel{position:fixed;top:var(--mt-top,0px);right:0;bottom:0;z-index:300;width:min(380px,100vw);border-radius:0;border-width:0 0 0 1px;box-shadow:var(--mt-shadow-lg)}}
+@media(max-width:700px){.bk-screen{height:auto}.bk-box{max-height:70vh}.bk-bar .bk-search-row{flex-basis:100%}
+  #booking-table .p1,#booking-table .p2,#booking-table .p3{position:static}#booking-table .p4{left:0}}
 .bk-filterbar{margin:6px 0 14px;display:flex;flex-direction:column;gap:9px}
-.bk-search-row{position:relative;display:flex;align-items:center}
+.bk-search-row{position:relative;display:flex;align-items:center;min-width:0}
+.bk-bar .bk-search-row{flex:0 1 300px}
 .bk-search-ico{position:absolute;left:12px;color:var(--mt-text3);pointer-events:none;line-height:1}
-.bk-search-input{width:100%;padding:10px 36px;}
+.bk-search-input{width:100%;padding-left:34px;padding-right:34px}
 .bk-clear{position:absolute;right:10px;width:22px;height:22px;border:none;border-radius:50%;background:var(--mt-surface3);color:var(--mt-text2);cursor:pointer;font-size:14px;line-height:1;display:flex;align-items:center;justify-content:center}
 .bk-chip-row{display:flex;align-items:center;gap:5px;flex-wrap:wrap}
 .bk-chip-grp{display:inline-flex;align-items:center;gap:4px;flex-wrap:wrap}
 .bk-chip-lbl{font-size:11px;color:var(--mt-text3);font-weight:700;margin-right:2px;letter-spacing:.02em}
 .bk-chip-sep{width:1px;height:16px;background:var(--mt-border);margin:0 4px}
-.bk-date-row{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
-.bk-date-label{font-size:12px;color:var(--mt-text2);font-weight:600}
 .bk-date-tilde{color:var(--mt-text3)}
-.bk-result-count{font-size:11px;color:var(--mt-text3);font-family:var(--mt-mono);margin-left:auto}
 /* 일괄 수정 바 */
 .bulk-bar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;background:var(--mt-accent-dim);border:1px solid var(--mt-border2);border-radius:12px;padding:9px 13px;margin:0 0 12px}
 .bulk-count{font-size:12px;font-weight:700;color:var(--mt-accent2)}
@@ -195,6 +250,8 @@ tr.pax-hidden{display:none}
 /* 취소 행: 흐리게 (금액 정보는 보존) */
 .bk-row-cancel{background:repeating-linear-gradient(45deg,var(--mt-surface2),var(--mt-surface2) 10px,var(--mt-surface) 10px,var(--mt-surface) 20px)}
 .bk-row-cancel td{color:var(--mt-text3)}
+#booking-table .bk-row-cancel td:not(.pin){background:transparent}
+#booking-table .bk-row-cancel td.pin{background:var(--mt-surface2)}
 .bk-row-cancel td b{color:var(--mt-text2);font-weight:600}
 /* 취소 필터 칩 (레드 계열) */
 .rm-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:4px 0}
@@ -774,42 +831,45 @@ th.af-cost-cell{color:var(--mt-text2);background:var(--mt-surface2)}
 <!-- ════════ 예약 관리 ════════ -->
 <div class="section" id="sec-booking">
   <div id="ovl-note" class="mt-note" style="display:none;border-left-color:var(--mt-amber);margin-bottom:12px"></div>
-  <div class="mt-card">
-    <div class="card-head">
-      <div><div class="card-title">예약 관리</div><div class="card-sub">예약 전체 현황 · 예약금/명단/미수금 확인 · 비고 팀 구분 · 구분/호텔/명단/비고 일괄 수정 · 취소건은 구분 칩 「취소」로 조회 · <b>첫날 조편성</b> 칩으로 5명 이상 팀만 모아 보기</div></div>
-      <div style="display:flex;gap:8px;flex-wrap:wrap">
+  <div class="bk-screen">
+    <div class="mt-page-head bk-head">
+      <h1>예약 관리</h1>
+      <div class="mt-page-actions">
         <button class="mt-btn mt-btn-sm" onclick="openDdayModal()"><svg class="mt-ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg> 출국 임박 (D-30/7/1)</button>
         <button class="mt-btn mt-btn-sm" onclick="openTeamColorLegend()">팀 색상 보기</button>
         <button class="mt-btn mt-btn-sm" onclick="resetEditOverrides()"><svg class="mt-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg> 수정 초기화</button>
         <button class="mt-btn mt-btn-sm" onclick="exportAligo('booking')"><svg class="mt-ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3.5 7 8.5 6 8.5-6"/></svg> 선택 팀 알리고 양식</button>
       </div>
     </div>
-    <div class="mt-stats" id="booking-summary"></div>
-    <div class="bk-filterbar">
+    <!-- 요약 한 줄 -->
+    <div class="bk-strip" id="booking-summary"></div>
+    <!-- 찾기 · 필터 · 보기 한 줄 -->
+    <div class="bk-bar">
       <div class="bk-search-row">
         <span class="bk-search-ico"><svg class="mt-ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg></span>
-        <input type="text" id="bk-search" class="mt-input bk-search-input" placeholder="이름 · 행사번호 · 연락처 · 회원권 · 출발지 · 여행사 검색  ( / 키로 포커스 )" oninput="renderBooking()">
-        <button class="bk-clear" id="bk-clear" onclick="bkClearSearch()" title="검색 비우기 (Esc)" style="display:none"><svg class="mt-ic mt-ic-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+        <input type="text" id="bk-search" class="mt-input bk-search-input" placeholder="이름 · 행사번호 · 연락처 · 상품 찾기 ( / )" aria-label="예약 찾기" oninput="renderBooking()">
+        <button class="bk-clear" id="bk-clear" onclick="bkClearSearch()" title="검색 비우기 (Esc)" aria-label="검색 비우기" style="display:none"><svg class="mt-ic mt-ic-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
       </div>
-      <div class="bk-chip-row">
-        <span class="bk-chip-grp" id="bk-chip-agency"></span>
-        <span class="bk-chip-sep"></span>
-        <span class="bk-chip-grp" id="bk-chip-status"></span>
-        <span class="bk-chip-sep"></span>
-        <span class="bk-chip-grp" id="bk-chip-hotel"></span>
-        <span class="bk-chip-sep"></span>
-        <span class="bk-chip-grp" id="bk-chip-list"></span>
-        <span class="bk-chip-sep"></span>
-        <span class="bk-chip-grp" id="bk-chip-quick"></span>
+      <button class="mt-btn" id="bk-filter-btn" onclick="bkToggleFilters()" aria-expanded="false" aria-controls="bk-filters"><svg class="mt-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16l-6.2 7.5V19l-3.600-2v-4.500z"/></svg> <span id="bk-filter-txt">필터</span></button>
+      <div class="bk-active" id="bk-active"></div>
+      <div class="mt-seg" id="bk-views" role="group" aria-label="저장된 보기"></div>
+      <div class="bk-colwrap">
+        <button class="mt-btn" id="bk-col-btn" onclick="bkToggleCols()" aria-expanded="false" aria-controls="bk-cols"><svg class="mt-ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="4.5" width="17" height="15" rx="2"/><path d="M9.2 4.5v15M14.8 4.5v15"/></svg> 열</button>
+        <div class="bk-cols" id="bk-cols" hidden></div>
       </div>
-      <div class="bk-date-row">
-        <span class="bk-date-label">출발일</span>
-        <input type="date" id="bk-date-from" class="mt-input mt-input-sm bk-date-input" onchange="renderBooking()">
+    </div>
+    <!-- 필터(접기) -->
+    <div class="bk-filters" id="bk-filters" hidden>
+      <span class="bk-chip-grp" id="bk-chip-status"></span>
+      <span class="bk-chip-grp" id="bk-chip-quick"></span>
+      <span class="bk-chip-grp"><span class="bk-chip-lbl">거래</span><span class="bk-chip-grp" id="bk-chip-agency"></span></span>
+      <span class="bk-chip-grp" id="bk-chip-hotel"></span>
+      <span class="bk-chip-grp" id="bk-chip-list"></span>
+      <span class="bk-chip-grp"><span class="bk-chip-lbl">출발일</span>
+        <input type="date" id="bk-date-from" class="mt-input mt-input-sm bk-date-input" aria-label="출발일 시작" onchange="renderBooking()">
         <span class="bk-date-tilde">~</span>
-        <input type="date" id="bk-date-to" class="mt-input mt-input-sm bk-date-input" onchange="renderBooking()">
-        <button class="mt-btn mt-btn-sm" onclick="bkClearDate()">날짜 초기화</button>
-        <span class="bk-result-count" id="bk-result-count"></span>
-      </div>
+        <input type="date" id="bk-date-to" class="mt-input mt-input-sm bk-date-input" aria-label="출발일 끝" onchange="renderBooking()">
+        <button class="mt-btn mt-btn-sm" onclick="bkClearDate()">날짜 지우기</button></span>
     </div>
     <!-- 일괄 수정 바 (선택 행 있을 때 표시) -->
     <div class="bulk-bar" id="bulk-bar" style="display:none">
@@ -830,18 +890,25 @@ th.af-cost-cell{color:var(--mt-text2);background:var(--mt-surface2)}
       <button class="mt-btn mt-btn-sm" onclick="openBulkRemark()"><svg class="mt-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19.5 8.5l-4-4L4 16z"/><path d="m13 7 4 4"/></svg> 비고 일괄 등록</button>
       <button class="mt-btn mt-btn-sm" style="margin-left:auto" onclick="bkClearSelection()">선택 해제</button>
     </div>
-    <div class="mt-table-wrap">
-      <table class="mt-table" id="booking-table">
-        <thead id="booking-thead"></thead>
-        <tbody id="booking-tbody"></tbody>
-      </table>
+    <!-- 표 — 머리글과 왼쪽 네 열(선택 · 구분 · 행사번호 · 대표고객)은 고정 -->
+    <div class="bk-main">
+      <div class="mt-table-wrap bk-box" id="bk-box" tabindex="0" role="region" aria-label="예약 표">
+        <table class="mt-table" id="booking-table">
+          <thead id="booking-thead"></thead>
+          <tbody id="booking-tbody"></tbody>
+        </table>
+      </div>
+      <aside class="bk-panel" id="bk-panel" aria-label="예약 상세" hidden></aside>
     </div>
-    <div class="mt-note" style="margin-top:1rem">
+  </div>
+  <details class="bk-help">
+    <summary>팀 구분 · 일괄 수정 · 취소건 안내</summary>
+    <div class="mt-note">
       <b>팀 구분</b> · 비고란에 <code>팀:홍길동</code> 형식이 있으면 자동으로 팀 배지가 붙습니다. 배지(또는 "팀 지정" 버튼)를 클릭하면 모달에서 팀을 지정·변경·해제할 수 있습니다.<br>
       <b>일괄 수정</b> · 행 앞 체크박스로 여러 건을 고르면 상단에 일괄 수정 바가 나타납니다. 구분·호텔·명단을 한 번에 바꾸거나, 비고를 추가·덮어쓰기할 수 있습니다. 수정값은 브라우저에 저장되며(원본 엠클릭 데이터는 그대로), <b>비고 수정 시 <span style="color:var(--mt-amber-dark)"><span class="mt-dot warn"></span></span> 표시</b>가 붙습니다. "수정 초기화"로 원본으로 되돌립니다.<br>
       <b>취소건 조회</b> · 취소건은 평소 숨겨져 있고, 구분 칩의 <span style="color:var(--mt-amber-dark);font-weight:700">취소</span>를 켜면 표시됩니다. 취소 패널티·잔여 미수 등 금액 정보가 남아있을 수 있어 보존하며, 줄무늬·회색으로 구분 표시합니다. 취소 행은 통계·요금검증·블록 재고 등 집계에는 포함되지 않고, 일괄 수정 대상에서도 제외됩니다.
     </div>
-  </div>
+  </details>
 </div>
 
 <!-- ════════ 보험 정보 ════════ -->
@@ -2453,7 +2520,130 @@ function analyze(){
 /* ════════════════════════════════════════════════════════════
    ⑤ 예약 관리 렌더
 ════════════════════════════════════════════════════════════ */
-const BOOKING_HDR=['☑','No','구분','호텔','명단','행사번호','대표고객','회원권구분','출발일자','도착일자','기간','요일','출발지','항공','상품명','예약인원','판매금액','미수금액','팀','비고 특이사항'];
+/* 열 — 앞의 네 개(선택 · 구분 · 행사번호 · 대표고객)는 늘 보이고 고정된다. 나머지는 보기마다 고른다.
+   열을 더할 때는 여기 한 줄과, 필요하면 아래 BK_VIEWS 에 넣는다. */
+const bkYN=v=>v?'<span class="yn"><i class="mt-dot ok"></i>Y</span>':'<span class="yn n"><i class="mt-dot off"></i>N</span>';
+const bkDash=v=>esc(v)||'<span class="muted">-</span>';
+const BK_COLS=[
+  {k:'no',      l:'No',        c:'center', h:t=>t.no},
+  {k:'phone',   l:'연락처',     s:'repPhone', h:t=>bkDash(t.repPhone)},
+  {k:'member',  l:'회원권구분', s:'memberType', h:t=>esc(t.memberType)},
+  {k:'dep',     l:'출발일자',   s:'dep', h:t=>esc(t.dep)},
+  {k:'arr',     l:'도착일자',   s:'arr', h:t=>esc(t.arr)},
+  {k:'period',  l:'기간',      s:'period', c:'center', h:t=>esc(t.period)},
+  {k:'wday',    l:'요일',      c:'center', h:t=>weekday(t.dep)},
+  {k:'origin',  l:'출발지',     s:'origin', c:'center', h:t=>esc(t.apisOrigin||t.origin)},
+  {k:'flight',  l:'항공',      s:'flight', h:t=>esc(t.flight)},
+  {k:'fout',    l:'출발편',     h:t=>bkDash(t.apisDepFlight||t.arrDepFlight)},
+  {k:'fin',     l:'귀국편',     h:t=>bkDash(t.apisRetFlight||t.arrRetFlight)},
+  {k:'pnr',     l:'PNR',       h:t=>bkDash((t.pnrList||[]).join(', '))},
+  {k:'prod',    l:'상품명',     s:'prodName', h:t=>`${accomTag(t.accom)} <span class="muted" style="font-size:12px">${esc(t.roomType)}</span>${t.isAgency?' <span class="mt-badge point" title="여행사 상품">여행사</span>':''}`},
+  {k:'pax',     l:'예약인원',   s:'pax', c:'num', h:t=>t.pax},
+  {k:'hotel',   l:'호텔',      s:'hotelY', h:t=>bkYN(t.hotelY)},
+  {k:'list',    l:'명단',      s:'listY', h:t=>bkYN(t.listY)},
+  {k:'sales',   l:'판매금액',   s:'sales', c:'num', h:t=>won(t.sales)},
+  {k:'due',     l:'미수금액',   s:'due', c:'num', h:t=>t.due>0?`<b style="color:var(--mt-red)">${won(t.due)}</b>`:'<span class="muted">-</span>'},
+  {k:'team',    l:'팀',        s:'team', h:t=>bkTeamCell(t)},
+  {k:'remark',  l:'비고 특이사항', c:'bk-remark-cell', h:t=>remark3CellHTML(t)+(t.edited?'<span class="bk-edited-dot" title="일괄 수정됨"></span>':'')}
+];
+const BK_VIEWS={
+  basic:{l:'기본', cols:['dep','arr','period','prod','pax','hotel','list','due','team','member','remark']},
+  money:{l:'금액', cols:['dep','prod','pax','sales','due','member','team','remark']},
+  air:  {l:'항공', cols:['dep','arr','wday','origin','flight','fout','fin','pnr','pax','list','remark']}
+};
+/* 고른 보기와 보기마다 고친 열은 이 PC 에 남는다(열 이름만 · 손님 정보 없음) */
+const STORE_BKVIEW='mt_bk_view';
+let bkView=(()=>{ try{ const v=JSON.parse(localStorage.getItem(STORE_BKVIEW))||{}; return {cur:BK_VIEWS[v.cur]?v.cur:'basic', cols:v.cols&&typeof v.cols==='object'?v.cols:{}}; }catch(e){ return {cur:'basic',cols:{}}; } })();
+function bkSaveView(){ try{ localStorage.setItem(STORE_BKVIEW,JSON.stringify(bkView)); }catch(e){} }
+function bkColKeys(){ const own=bkView.cols[bkView.cur]; return Array.isArray(own)?own:BK_VIEWS[bkView.cur].cols; }
+/* 보기에 적힌 차례대로. 사용자가 더한 열은 표의 원래 차례 자리에 끼운다 */
+function bkCols(){
+  const on=bkColKeys(), base=BK_VIEWS[bkView.cur].cols, idx=k=>BK_COLS.findIndex(c=>c.k===k);
+  const out=base.filter(k=>on.includes(k)&&idx(k)>=0);
+  BK_COLS.forEach(c=>{ if(on.includes(c.k)&&!out.includes(c.k)){ let at=out.findIndex(k=>idx(k)>idx(c.k)); out.splice(at<0?out.length:at,0,c.k); } });
+  return out.map(k=>BK_COLS[idx(k)]);
+}
+function bkSetView(v){ bkView.cur=v; bkSaveView(); renderBooking(); document.getElementById('bk-box').scrollLeft=0; }
+function bkToggleCol(k,on){ const cur=bkColKeys().filter(x=>x!==k); if(on) cur.push(k); bkView.cols[bkView.cur]=cur; bkSaveView(); renderBooking(); }
+function bkAllCols(){ bkView.cols[bkView.cur]=BK_COLS.map(c=>c.k); bkSaveView(); renderBooking(); }
+function bkResetCols(){ delete bkView.cols[bkView.cur]; bkSaveView(); renderBooking(); }
+function bkToggleCols(open){
+  const box=document.getElementById('bk-cols'), btn=document.getElementById('bk-col-btn'); if(open===undefined) open=box.hidden;
+  box.hidden=!open; btn.setAttribute('aria-expanded',open);
+}
+document.addEventListener('click',e=>{ if(!e.target.closest('.bk-colwrap') && document.contains(e.target)) bkToggleCols(false); });
+function bkToggleFilters(){ const b=document.getElementById('bk-filters'); b.hidden=!b.hidden; document.getElementById('bk-filter-btn').setAttribute('aria-expanded',!b.hidden); bkRenderActive(); }
+/* 접어 두어도 무엇이 걸려 있는지는 보여 준다 */
+function bkActiveList(){
+  const out=[], st=document.getElementById('bk-date-from').value, en=document.getElementById('bk-date-to').value, Q={due:'미수 있음',noteam:'팀 미지정',flight:'첫날 조편성'};
+  bkFilter.status.forEach(v=>out.push([v,`bkToggleStatus('${v}')`]));
+  if(bkFilter.quick) out.push([Q[bkFilter.quick],`bkSetFilter('quick','${bkFilter.quick}')`]);
+  if(bkFilter.hotel!=='전체') out.push(['호텔 '+bkFilter.hotel,"bkSetFilter('hotel','전체')"]);
+  if(bkFilter.list!=='전체') out.push(['명단 '+bkFilter.list,"bkSetFilter('list','전체')"]);
+  if(agencySel.size===1){ const k=[...agencySel][0], off=k==='일반'?'여행사':'일반'; out.push([k==='일반'?'일반만':'여행사만',`toggleAgency('${off}')`]); }
+  if(st||en) out.push([`출발 ${st?hdMD(st):''}~${en?hdMD(en):''}`,'bkClearDate()']);
+  return out;
+}
+function hdMD(d){ return (+d.slice(5,7))+'/'+(+d.slice(8,10)); }
+function bkRenderActive(){
+  const a=bkActiveList(), folded=document.getElementById('bk-filters').hidden;
+  document.getElementById('bk-filter-txt').textContent=a.length?`필터 ${a.length}`:'필터';
+  document.getElementById('bk-filter-btn').classList.toggle('on',a.length>0);
+  document.getElementById('bk-active').innerHTML=folded?a.map(([l,f])=>`<button type="button" class="mt-chip" onclick="${f}" title="이 조건 빼기">${esc(l)} ${MT_UI.icon('x','mt-ic-sm')}</button>`).join(''):'';
+}
+function bkTeamCell(t){
+  const team=teamAssign[t.eventSeq]||t.teamAuto||'', c=team&&getTeamColor(team);
+  return team ? `<span class="mt-badge tag-team" style="background:${c.bg};border:1px solid ${c.border};color:${c.text}" onclick="openTeamModal('${escJs(t.eventSeq)}')">팀:${esc(team)}</span>`
+    : t.cancelled ? '<span class="muted">-</span>' : `<button class="mt-btn mt-btn-sm" onclick="openTeamModal('${escJs(t.eventSeq)}')">팀 지정</button>`;
+}
+
+/* ── 상세 패널 — 행을 누르면 오른쪽에 예약 정보와 다음에 할 일을 보여 준다 ── */
+let bkOpenSeq=null, bkOpenCancel=false;
+function bkFind(seq,cancel){ return (cancel?cancelledTeams:teams).find(t=>t.eventSeq===seq); }
+function bkRowClick(e,seq,cancel){
+  if(e.target.closest('input,.tag-team,button:not(.bk-name),a,label')) return;
+  if(window.getSelection && String(window.getSelection())) return;      // 글자를 긁어 복사하는 중
+  bkOpen(seq,cancel);
+}
+function bkOpen(seq,cancel){ if(bkOpenSeq===seq&&bkOpenCancel===!!cancel){ bkClosePanel(); return; } bkOpenSeq=seq; bkOpenCancel=!!cancel; bkRenderPanel(); }
+function bkClosePanel(){ bkOpenSeq=null; bkRenderPanel(); }
+function bkRenderPanel(){
+  const box=document.getElementById('bk-panel'), t=bkOpenSeq!==null&&bkFind(bkOpenSeq,bkOpenCancel);
+  document.querySelectorAll('#booking-tbody tr').forEach(r=>r.classList.toggle('sel',!!t&&r.dataset.seq===bkOpenSeq&&(r.dataset.cancel==='1')===bkOpenCancel));
+  if(!t){ box.hidden=true; box.innerHTML=''; bkOpenSeq=null; return; }
+  const team=teamAssign[t.eventSeq]||t.teamAuto||'', d=daysUntil(t.dep), key=escJs(t.eventSeq);
+  const when=d===null?'':d>0?`출발 ${d}일 전`:d===0?'오늘 출발':'출발함';
+  const todo=[];
+  if(t.due>0) todo.push(`<div class="bk-todo due">${MT_UI.icon('won')} 미수 ${won(t.due)}</div>`);
+  if(!t.cancelled){
+    if(!team) todo.push(`<div class="bk-todo"><i class="mt-dot warn"></i>팀이 지정되지 않았습니다</div>`);
+    if(!t.listY) todo.push(`<div class="bk-todo"><i class="mt-dot warn"></i>명단 N</div>`);
+    if(!t.hotelY) todo.push(`<div class="bk-todo"><i class="mt-dot warn"></i>호텔 N</div>`);
+    if(needsFlightPlan(t)) todo.push(`<div class="bk-todo"><i class="mt-dot"></i>첫날 조편성 대상(${t.pax}명)</div>`);
+  }
+  const names=(t.pax_list||[]).map(p=>p.name).filter(Boolean);
+  const row=(l,v)=>`<dt>${l}</dt><dd>${v}</dd>`;
+  box.innerHTML=`<div class="hd"><h2>${esc(t.repName)||'-'}</h2><span class="mt-badge mt-st-${t.status}">${t.status}</span>
+      <button type="button" class="mt-btn mt-btn-sm mt-btn-ghost" onclick="bkClosePanel()" title="닫기 (Esc)" aria-label="상세 닫기">${MT_UI.icon('x')}</button></div>
+    <div class="sub">${esc(t.eventNo)}${when?' · '+when:''}</div>
+    <h3>다음에 할 일</h3>
+    <div class="bk-next">${todo.join('')||'<div class="bk-todo"><i class="mt-dot ok"></i>남은 확인이 없습니다</div>'}
+      ${t.cancelled?'<div class="bk-todo muted">취소된 예약이라 팀 지정과 알리고 양식을 쓰지 않습니다.</div>':
+      `<button type="button" class="mt-btn" onclick="openTeamModal('${key}')">${MT_UI.icon('users')} ${team?'팀 바꾸기 · 지금 '+esc(team):'팀 지정'}</button>
+      <button type="button" class="mt-btn" onclick="exportAligo('booking',['${key}'])">${MT_UI.icon('mail')} 이 팀 알리고 양식 받기</button>`}
+    </div>
+    <h3>예약 정보</h3>
+    <dl>${row('출발',`${esc(t.dep)} (${weekday(t.dep)})`)}${row('도착',esc(t.arr)||'-')}${row('기간',esc(t.period)||'-')}
+      ${row('상품',`${accomTag(t.accom)} ${esc(t.roomType)}<div class="muted" style="font-size:12px;margin-top:3px">${esc(t.prodName)}</div>`)}
+      ${row('인원',`${t.pax}명${names.length?`<div class="muted" style="font-size:12px">${names.map(esc).join(', ')}</div>`:''}`)}
+      ${row('연락처',bkDash(t.repPhone))}${row('회원권',bkDash(t.memberType))}
+      ${row('출발지',bkDash(t.apisOrigin||t.origin))}${row('항공',bkDash([t.flight,t.apisDepFlight||t.arrDepFlight,t.apisRetFlight||t.arrRetFlight].filter(Boolean).join(' · ')))}${row('PNR',bkDash((t.pnrList||[]).join(', ')))}
+      ${row('호텔 · 명단',bkYN(t.hotelY)+' &nbsp; '+bkYN(t.listY))}
+      ${row('판매금액',won(t.sales))}${row('미수금액',t.due>0?`<b style="color:var(--mt-red)">${won(t.due)}</b>`:'없음')}
+      ${row('비고',remark3CellHTML(t))}</dl>`;
+  box.hidden=false; box.scrollTop=0;
+}
+
 /* 검색·필터 상태 (status는 복수 선택) */
 const bkFilter={ status:new Set(), hotel:'전체', list:'전체', quick:'' };
 /* 첫날 조편성을 현지에 넘겨야 하는 팀 = 5명 이상.
@@ -2516,31 +2706,12 @@ function bkFilteredTeams(){
 }
 function renderBooking(){
   const agBox=document.getElementById('bk-chip-agency'); if(agBox) agBox.innerHTML=agencyChipsHTML();
-  // 정렬 가능한 헤더 (☑·No·요일 제외 나머지 정렬 가능)
-  const thead='<tr>'+
-    '<th class="center"><input type="checkbox" class="chk" onchange="toggleAllSel(\'booking\',this.checked)"></th>'+
-    '<th>No</th>'+
-    sortTh('구분','status','booking')+
-    sortTh('호텔','hotelY','booking')+
-    sortTh('명단','listY','booking')+
-    sortTh('행사번호','eventNo','booking')+
-    sortTh('대표고객','repName','booking')+
-    sortTh('연락처','repPhone','booking')+
-    sortTh('회원권구분','memberType','booking')+
-    sortTh('출발일자','dep','booking')+
-    sortTh('도착일자','arr','booking')+
-    sortTh('기간','period','booking')+
-    '<th>요일</th>'+
-    sortTh('출발지','origin','booking')+
-    sortTh('항공','flight','booking')+
-    sortTh('상품명','prodName','booking')+
-    sortTh('예약인원','pax','booking')+
-    sortTh('판매금액','sales','booking')+
-    sortTh('미수금액','due','booking')+
-    sortTh('팀','team','booking')+
-    '<th>비고 특이사항</th></tr>';
-  document.getElementById('booking-thead').innerHTML=thead;
-  bkRenderChips();
+  const cols=bkCols(), pin=(html,n)=>html.replace(/^<th class="/,`<th class="pin p${n} `);
+  document.getElementById('booking-thead').innerHTML='<tr>'+
+    '<th class="pin p1 center"><input type="checkbox" class="chk" aria-label="보이는 예약 모두 선택" onchange="toggleAllSel(\'booking\',this.checked)"></th>'+
+    pin(sortTh('구분','status','booking'),2)+pin(sortTh('행사번호','eventNo','booking'),3)+pin(sortTh('대표고객','repName','booking'),4)+
+    cols.map(c=>{ const cls=c.c==='num'||c.c==='center'?c.c+' ':''; return c.s?sortTh(c.l,c.s,'booking').replace('class="','class="'+cls):`<th class="${cls}">${c.l}</th>`; }).join('')+'</tr>';
+  bkRenderChips(); bkRenderActive(); bkRenderViews();
   const fteams=bkFilteredTeams();
   const showCancel = bkFilter.status.has('취소');
   const baseCount = showCancel ? teams.length+cancelledTeams.length : teams.length;
@@ -2548,60 +2719,35 @@ function renderBooking(){
   // 검색창 클리어 버튼 표시
   const sv=(document.getElementById('bk-search')?.value||'').length>0;
   const clr=document.getElementById('bk-clear'); if(clr) clr.style.display=sv?'block':'none';
-  // 요약 (필터 결과 기준)
-  const totSales=fteams.reduce((s,t)=>s+t.sales,0);
-  const totDue=fteams.reduce((s,t)=>s+t.due,0);
-  const dueTeams=fteams.filter(t=>t.due>0).length;
-  const totPax=fteams.reduce((s,t)=>s+t.pax,0);
-  const agencyCnt=fteams.filter(t=>t.isAgency).length;
-  document.getElementById('booking-summary').innerHTML=`
-    <div class="mt-stat"><div class="mt-stat-l">예약 건수${filtered?' (필터)':''}</div><div class="mt-stat-v">${fteams.length}건</div></div>
-    <div class="mt-stat"><div class="mt-stat-l">총 인원</div><div class="mt-stat-v">${totPax}명</div></div>
-    <div class="mt-stat"><div class="mt-stat-l">총 판매금액</div><div class="mt-stat-v">${won(totSales)}</div></div>
-    <div class="mt-stat"><div class="mt-stat-l">총 미수금액</div><div class="mt-stat-v ${totDue>0?'red':'green'}">${won(totDue)}</div></div>
-    <div class="mt-stat"><div class="mt-stat-l">미수 발생 팀</div><div class="mt-stat-v ${dueTeams>0?'red':''}">${dueTeams}건</div></div>
-    <div class="mt-stat"><div class="mt-stat-l">여행사 상품</div><div class="mt-stat-v" style="color:${agencyCnt>0?'var(--mt-amber-dark)':'var(--mt-text3)'}">${agencyCnt}건</div></div>`;
-  // 결과 카운트
-  const rc=document.getElementById('bk-result-count');
-  if(rc) rc.textContent = filtered ? `${fteams.length} / ${baseCount}건 표시` : `전체 ${baseCount}건`;
+  // 요약 한 줄 (필터 결과 기준)
+  const sum=k=>fteams.reduce((s,t)=>s+t[k],0), totDue=sum('due'), dueTeams=fteams.filter(t=>t.due>0).length, agencyCnt=fteams.filter(t=>t.isAgency).length;
+  document.getElementById('booking-summary').innerHTML=
+    `<span>예약 <b>${fteams.length}건</b>${filtered?` / 전체 ${baseCount}건`:''}</span><span>인원 <b>${sum('pax')}명</b></span><span>판매금액 <b>${won(sum('sales'))}</b></span>`+
+    `<span>미수금액 <b class="${totDue>0?'red':''}">${won(totDue)}</b></span><button type="button" onclick="bkSetFilter('quick','due')" title="미수 있는 팀만 보기">미수 팀 <b class="${dueTeams>0?'red':''}">${dueTeams}건</b></button><span>여행사 상품 <b>${agencyCnt}건</b></span>`;
 
   const list=sortTeams(fteams,'booking');
-  document.getElementById('booking-tbody').innerHTML = (list.length?list:[]).map(t=>{
-    const team=teamAssign[t.eventSeq]||t.teamAuto||'';
-    const teamCell= team
-      ? `<span class="mt-badge tag-team" style="background:${getTeamColor(team).bg};border:1px solid ${getTeamColor(team).border};color:${getTeamColor(team).text}" onclick="openTeamModal('${escJs(t.eventSeq)}')">팀:${esc(team)}</span>`
-      : `<button class="mt-btn mt-btn-sm" onclick="openTeamModal('${escJs(t.eventSeq)}')">팀 지정</button>`;
-    const hotelY = t.hotelY ? '<span class="ystamp">Y</span>' : '<span class="nstamp">N</span>';
-    const listY = t.listY ? '<span class="ystamp">Y</span>' : '<span class="nstamp">N</span>';
-    const isCancel = t.cancelled===true;
-    const chkCell = isCancel
-      ? `<td class="center"><input type="checkbox" class="chk" disabled title="취소건은 일괄 수정 대상에서 제외됩니다"></td>`
-      : `<td class="center"><input type="checkbox" class="chk sel-booking" data-seq="${esc(t.eventSeq)}" ${selectedSeqs.has(t.eventSeq)?'checked':''} onchange="toggleSel('${escJs(t.eventSeq)}',this.checked)"></td>`;
-    return `<tr class="${isCancel?'bk-row-cancel':''}">
-      ${chkCell}
-      <td class="center">${t.no}</td>
-      <td><span class="mt-badge mt-st-${t.status}">${t.status}</span></td>
-      <td class="center">${hotelY}</td>
-      <td class="center">${listY}</td>
-      <td class="center" style="font-family:var(--mt-mono)">${esc(t.eventNo)}</td>
-      <td><b>${esc(t.repName)}</b></td>
-      <td style="font-family:var(--mt-mono);font-size:12px">${esc(t.repPhone)||'<span class="muted">-</span>'}</td>
-      <td>${esc(t.memberType)}</td>
-      <td>${esc(t.dep)}</td>
-      <td>${esc(t.arr)}</td>
-      <td class="center">${esc(t.period)}</td>
-      <td class="center">${weekday(t.dep)}</td>
-      <td class="center">${esc(t.apisOrigin||t.origin)}</td>
-      <td>${esc(t.flight)}</td>
-      <td>${accomTag(t.accom)} <span class="muted" style="font-size:12px">${esc(t.roomType)}</span>${t.isAgency?' <span class="mt-badge point" title="여행사 상품">여행사</span>':''}</td>
-      <td class="num">${t.pax}</td>
-      <td class="num">${won(t.sales)}</td>
-      <td class="num" style="color:${t.due>0?'var(--mt-red)':'var(--mt-text3)'}">${t.due>0?won(t.due):'-'}</td>
-      <td class="center">${teamCell}</td>
-      <td class="bk-remark-cell">${remark3CellHTML(t)}${t.edited?'<span class="bk-edited-dot" title="일괄 수정됨"></span>':''}</td>
+  document.getElementById('booking-tbody').innerHTML = list.map(t=>{
+    const isCancel = t.cancelled===true, key=escJs(t.eventSeq);
+    const chk = isCancel
+      ? `<input type="checkbox" class="chk" disabled title="취소건은 일괄 수정 대상에서 제외됩니다">`
+      : `<input type="checkbox" class="chk sel-booking" data-seq="${esc(t.eventSeq)}" aria-label="${esc(t.repName)} 선택" ${selectedSeqs.has(t.eventSeq)?'checked':''} onchange="toggleSel('${key}',this.checked)">`;
+    return `<tr class="${isCancel?'bk-row-cancel':''}" data-seq="${esc(t.eventSeq)}" data-cancel="${isCancel?1:0}" onclick="bkRowClick(event,'${key}',${isCancel})">
+      <td class="pin p1 center">${chk}</td>
+      <td class="pin p2"><span class="mt-badge mt-st-${t.status}">${t.status}</span></td>
+      <td class="pin p3" title="${esc(t.eventNo)}">${esc(t.eventNo)}</td>
+      <td class="pin p4"><button type="button" class="bk-name" title="${esc(t.repName)} 상세 보기">${esc(t.repName)||'-'}</button></td>
+      ${cols.map(c=>`<td class="${c.c||''}">${c.h(t)}</td>`).join('')}
     </tr>`;
-  }).join('') || `<tr><td colspan="20" class="center muted" style="padding:30px">검색·필터 조건에 맞는 예약이 없습니다.</td></tr>`;
-  attachTopScrollbars();
+  }).join('') || `<tr><td colspan="${cols.length+4}" class="center muted" style="padding:30px">검색·필터 조건에 맞는 예약이 없습니다.</td></tr>`;
+  if(bkOpenSeq!==null && !list.some(t=>t.eventSeq===bkOpenSeq && !!t.cancelled===bkOpenCancel)) bkOpenSeq=null;   // 걸러져 사라진 예약은 상세도 닫는다
+  bkRenderPanel();
+}
+function bkRenderViews(){
+  document.getElementById('bk-views').innerHTML=Object.entries(BK_VIEWS).map(([k,v])=>`<button type="button" class="mt-seg-btn ${bkView.cur===k?'on':''}" aria-pressed="${bkView.cur===k}" onclick="bkSetView('${k}')">${v.l}</button>`).join('');
+  const on=bkColKeys(), own=Array.isArray(bkView.cols[bkView.cur]);
+  document.getElementById('bk-cols').innerHTML=`<div class="t">「${BK_VIEWS[bkView.cur].l}」 보기에 보일 열 · 이 PC 에 저장됩니다</div>
+    <div class="g">${BK_COLS.map(c=>`<label><input type="checkbox" ${on.includes(c.k)?'checked':''} onchange="bkToggleCol('${c.k}',this.checked)">${c.l}</label>`).join('')}</div>
+    <div style="display:flex;gap:6px"><button type="button" class="mt-btn mt-btn-sm" onclick="bkAllCols()">모두 보기</button><button type="button" class="mt-btn mt-btn-sm" onclick="bkResetCols()" ${own?'':'disabled'}>처음 구성으로</button></div>`;
 }
 
 /* ════════════════════════════════════════════════════════════
@@ -4484,6 +4630,7 @@ function toggleAllSel(which,val){
 function updateSelCount(){
   // 버튼 라벨에 선택 수 반영
   document.querySelectorAll('[onclick^="exportAligo"]').forEach(b=>{
+    if(b.closest('#bk-panel')) return;
     b.innerHTML = MT_UI.icon('mail')+(selectedSeqs.size ? ` 선택 ${selectedSeqs.size}팀 알리고 양식` : ' 선택 팀 알리고 양식');
   });
   updateBulkBar();
@@ -4633,9 +4780,10 @@ function sortTh(label, key, which){
    헤더: 수신번호 · #{고객명} #{출발일자} #{도착일자} #{상품명}
         #{출발지} #{도착지} #{출발편} #{귀국편} #{PNR}
 ════════════════════════════════════════════════════════════ */
-function exportAligo(){
-  if(!selectedSeqs.size){ MT_UI.notice('먼저 발송할 팀을 체크해주세요.\n(예약 관리 또는 항공 정보 표에서 행 앞 체크박스 선택)'); return; }
-  const sel=teams.filter(t=>selectedSeqs.has(t.eventSeq));
+function exportAligo(which, only){
+  const pick=only?new Set(only):selectedSeqs;   // only = 상세 패널의 「이 팀」
+  if(!pick.size){ MT_UI.notice('먼저 발송할 팀을 체크해주세요.\n(예약 관리 또는 항공 정보 표에서 행 앞 체크박스 선택)'); return; }
+  const sel=teams.filter(t=>pick.has(t.eventSeq));
   const HEADER=['메시지 수신 휴대폰 번호','#{고객명}','#{출발일자}','#{도착일자}','#{상품명}','#{출발지}','#{도착지}','#{출발편}','#{귀국편}','#{PNR}'];
   const rows=[HEADER];
   let noPhone=0, noPnr=0;
@@ -6637,7 +6785,13 @@ async function resetAll(){
 document.querySelectorAll('.mt-modal-bg').forEach(bg=>{
   bg.addEventListener('click',e=>{ if(e.target===bg) bg.classList.remove('open'); });
 });
-document.addEventListener('keydown',e=>{ if(e.key==='Escape') document.querySelectorAll('.mt-modal-bg.open').forEach(m=>m.classList.remove('open')); });
+document.addEventListener('keydown',e=>{
+  if(e.key!=='Escape') return;
+  const open=document.querySelectorAll('.mt-modal-bg.open');
+  if(open.length){ open.forEach(m=>m.classList.remove('open')); return; }
+  if(!document.getElementById('bk-cols').hidden){ bkToggleCols(false); return; }
+  if(bkOpenSeq!==null && !/^(input|textarea|select)$/i.test(e.target.tagName||'')) bkClosePanel();
+});
 
 /* ════════ 전역 토스트 알림 ════════ */
 function showToast(msg, type){ MT_UI.toast(msg, type); }
@@ -8600,7 +8754,7 @@ function attachTopScrollbars(){
   // 성능: 화면에 보이는 표만 처리. 숨겨진 섹션의 큰 표(예약·보험 등)는 건너뛰어
   // 분석 이후 전 섹션이 채워져도 클릭·입력마다 전체 레이아웃을 재계산하지 않게 함.
   const wraps=[];
-  document.querySelectorAll('.mt-table-wrap').forEach(w=>{ if(w.offsetParent!==null) wraps.push(w); });
+  document.querySelectorAll('.mt-table-wrap:not(.bk-box)').forEach(w=>{ if(w.offsetParent!==null) wraps.push(w); });   // 예약 표는 제 안에서 움직여 위 막대가 필요 없다
   // 1단계: 읽기 일괄 (scrollWidth/clientWidth) → 2단계: 쓰기 일괄 — 레이아웃 스래싱 방지
   const jobs=[];
   wraps.forEach(wrap=>{

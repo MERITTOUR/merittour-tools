@@ -11,7 +11,16 @@
 <style>
 /* ── 리조트 정보 고유 스타일 (색은 core.css 토큰) ── */
 .ri-intro { font-size:13px; color: var(--mt-text2); margin: 0 0 14px; line-height: 1.65; }
-.ri-layout { display: grid; grid-template-columns: 230px minmax(0, 1fr); gap: 18px; align-items: start; }
+.mt-container { max-width: 1480px; }
+.ri-layout { display: grid; grid-template-columns: 216px 144px minmax(0, 1fr); gap: 16px; align-items: start; }
+/* 묶음 목차 — 지금 보고 있는 묶음과 빈칸 수 */
+.ri-toc { position: sticky; top: calc(var(--mt-top, 0px) + 12px); display: flex; flex-direction: column; gap: 2px; border-left: 1px solid var(--mt-border); }
+.ri-toc button { display: flex; align-items: center; justify-content: space-between; gap: 8px; width: 100%; margin-left: -1px; padding: 7px 8px 7px 12px; border: 0; border-left: 2px solid transparent; background: none; font: 500 13px/1.4 var(--mt-sans); color: var(--mt-text2); text-align: left; cursor: pointer; }
+.ri-toc button:hover { color: var(--mt-brand); background: var(--mt-surface2); }
+.ri-toc button.on { border-left-color: var(--mt-point); color: var(--mt-brand); font-weight: 700; }
+.ri-toc .n { flex: none; font-size: 12px; font-weight: 500; color: var(--mt-text3); font-variant-numeric: tabular-nums; }
+.ri-toc .n.core { color: var(--mt-amber-dark); font-weight: 700; }
+.ri-toc .t { padding: 0 8px 6px 12px; font-size: 12px; color: var(--mt-text3); }
 .ri-side { position: sticky; top: calc(var(--mt-top, 0px) + 12px); display: flex; flex-direction: column; gap: 4px; max-height: calc(100vh - var(--mt-top, 0px) - 24px); overflow: auto; }
 .ri-region { font-size:12px; font-weight: 700; color: var(--mt-text3); letter-spacing: .06em; margin: 10px 6px 2px; font-family: var(--mt-mono); }
 .ri-region:first-child { margin-top: 0; }
@@ -37,7 +46,7 @@
 .ri-st.s-closed { color: var(--mt-text2); background: var(--mt-surface3); border-color: var(--mt-border2); }
 .ri-filter { display: flex; flex-wrap: wrap; gap: 5px; margin: 0 0 6px; }
 .ri-side .ri-empty { font-size:12px; color: var(--mt-text3); padding: 8px 6px; }
-.ri-field label.l .core { display: inline-block; font-size:12px; font-weight: 600; color: var(--mt-amber-dark); background: var(--mt-amber-dim); border-radius:8px; padding: 0 5px; margin-left: 5px; vertical-align: 1px; }
+.ri-field label.l .core { display: inline-block; font-size:11px; font-weight: 600; color: var(--mt-amber-dark); background: var(--mt-amber-dim); border-radius:8px; padding: 0 5px; margin-left: 4px; }
 .ri-today { display: flex; gap: 8px; align-items: center; }
 .ri-today input { flex: 1; min-width: 0; }
 .ri-today button { white-space: nowrap; }
@@ -63,24 +72,32 @@
 .ri-meta { font-size:12px; color: var(--mt-text3); font-family: var(--mt-mono); }
 .ri-origins { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; font-size:13px; color: var(--mt-text2); margin: 0 0 14px; }
 .ri-origins label { display: inline-flex; align-items: center; gap: 5px; cursor: pointer; }
-.ri-group { margin: 0 0 14px; }
-.ri-group h3 { font-size:13px; font-weight: 700; color: var(--mt-brand); margin: 0 0 10px; display: flex; align-items: center; gap: 7px; }
+.ri-group { margin: 0 0 8px; padding: 10px 16px 12px; scroll-margin-top: calc(var(--mt-top, 0px) + 12px); }
+.ri-group h3 { font-size:13px; font-weight: 700; color: var(--mt-brand); margin: 0 0 6px; outline: none; white-space: nowrap; display: flex; align-items: center; gap: 7px; }
 .ri-group h3::before { content: ''; width: 3px; height: 12px; background: var(--mt-point); border-radius:2px; }
-.ri-field { display: grid; grid-template-columns: 190px minmax(0, 1fr); gap: 10px; align-items: start; padding: 8px 0; border-top: 1px solid var(--mt-border); }
-.ri-field:first-of-type { border-top: none; }
-.ri-field label.l { font-size:13px; color: var(--mt-text2); padding-top: 7px; line-height: 1.4; }
-.ri-field label.l small { display: block; color: var(--mt-text3); font-size:12px; font-weight: 400; margin-top: 2px; }
+.ri-group h3 .gh { min-width: 0; margin-left: 6px; font-size: 12px; font-weight: 400; color: var(--mt-text3); overflow: hidden; text-overflow: ellipsis; }
+/* 입력칸은 두 열로 나란히 — 긴 글(.w)만 전체 너비. 이름은 칸 왼쪽에 두어 한 줄로 끝난다 */
+.ri-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-flow: row dense; gap: 6px 20px; align-items: start; }
+.ri-field { position: relative; min-width: 0; display: grid; grid-template-columns: 104px minmax(0, 1fr); gap: 8px; align-items: start; }
+.ri-field.w { grid-column: 1 / -1; }
+.ri-field label.l { font-size:12px; font-weight: 600; color: var(--mt-text2); line-height: 1.4; padding-top: 8px; word-break: keep-all; }
+/* 적는 법 안내 — 칸을 누르거나 이름에 올리면 아래에 뜬다. 자리를 밀지 않는다 */
+.ri-field .hint { display: none; position: absolute; left: 112px; right: 0; top: calc(100% + 3px); z-index: 6; padding: 7px 10px; border: 1px solid var(--mt-border); border-radius: var(--mt-radius); background: var(--mt-surface); box-shadow: var(--mt-shadow-lg); font-size: 12px; line-height: 1.5; color: var(--mt-text2); pointer-events: none; }
+.ri-field:focus-within .hint, .ri-field label.l:hover ~ .hint { display: block; }
+.ri-field label.l.h { cursor: help; }
+.ri-field label.l.h > span:first-child { text-decoration: underline dotted var(--mt-border2); text-underline-offset: 3px; }
 .ri-field input[type=text], .ri-field input[type=url], .ri-field input[type=date], .ri-field select, .ri-field textarea {
-  width: 100%; padding: 7px 9px; }
-.ri-field textarea { min-height: 38px; resize: vertical; line-height: 1.5; }
-.ri-po { display: grid; gap: 8px; }
-.ri-po .o { display: grid; grid-template-columns: 74px minmax(0, 1fr); gap: 8px; align-items: start; }
-.ri-po .o span { font-size:12px; color: var(--mt-text3); font-family: var(--mt-mono); padding-top: 8px; }
+  width: 100%; padding: 6px 9px; }
+.ri-field textarea { min-height: 34px; resize: vertical; line-height: 1.5; }
+.ri-po { display: grid; gap: 4px; }
+.ri-field.w .ri-po { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px 18px; }
+.ri-po .o { display: grid; grid-template-columns: 60px minmax(0, 1fr); gap: 6px; align-items: start; }
+.ri-po .o span { font-size:12px; color: var(--mt-text3); padding-top: 8px; white-space: nowrap; }
 .ri-extra { display: grid; grid-template-columns: 190px minmax(0, 1fr) 32px; gap: 10px; align-items: start; padding: 8px 0; border-top: 1px solid var(--mt-border); }
 .ri-extra input, .ri-extra textarea { width: 100%; padding: 7px 9px; }
 .ri-extra .x { border: none; background: transparent; color: var(--mt-text3); cursor: pointer; font-size:16px; padding: 6px 0; }
 .ri-extra .x:hover { color: var(--mt-amber-dark); }
-.ri-addextra { margin-top: 8px; }
+.ri-addextra { margin-top: 6px; }
 .ri-savebar { position: sticky; bottom: 0; z-index: 5; display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
   background: var(--mt-surface); border: 1px solid var(--mt-border); border-radius:12px; padding: 10px 14px; margin-top: 8px; box-shadow: var(--mt-shadow-lg); }
 .ri-savebar .msg { font-size:13px; color: var(--mt-text2); }
@@ -97,12 +114,21 @@
 .ri-table tr.grp td { background: var(--mt-surface3); color: var(--mt-brand); font-weight: 700; font-size:12px; letter-spacing: .04em; }
 .ri-table .po { color: var(--mt-text3); font-family: var(--mt-mono); font-size:12px; }
 .ri-footer { text-align: center; color: var(--mt-text3); font-size:12px; margin-top: 44px; font-family: var(--mt-mono); letter-spacing: .06em; }
+@media (max-width: 1240px) {   /* 좁으면 목차를 입력칸 위 한 줄로 */
+  .ri-layout { grid-template-columns: 216px minmax(0, 1fr); }
+  .ri-side { grid-row: 1 / span 2; }
+  .ri-toc { z-index: 4; top: var(--mt-top, 0px); flex-direction: row; overflow-x: auto; border-left: 0; border-bottom: 1px solid var(--mt-border); background: var(--mt-bg); }
+  .ri-toc .t { display: none; }
+  .ri-toc button { width: auto; flex: none; margin: 0 0 -1px; padding: 9px 10px; border-left: 0; border-bottom: 2px solid transparent; }
+  .ri-toc button.on { border-bottom-color: var(--mt-point); }
+  .ri-group { scroll-margin-top: calc(var(--mt-top, 0px) + 52px); }
+}
 @media (max-width: 760px) {
-  .ri-layout { grid-template-columns: 1fr; }
+  .ri-side { grid-row: auto; }
+  .ri-layout { grid-template-columns: minmax(0, 1fr); }
   .ri-side { position: static; max-height: none; flex-direction: row; flex-wrap: wrap; }
   .ri-region { width: 100%; }
-  .ri-field, .ri-extra { grid-template-columns: 1fr; }
-  .ri-field label.l { padding-top: 0; }
+  .ri-fields, .ri-field.w .ri-po, .ri-extra { grid-template-columns: minmax(0, 1fr); }
 }
 @media print {
   .mt-page-head, .ri-intro, .ri-layout, .ri-savebar, .ri-footer, .ri-tools { display: none !important; }
@@ -124,14 +150,11 @@
     </div>
   </div>
 
-  <p class="ri-intro">
-    리조트별 상세 정보를 <strong>담당자가 직접 입력</strong>하는 시트입니다. 왼쪽에서 리조트를 고르고 항목을 채운 뒤 <strong>저장</strong>을 누르세요.
-    출발지마다 다른 항목(담당 직원 · 항공편 · 수하물 · 출국·귀국일 특이사항)은 출발지별 칸이 따로 있습니다.
-    누가 언제 고쳤는지 남고, 저장 이력은 서버에 보관됩니다. 요금 숫자의 기준은 2027 안내문과 리조트 마스터이니 바뀌면 그쪽을 먼저 고칩니다.
-  </p>
+  <p class="ri-intro">왼쪽에서 리조트를 고르고 항목을 채운 뒤 <strong>저장</strong>을 누르세요. 밑줄 있는 항목은 누르면 적는 법이 나옵니다. 요금이 바뀌면 2027 안내문과 리조트 마스터를 먼저 고칩니다.</p>
 
   <div class="ri-layout mt-form" id="riEditor">
     <aside class="ri-side" id="riSide"></aside>
+    <nav class="ri-toc" id="riToc" aria-label="묶음 목차"></nav>
     <main id="riMain"></main>
   </div>
 
@@ -452,17 +475,17 @@
       }).join('') + '<small style="color:var(--mt-text3)">출발지별 칸이 있는 항목에 적용</small></div>';
     }
     groupsFor(r.key).forEach(function (g) {
-      html += '<div class="mt-card ri-group"><h3>' + esc(g.title)
-            + (g.hint ? ' <span style="font-size:12px;font-weight:400;color:var(--mt-text3);margin-left:8px">' + esc(g.hint) + '</span>' : '')
-            + '</h3>';
+      html += '<div class="mt-card ri-group" id="g-' + esc(g.id) + '"><h3 tabindex="-1">' + esc(g.title)
+            + (g.hint ? ' <span class="gh" title="' + esc(g.hint) + '">' + esc(g.hint) + '</span>' : '')
+            + '</h3><div class="ri-fields">';
       g.items.forEach(function (it) {
         var val = state.form.items[it.k];
-        html += '<div class="ri-field"><label class="l">' + esc(it.l) + (it.core ? '<span class="core" title="비어 있으면 왼쪽 목록에 「빈칸」으로 셉니다">핵심</span>' : '') + (it.hint ? '<small>' + esc(it.hint) + '</small>' : '') + '</label>'
-              + (it.po ? poHTML(it, val) : fieldHTML(it, val)) + '</div>';
+        html += '<div class="ri-field' + (isWide(it, val) ? ' w' : '') + '" data-f="' + esc(it.k) + '"><label class="l' + (it.hint ? ' h' : '') + '"><span>' + esc(it.l) + '</span>' + (it.core ? '<span class="core" title="비어 있으면 왼쪽 목록에 「빈칸」으로 셉니다">핵심</span>' : '') + '</label>'
+              + (it.po ? poHTML(it, val) : fieldHTML(it, val)) + (it.hint ? '<div class="hint">' + esc(it.hint) + '</div>' : '') + '</div>';
       });
-      html += '</div>';
+      html += '</div></div>';
     });
-    html += '<div class="mt-card ri-group"><h3>추가 항목</h3>';
+    html += '<div class="mt-card ri-group" id="g-extra"><h3 tabindex="-1">추가 항목</h3>';
     state.form.extra.forEach(function (x, i) {
       html += '<div class="ri-extra"><input type="text" data-xl="' + i + '" placeholder="항목 이름" value="' + esc(x.label) + '"' + (state.canWrite ? '' : ' disabled') + '>'
             + '<textarea data-xv="' + i + '" rows="1" placeholder="내용"' + (state.canWrite ? '' : ' disabled') + '>' + esc(x.value) + '</textarea>'
@@ -480,10 +503,63 @@
     main.innerHTML = html;
     bindMain(main);
     main.querySelectorAll('textarea').forEach(autoGrow);
-    setMsg();
+    setMsg(); renderToc();
   }
+  /* 전체 너비로 둘 긴 글 — 늘 긴 항목과, 지금 적힌 글이 긴 항목. 적는 도중에는 자리를 바꾸지 않는다(다시 그릴 때만). */
+  var WIDE = ['guide_desc', 'sales_note'];
+  function isWide(it, val) {
+    if (it.t !== 'textarea') return false;
+    if (WIDE.indexOf(it.k) >= 0) return true;
+    return (val && typeof val === 'object' ? ORIGINS.map(function (o) { return val[o.k]; }) : [val]).some(function (v) { v = String(v || ''); return v.length > 120 || v.split('\n').length > 4; });
+  }
+
+  /* ── 묶음 목차 — 누르면 그 묶음으로, 읽는 자리를 따라 표시가 옮겨 간다. 빈칸 수는 저장 전 값 기준 ── */
+  var TOC_SHORT = { entry: '입국 신고', agency: '여행사 요금' };
+  function blanksOf(g, form) {
+    var items = form.items || {}, n = 0, core = 0, miss = missingOf(state.cur, form);
+    g.items.forEach(function (it) {
+      var v = items[it.k];
+      if (it.k === 'entry_address' && state.cur === 'nilai') return;      // 해외 숙소는 입국 신고 주소를 보지 않는다(missingOf 와 같은 규칙)
+      var blank = it.po ? form.origins.some(function (o) { return !(v && typeof v === 'object' && String(v[o] || '').trim()); }) : !String(v || '').trim();
+      if (blank) { n++; if (it.core && miss.indexOf(it.l) >= 0) core++; }
+    });
+    return { n: n, core: core };
+  }
+  function renderToc() {
+    var nav = document.getElementById('riToc'); if (!state.form) { nav.innerHTML = ''; return; }
+    nav.innerHTML = '<div class="t">묶음 · 빈칸</div>' + groupsFor(state.cur).map(function (g) {
+      var b = blanksOf(g, state.form);
+      return '<button type="button" data-g="' + esc(g.id) + '"><span>' + esc(TOC_SHORT[g.id] || g.title) + '</span><span class="n' + (b.core ? ' core' : '') + '" title="' + (b.n ? '빈칸 ' + b.n + (b.core ? ' · 핵심 ' + b.core : '') : '빈칸 없음') + '">' + (b.n || MT_UI.icon('check', 'mt-ic-sm')) + '</span></button>';
+    }).join('') + '<button type="button" data-g="extra"><span>추가 항목</span><span class="n">' + (state.form.extra.length || '') + '</span></button>';
+    nav.querySelectorAll('button').forEach(function (b) { b.addEventListener('click', function () { goGroup(b.getAttribute('data-g')); }); });
+    spy();
+  }
+  var spyHold = 0;
+  function markToc(id) {
+    document.querySelectorAll('#riToc button').forEach(function (b) {
+      var on = b.getAttribute('data-g') === id; if (on === b.classList.contains('on')) return;
+      b.classList.toggle('on', on); if (on) b.setAttribute('aria-current', 'true'); else b.removeAttribute('aria-current');
+    });
+  }
+  function goGroup(id) {
+    var el = document.getElementById('g-' + id); if (!el) return;
+    markToc(id); spyHold = Date.now() + 700;                              // 움직이는 동안 지나가는 묶음에 표시가 붙지 않게
+    el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    var h = el.querySelector('h3'); if (h) h.focus({ preventScroll: true });
+  }
+  function spy() {
+    if (Date.now() < spyHold) return;
+    var gs = document.querySelectorAll('#riMain .ri-group'); if (!gs.length) return;
+    var line = (document.getElementById('mtTop') ? 56 : 0) + 120, cur = gs[0];
+    for (var i = 0; i < gs.length; i++) if (gs[i].getBoundingClientRect().top <= line) cur = gs[i];
+    if (window.innerHeight + window.pageYOffset >= document.documentElement.scrollHeight - 4) cur = gs[gs.length - 1];
+    markToc(cur.id.slice(2));
+  }
+  var spyT = 0;
+  window.addEventListener('scroll', function () { if (spyT) return; spyT = requestAnimationFrame(function () { spyT = 0; spy(); }); }, { passive: true });
+  window.addEventListener('scrollend', function () { spyHold = 0; spy(); });
   function autoGrow(ta) {
-    var fit = function () { ta.style.height = 'auto'; ta.style.height = Math.max(38, ta.scrollHeight + 2) + 'px'; };
+    var fit = function () { ta.style.height = 'auto'; ta.style.height = Math.max(34, ta.scrollHeight + 2) + 'px'; };
     ta.addEventListener('input', fit); fit();
   }
   function setMsg(text, cls) {
@@ -500,7 +576,7 @@
   function refreshLive() {
     clearTimeout(liveT);
     liveT = setTimeout(function () {
-      renderSide();
+      renderSide(); renderToc();
       var b = document.getElementById('riStatus');
       if (b) { var st = statusOf(state.form.items); b.className = 'mt-badge ri-st ' + st.c; b.innerHTML = '<i class="ri-dot ' + st.c + '" aria-hidden="true"></i>' + esc(st.l); }
     }, 250);
@@ -547,7 +623,7 @@
       markDirty();
       if (!was) doSave(false); else setMsg('확인 날짜를 오늘로 바꿨습니다 — 다른 고친 내용과 함께 「저장」을 눌러 주세요.', 'dirty');
     });
-    var rv = document.getElementById('btnRevert'); if (rv) rv.addEventListener('click', function () { if (state.dirty && !window.confirm('입력한 내용을 버리고 저장된 값으로 되돌릴까요?')) return; loadForm(state.cur); renderMain(); });
+    var rv = document.getElementById('btnRevert'); if (rv) rv.addEventListener('click', async function () { if (state.dirty && !await MT_UI.confirm('입력한 내용을 버리고 저장된 값으로 되돌릴까요?')) return; loadForm(state.cur); renderSide(); renderMain(); });
     var cp = document.getElementById('btnCopy'); if (cp) cp.addEventListener('click', copyCurrent);
     var hb = document.getElementById('btnHist'); if (hb) hb.addEventListener('click', openHistory);
     var rl = document.getElementById('btnReload'); if (rl) rl.addEventListener('click', function () { state.conflict = null; loadForm(state.cur); renderMain(); });
@@ -560,9 +636,9 @@
     state.version = row ? (Number(row.version) || 0) : 0;
     state.dirty = false; state.conflict = null;
   }
-  function openResort(key) {
+  async function openResort(key) {
     if (state.cur === key) return;
-    if (state.dirty && !window.confirm('저장하지 않은 변경이 있습니다. 버리고 다른 리조트로 이동할까요?')) return;
+    if (state.dirty && !await MT_UI.confirm('저장하지 않은 변경이 있습니다. 버리고 다른 리조트로 이동할까요?')) { try { history.replaceState(null, '', '#' + state.cur); } catch (e) {} return; }
     state.cur = key; loadForm(key);
     renderSide(); renderMain();
     try { location.hash = key; } catch (e) {}
@@ -660,9 +736,9 @@
       });
       bd.innerHTML = html;
       bd.querySelectorAll('[data-restore]').forEach(function (b) {
-        b.addEventListener('click', function () {
+        b.addEventListener('click', async function () {
           var h = list[+b.getAttribute('data-restore')];
-          if (!window.confirm(fmtAt(h.at) + ' 저장 내용을 입력 화면에 불러올까요? 지금 화면의 입력은 바뀝니다. 「저장」을 눌러야 반영됩니다.')) return;
+          if (!await MT_UI.confirm(fmtAt(h.at) + ' 저장 내용을 입력 화면에 불러올까요? 지금 화면의 입력은 바뀝니다. 「저장」을 눌러야 반영됩니다.')) return;
           state.form = cloneForm(h.data); state.dirty = true; d.close(); renderMain(); renderSide();
           setMsg('이력의 내용을 불러왔습니다 — 확인 후 「저장」을 눌러 주세요.', 'dirty');
         });
@@ -692,9 +768,9 @@
   }
   function copyCurrent() {
     var t = textOf(state.cur, packForm(state.form));
-    var done = function () { toast('복사했습니다.'); };
-    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(done, function () { window.prompt('복사해 주세요', t); });
-    else window.prompt('복사해 주세요', t);
+    var done = function () { toast('복사했습니다.'); }, byHand = function () { MT_UI.alert('자동으로 복사하지 못했습니다. 아래 글을 긁어서 복사해 주세요.\n' + t); };
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(done, byHand);
+    else byHand();
   }
 
   /* ── 전체 표 (옛 시트와 같은 모양 · 인쇄용) ── */
@@ -758,6 +834,8 @@
       document.getElementById('riMain').innerHTML = '<div class="mt-card"><p style="margin:0;color:var(--mt-amber-dark)">' + esc(e && e.message ? e.message : '불러오지 못했습니다.') + '</p></div>';
     });
   }
+  /* 상단 바 검색처럼 주소 끝만 바뀌는 이동 */
+  window.addEventListener('hashchange', function () { var k = (location.hash || '').replace(/^#/, ''); if (state.form && byKey(k) && k !== state.cur) { setView('edit'); openResort(k); } });
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
 
   window.RI = { RESORTS: RESORTS, GROUPS: GROUPS, ORIGINS: ORIGINS, packForm: packForm, textOf: textOf, state: state, renderTable: renderTable,

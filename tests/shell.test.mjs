@@ -79,3 +79,24 @@ test('오늘 처리할 것 — 취소·빈 상태를 빼고, 겹친 예약은 �
   assert.equal(HOME.md('2026-12-30'), '12/30(수)');
   assert.equal(HOME.summary([], '2026-12-31').total, 0);
 });
+
+test('브라우저 기본 alert·confirm·prompt 를 쓰지 않는다 — 공통 창과 토스트(MT_UI)로', () => {
+  const files = ['index.html', 'login/index.html', 'admin/users/index.html', 'sales/index.html', ...['dashboard', 'entry', 'imgtoolkit', 'insurance', 'library', 'library/archive', 'nilai', 'resortinfo', 'weather'].map(t => `tools/${t}/index.html`), ...fs.readdirSync(path.join(ROOT, 'shared')).filter(f => f.endsWith('.js')).map(f => 'shared/' + f)];
+  const bad = files.flatMap(f => read(f).split('\n').map((l, i) => [f + ':' + (i + 1), l]).filter(([, l]) => /(?:window\.|(?:^|[^.\w$]))(?:alert|confirm|prompt)\(/.test(l.replace(/\/\*.*?\*\//g, '').replace(/^\s*(?:\*|\/\/).*/, '')) && !/^\s{5}(?:바꾸기|이름은)/.test(l))).map(([k]) => k);
+  assert.deepEqual(bad.filter(k => !k.startsWith('shared/ui.js')), []);
+});
+
+test('예약 관리 — 보기 세 가지의 열이 모두 정의돼 있고, 왼쪽 네 열의 고정 자리가 폭의 합과 맞는다', () => {
+  const src = read('tools/dashboard/index.html');
+  const cols = [...src.slice(src.indexOf('const BK_COLS=['), src.indexOf('const BK_VIEWS=')).matchAll(/\{k:'(\w+)'/g)].map(m => m[1]);
+  const views = src.slice(src.indexOf('const BK_VIEWS='), src.indexOf('const STORE_BKVIEW'));
+  for (const k of ['basic', 'money', 'air']) {
+    const list = views.match(new RegExp(k + ':\\s*\\{l:\'[^\']+\', cols:\\[([^\\]]+)\\]'))[1].match(/\w+/g);
+    assert.deepEqual(list.filter(c => !cols.includes(c)), [], k + ' 보기에 없는 열');
+  }
+  let left = 0;
+  for (let i = 1; i <= 4; i++) {
+    const m = src.match(new RegExp(`#booking-table \\.p${i}\\{left:(\\d+)(?:px)?;width:(\\d+)px;min-width:(\\d+)px;max-width:(\\d+)px`));
+    assert.ok(m, 'p' + i); assert.equal(+m[1], left); assert.ok(m[2] === m[3] && m[3] === m[4]); left += +m[2];
+  }
+});
